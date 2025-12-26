@@ -4,7 +4,8 @@ import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { Users, Mail, Phone, Building, FileText, Search } from "lucide-react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Users, Mail, Phone, Building, FileText, Search, LinkIcon } from "lucide-react"
 import { AdminNavbar } from "@/components/admin-navbar"
 
 export default function AdminAuthorsPage() {
@@ -12,6 +13,7 @@ export default function AdminAuthorsPage() {
   const [filteredAuthors, setFilteredAuthors] = useState([])
   const [searchTerm, setSearchTerm] = useState("")
   const [loading, setLoading] = useState(true)
+  const [selectedAbstract, setSelectedAbstract] = useState<any>(null)
 
   useEffect(() => {
     fetchAuthors()
@@ -94,7 +96,7 @@ export default function AdminAuthorsPage() {
                     <div className="flex justify-between items-start mb-3">
                       <div>
                         <h4 className="font-semibold text-lg">
-                          {author.titre} {author.prenom} {author.nom}
+                          {author.prenom} {author.nom} : {author.titre} 
                         </h4>
                         <div className="flex flex-col gap-1 mt-2">
                           <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -124,28 +126,22 @@ export default function AdminAuthorsPage() {
                       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                         <div className="flex items-center gap-2 mb-2">
                           <FileText className="h-4 w-4 text-blue-600" />
-                          <p className="font-medium text-blue-900">Résumés</p>
+                          <p className="font-medium text-blue-900">Résumés ({author.abstracts?.length || 0})</p>
                         </div>
                         {author.abstracts && author.abstracts.length > 0 ? (
-                          <div className="space-y-2">
+                          <ul className="space-y-1">
                             {author.abstracts.map((abstract: any) => (
-                              <div key={abstract.id} className="text-sm">
-                                <p className="text-gray-700">{abstract.titre}</p>
-                                <Badge
-                                  variant={
-                                    abstract.status === "accepte"
-                                      ? "default"
-                                      : abstract.status === "refuse"
-                                        ? "destructive"
-                                        : "secondary"
-                                  }
-                                  className="text-xs mt-1"
+                              <li key={abstract.id} className="text-sm">
+                                <a
+                                  onClick={() => setSelectedAbstract(abstract)}
+                                  className="text-blue-600 hover:underline flex items-center gap-1"
                                 >
-                                  {abstract.status}
-                                </Badge>
-                              </div>
+                                  <LinkIcon className="h-3 w-3" />
+                                  {abstract.titre}
+                                </a>
+                              </li>
                             ))}
-                          </div>
+                          </ul>
                         ) : (
                           <p className="text-sm text-gray-500">Aucun résumé</p>
                         )}
@@ -155,19 +151,31 @@ export default function AdminAuthorsPage() {
                       <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                         <div className="flex items-center gap-2 mb-2">
                           <FileText className="h-4 w-4 text-green-600" />
-                          <p className="font-medium text-green-900">Articles complets</p>
+                          <p className="font-medium text-green-900">Articles ({author.full_papers?.length || 0})</p>
                         </div>
                         {author.full_papers && author.full_papers.length > 0 ? (
-                          <div className="space-y-2">
+                          <ul className="space-y-1">
                             {author.full_papers.map((paper: any) => (
-                              <div key={paper.id} className="text-sm">
-                                <p className="text-gray-700">{paper.titre}</p>
-                                <p className="text-xs text-gray-500">
-                                  {new Date(paper.date_soumission).toLocaleDateString()}
-                                </p>
-                              </div>
+                              <li key={paper.id} className="text-sm">
+                                {paper.fichier_url ? (
+                                  <a
+                                    href={paper.fichier_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-green-600 hover:underline flex items-center gap-1"
+                                  >
+                                    <LinkIcon className="h-3 w-3" />
+                                    {paper.titre}
+                                  </a>
+                                ) : (
+                                  <span className="text-gray-400 flex items-center gap-1">
+                                    <LinkIcon className="h-3 w-3" />
+                                    {paper.titre} 
+                                  </span>
+                                )}
+                              </li>
                             ))}
-                          </div>
+                          </ul>
                         ) : (
                           <p className="text-sm text-gray-500">Aucun article</p>
                         )}
@@ -180,6 +188,40 @@ export default function AdminAuthorsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Dialog open={!!selectedAbstract} onOpenChange={(open) => !open && setSelectedAbstract(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{selectedAbstract?.titre}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            
+            <div>
+              <p className="text-sm font-medium text-gray-500">Résumé</p>
+              <p className="whitespace-pre-wrap">{selectedAbstract?.resume}</p>
+            </div>
+            
+            <div>
+              <p className="text-sm font-medium text-gray-500">Statut</p>
+              <Badge variant="outline">{selectedAbstract?.status}</Badge>
+            </div>
+            {selectedAbstract?.coauthors &&
+              Array.isArray(selectedAbstract.coauthors) &&
+              selectedAbstract.coauthors.length > 0 && (
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Co-auteurs</p>
+                  <ul className="space-y-1">
+                    {selectedAbstract.coauthors.map((coauthors: any, idx: number) => (
+                      <li key={idx} className="text-sm">
+                        {coauthors.nom} ({coauthors.email})
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

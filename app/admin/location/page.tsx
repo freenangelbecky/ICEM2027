@@ -1,238 +1,170 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { useRouter } from "next/navigation"
-import { AdminNavbar } from "@/components/admin-navbar"
+import { useState, useEffect } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { MapPin, Phone, Mail, Globe, Loader } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
+import { AdminNavbar } from "@/components/admin-navbar";
+import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
 
 export default function LocationPage() {
-  const [formData, setFormData] = useState({
-    hotelName: "",
-    address: "",
-    city: "",
-    phone: "",
-    email: "",
-    website: "",
-    latitude: "",
-    longitude: "",
-    description: "",
-  })
-  const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState("")
-  const [success, setSuccess] = useState(false)
-  const router = useRouter()
+  const [location, setLocation] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchLocationData()
-  }, [])
+    fetchLocation();
+  }, []);
 
-  const fetchLocationData = async () => {
+  const fetchLocation = async () => {
     try {
-      const response = await fetch("/api/admin/location", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      })
+      const response = await fetch("/api/public/content/location");
       if (response.ok) {
-        const data = await response.json()
-        setFormData(data)
+        const data = await response.json();
+        setLocation(data);
       }
     } catch (error) {
-      console.error("Erreur:", error)
+      console.error("Erreur:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
-
-  const handleChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }))
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setSaving(true)
-    setError("")
-    setSuccess(false)
-
-    try {
-      const response = await fetch("/api/admin/location", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify(formData),
-      })
-
-      const data = await response.json()
-
-      if (response.ok) {
-        setSuccess(true)
-        setTimeout(() => {
-          router.push("/admin/dashboard")
-        }, 2000)
-      } else {
-        setError(data.message || "Erreur lors de la sauvegarde")
-      }
-    } catch (err) {
-      console.error("Erreur:", err)
-      setError("Erreur de connexion au serveur")
-    } finally {
-      setSaving(false)
-    }
-  }
+  };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p>Chargement...</p>
+        <Loader className="h-8 w-8 animate-spin" />
       </div>
-    )
+    );
+  }
+
+  if (!location) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <p>Impossible de charger les informations de localisation</p>
+      </div>
+    );
   }
 
   return (
-    <>
+    <div className="min-h-screen bg-gray-50">
       <AdminNavbar />
-      <div className="min-h-screen bg-gray-50 py-8 px-4">
-        <div className="container mx-auto max-w-2xl">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-2xl">Gérer la localisation</CardTitle>
-              <CardDescription>Mettez à jour les informations de l'hôtel/lieu du colloque</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {error && (
-                  <Alert variant="destructive">
-                    <AlertDescription>{error}</AlertDescription>
-                  </Alert>
+
+      
+        <div className="container mx-auto px-4 py-4">
+          <h1 className="text-2xl font-bold text-gray-900">
+            Localisation du Colloque
+          </h1>
+        </div>
+     
+      <div className="container mx-auto px-4 py-8">
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* Informations */}
+          <div className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MapPin className="h-5 w-5" />
+                  Royal Karthago Djerba
+                </CardTitle>
+                <CardDescription>Djerba, Tunisie</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <h4 className="font-semibold mb-2">Adresse</h4>
+                  <p className="text-gray-600">
+                    Royal Karthago B.P. 125 4116 Midoun, Aghīr - Djerba -
+                    Tunisia
+                  </p>
+                </div>
+
+                {location.phone && (
+                  <div className="flex items-start gap-3">
+                    <Phone className="h-5 w-5 text-blue-600 mt-1" />
+                    <div>
+                      <p className="font-semibold">Téléphone</p>
+                      <a
+                        href={`tel:${+21675751000}`}
+                        className="text-blue-600 hover:underline"
+                      >
+                        +216 75 751 000
+                      </a>
+                    </div>
+                  </div>
                 )}
 
-                {success && (
-                  <Alert className="border-green-200 bg-green-50">
-                    <AlertDescription className="text-green-800">
-                      Localisation mise à jour avec succès !
-                    </AlertDescription>
-                  </Alert>
+                {location.email && (
+                  <div className="flex items-start gap-3">
+                    <Mail className="h-5 w-5 text-blue-600 mt-1" />
+                    <div>
+                      <p className="font-semibold">Email</p>
+                      <a
+                        href={`mailto:${"contact@royalkarthago.com"}`}
+                        className="text-blue-600 hover:underline"
+                      >
+                        contact@royalkarthago.com
+                      </a>
+                    </div>
+                  </div>
                 )}
 
-                <div className="space-y-2">
-                  <Label htmlFor="hotelName">Nom de l'établissement *</Label>
-                  <Input
-                    id="hotelName"
-                    value={formData.hotelName}
-                    onChange={(e) => handleChange("hotelName", e.target.value)}
-                    placeholder="Université Hassan II..."
-                    required
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="address">Adresse *</Label>
-                  <Input
-                    id="address"
-                    value={formData.address}
-                    onChange={(e) => handleChange("address", e.target.value)}
-                    placeholder="Rue, numéro..."
-                    required
-                  />
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="city">Ville *</Label>
-                    <Input
-                      id="city"
-                      value={formData.city}
-                      onChange={(e) => handleChange("city", e.target.value)}
-                      placeholder="Casablanca"
-                      required
-                    />
+                {location.website && (
+                  <div className="flex items-start gap-3">
+                    <Globe className="h-5 w-5 text-blue-600 mt-1" />
+                    <div>
+                      <p className="font-semibold">Site web</p>
+                      <a
+                        href={"https://www.royalkarthago.com/fr"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:underline"
+                      >
+                        Visiter le site
+                      </a>
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">Téléphone</Label>
-                    <Input
-                      id="phone"
-                      value={formData.phone}
-                      onChange={(e) => handleChange("phone", e.target.value)}
-                      placeholder="+212 5 22 XX XX XX"
-                    />
-                  </div>
-                </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
 
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => handleChange("email", e.target.value)}
-                      placeholder="contact@hotel.com"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="website">Site web</Label>
-                    <Input
-                      id="website"
-                      type="url"
-                      value={formData.website}
-                      onChange={(e) => handleChange("website", e.target.value)}
-                      placeholder="https://..."
-                    />
-                  </div>
+          {/* Carte */}
+          <div className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Localisation sur la carte</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="w-full h-[400px] rounded-lg overflow-hidden">
+                  <iframe
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0 }}
+                    loading="lazy"
+                    src={`https://www.openstreetmap.org/export/embed.html?bbox=11.03,33.77,11.05,33.78&marker=33.77862148112704,11.04110146695714`}
+                  ></iframe>
                 </div>
-
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="latitude">Latitude (pour la carte)</Label>
-                    <Input
-                      id="latitude"
-                      value={formData.latitude}
-                      onChange={(e) => handleChange("latitude", e.target.value)}
-                      placeholder="33.5731"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="longitude">Longitude (pour la carte)</Label>
-                    <Input
-                      id="longitude"
-                      value={formData.longitude}
-                      onChange={(e) => handleChange("longitude", e.target.value)}
-                      placeholder="-7.5898"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea
-                    id="description"
-                    value={formData.description}
-                    onChange={(e) => handleChange("description", e.target.value)}
-                    placeholder="Description de l'établissement..."
-                    className="min-h-[150px]"
-                  />
-                </div>
-
-                <div className="flex gap-4">
-                  <Button type="submit" disabled={saving} className="flex-1">
-                    {saving ? "Enregistrement..." : "Enregistrer"}
-                  </Button>
-                  <Button type="button" variant="outline" onClick={() => router.back()}>
-                    Annuler
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
+                <br />
+                <a
+                  href={`https://www.openstreetmap.org/?mlat=33.77862148112704&mlon=11.04110146695714#map=15/33.7786/11.0411`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button>Ouvrir dans OpenStreetMap</Button>
+                </a>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
-    </>
-  )
+    </div>
+  );
 }

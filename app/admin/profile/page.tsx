@@ -100,15 +100,11 @@ export default function AdminProfilePage() {
   }
 
   return (
-    <>
+    <div className="min-h-screen bg-gray-50">
       <AdminNavbar />
-      <div className="min-h-screen bg-gray-50 py-8 px-4">
-        <div className="container mx-auto max-w-2xl">
-          <Link href="/admin/dashboard" className="inline-flex items-center gap-2 text-blue-600 hover:underline mb-4">
-            <ArrowLeft className="h-4 w-4" />
-            Retour au dashboard
-          </Link>
 
+      <div className="container mx-auto px-4 py-8">
+          
           <Card>
             <CardHeader>
               <CardTitle className="text-2xl">Mon profil administrateur</CardTitle>
@@ -174,7 +170,7 @@ export default function AdminProfilePage() {
                 </div>
 
                 <div className="flex gap-4">
-                  <Button type="submit" disabled={loading} className="flex-1">
+                  <Button type="submit" disabled={loading} >
                     {loading ? "Mise à jour..." : "Enregistrer les modifications"}
                   </Button>
                   <Button type="button" variant="outline" onClick={() => router.back()}>
@@ -186,6 +182,5 @@ export default function AdminProfilePage() {
           </Card>
         </div>
       </div>
-    </>
   )
 }

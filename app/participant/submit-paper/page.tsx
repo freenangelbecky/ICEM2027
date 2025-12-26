@@ -173,7 +173,7 @@ export default function SubmitPaperPage() {
                       <SelectTrigger>
                         <SelectValue placeholder="Sélectionnez un résumé" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="bg-white rounded-md shadow-lg">
                         {acceptedAbstracts.map((abstract: any) => (
                           <SelectItem key={abstract.id} value={abstract.id}>
                             {abstract.titre}

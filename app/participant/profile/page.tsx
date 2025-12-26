@@ -106,13 +106,7 @@ export default function EditProfilePage() {
       <ParticipantNavbar />
       <div className="min-h-screen bg-gray-50 py-8 px-4">
         <div className="container mx-auto max-w-2xl">
-          <Link
-            href="/participant/dashboard"
-            className="inline-flex items-center gap-2 text-blue-600 hover:underline mb-4"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Retour au dashboard
-          </Link>
+          
 
           <Card>
             <CardHeader>
@@ -184,14 +178,14 @@ export default function EditProfilePage() {
                     <SelectTrigger>
                       <SelectValue placeholder="Sélectionnez votre titre" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-white rounded-md shadow-lg">
                       <SelectItem value="professeur">Professeur</SelectItem>
                       <SelectItem value="maitre-conference">Maître de conférence</SelectItem>
                       <SelectItem value="doctorant">Doctorant</SelectItem>
                       <SelectItem value="chercheur">Chercheur</SelectItem>
                       <SelectItem value="etudiant">Étudiant</SelectItem>
                       <SelectItem value="praticien">Praticien</SelectItem>
-                      <SelectItem value="autre">Autre</SelectItem> // Updated value to be a non-empty string
+                      <SelectItem value="autre">Autre</SelectItem> 
                     </SelectContent>
                   </Select>
                 </div>

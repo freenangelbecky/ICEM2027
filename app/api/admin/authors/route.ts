@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic"
+
 import { type NextRequest, NextResponse } from "next/server"
 import { verifyToken } from "@/lib/auth"
 import { createClient } from "@supabase/supabase-js"
@@ -33,11 +35,14 @@ export async function GET(req: NextRequest) {
     // Récupérer les résumés pour chaque utilisateur
     const authorsWithData = await Promise.all(
       (users || []).map(async (user) => {
-        const { data: abstracts } = await supabase.from("abstracts").select("id, titre, status").eq("user_id", user.id)
+        const { data: abstracts } = await supabase
+          .from("abstracts")
+          .select("titre, status, resume, auteurs, coauthors")
+          .eq("user_id", user.id)
 
         const { data: fullPapers } = await supabase
           .from("full_papers")
-          .select("id, titre, date_soumission")
+          .select("titre, date_soumission, fichier_url")
           .eq("user_id", user.id)
 
         return {

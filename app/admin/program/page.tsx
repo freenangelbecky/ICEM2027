@@ -1,37 +1,24 @@
 "use client"
 
-import type React from "react"
 import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Textarea } from "@/components/ui/textarea"
-import { Label } from "@/components/ui/label"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { useRouter } from "next/navigation"
 import { AdminNavbar } from "@/components/admin-navbar"
+import { Loader } from "lucide-react"
 
 export default function ProgramPage() {
-  const [formData, setFormData] = useState({
-    programContent: "",
-  })
+  const [content, setContent] = useState<any>(null)
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState("")
-  const [success, setSuccess] = useState(false)
-  const router = useRouter()
 
   useEffect(() => {
-    fetchProgramData()
+    fetchContent()
   }, [])
 
-  const fetchProgramData = async () => {
+  const fetchContent = async () => {
     try {
-      const response = await fetch("/api/admin/program", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      })
+      const response = await fetch("/api/public/content/program")
       if (response.ok) {
         const data = await response.json()
-        setFormData(data)
+        setContent(data)
       }
     } catch (error) {
       console.error("Erreur:", error)
@@ -40,103 +27,83 @@ export default function ProgramPage() {
     }
   }
 
-  const handleChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }))
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setSaving(true)
-    setError("")
-    setSuccess(false)
-
-    try {
-      const response = await fetch("/api/admin/program", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify(formData),
-      })
-
-      const data = await response.json()
-
-      if (response.ok) {
-        setSuccess(true)
-        setTimeout(() => {
-          router.push("/admin/dashboard")
-        }, 2000)
-      } else {
-        setError(data.message || "Erreur lors de la sauvegarde")
-      }
-    } catch (err) {
-      console.error("Erreur:", err)
-      setError("Erreur de connexion au serveur")
-    } finally {
-      setSaving(false)
-    }
-  }
-
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p>Chargement...</p>
+        <Loader className="h-8 w-8 animate-spin" />
       </div>
     )
   }
 
+  const displayContent = content || {
+    day1: [
+      { time: "09:00 - 10:00", title: "Cérémonie d'ouverture et discours inaugural" },
+      { time: "10:00 - 12:00", title: "Session plénière : Les défis économiques post-pandémie" },
+      { time: "12:00 - 13:30", title: "Pause déjeuner" },
+      { time: "13:30 - 15:30", title: "Communications orales (Axe 1)" },
+      { time: "16:00 - 18:00", title: "Posters scientifiques" },
+    ],
+    day2: [
+      { time: "09:00 - 11:00", title: "Communications orales (Axe 2)" },
+      { time: "11:00 - 11:30", title: "Pause café" },
+      { time: "11:30 - 13:00", title: "Table ronde : Perspectives futures" },
+      { time: "13:00 - 14:00", title: "Déjeuner de clôture" },
+      { time: "14:00 - 14:30", title: "Cérémonie de clôture et remise de certificats" },
+    ],
+  }
+
   return (
-    <>
-      <AdminNavbar />
-      <div className="min-h-screen bg-gray-50 py-8 px-4">
-        <div className="container mx-auto max-w-4xl">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-2xl">Gérer le programme</CardTitle>
-              <CardDescription>Mettez à jour le programme du colloque</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {error && (
-                  <Alert variant="destructive">
-                    <AlertDescription>{error}</AlertDescription>
-                  </Alert>
-                )}
-
-                {success && (
-                  <Alert className="border-green-200 bg-green-50">
-                    <AlertDescription className="text-green-800">Programme mis à jour avec succès !</AlertDescription>
-                  </Alert>
-                )}
-
-                <div className="space-y-2">
-                  <Label htmlFor="programContent">Contenu du programme</Label>
-                  <Textarea
-                    id="programContent"
-                    value={formData.programContent}
-                    onChange={(e) => handleChange("programContent", e.target.value)}
-                    placeholder="Entrez le contenu du programme ici..."
-                    className="min-h-[400px]"
-                  />
-                  <p className="text-sm text-gray-600">
-                    Format supporté : Texte simple (vous pouvez utiliser des sauts de ligne)
-                  </p>
-                </div>
-
-                <div className="flex gap-4">
-                  <Button type="submit" disabled={saving} className="flex-1">
-                    {saving ? "Enregistrement..." : "Enregistrer"}
-                  </Button>
-                  <Button type="button" variant="outline" onClick={() => router.back()}>
-                    Annuler
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </>
+    <div className="min-h-screen bg-gray-50">
+          <AdminNavbar />
+          
+            <div className="container mx-auto px-4 py-8">
+              
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-3xl">Programme du Colloque</CardTitle>
+                  <CardDescription>10-11-12 Avril 2026 | Djerba, Tunisie</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-8">
+                    <div>
+                      <h3 className="text-xl font-semibold mb-4">10 Avril 2026 - Jour 1</h3>
+                      <div className="space-y-3">
+                        {(displayContent.day1 || []).map((session: any, idx: number) => (
+                          <div key={idx} className="border-l-4 border-blue-600 pl-4 py-2">
+                            <p className="font-medium">{session.time}</p>
+                            <p className="text-gray-600">{session.title}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+    
+                    <div>
+                      <h3 className="text-xl font-semibold mb-4">11 Avril 2026 - Jour 2</h3>
+                      <div className="space-y-3">
+                        {(displayContent.day2 || []).map((session: any, idx: number) => (
+                          <div key={idx} className="border-l-4 border-blue-600 pl-4 py-2">
+                            <p className="font-medium">{session.time}</p>
+                            <p className="text-gray-600">{session.title}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-semibold mb-4">12 Avril 2026 - Jour 3</h3>
+                      <div className="space-y-3">
+                        {(displayContent.day1 || []).map((session: any, idx: number) => (
+                          <div key={idx} className="border-l-4 border-blue-600 pl-4 py-2">
+                            <p className="font-medium">{session.time}</p>
+                            <p className="text-gray-600">{session.title}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+       
   )
 }

@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import Link from "next/link"
 import { ArrowLeft, Loader } from "lucide-react"
 import { ParticipantNavbar } from "@/components/participant-navbar"
 
@@ -54,27 +53,20 @@ export default function ProgramPage() {
   }
 
   return (
-    <>
+    <div className="min-h-screen bg-gray-50">
       <ParticipantNavbar />
-      <div className="min-h-screen bg-gray-50">
+      
         <div className="container mx-auto px-4 py-8">
-          <Link
-            href="/participant/dashboard"
-            className="inline-flex items-center gap-2 text-blue-600 hover:underline mb-4"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Retour
-          </Link>
-
+          
           <Card>
             <CardHeader>
               <CardTitle className="text-3xl">Programme du Colloque</CardTitle>
-              <CardDescription>25-26 Mai 2024 | Université Hassan II, Casablanca</CardDescription>
+              <CardDescription>10-11-12 Avril 2026 | Djerba, Tunisie</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-8">
                 <div>
-                  <h3 className="text-xl font-semibold mb-4">25 Mai 2024 - Jour 1</h3>
+                  <h3 className="text-xl font-semibold mb-4">10 Avril 2026 - Jour 1</h3>
                   <div className="space-y-3">
                     {(displayContent.day1 || []).map((session: any, idx: number) => (
                       <div key={idx} className="border-l-4 border-blue-600 pl-4 py-2">
@@ -86,9 +78,20 @@ export default function ProgramPage() {
                 </div>
 
                 <div>
-                  <h3 className="text-xl font-semibold mb-4">26 Mai 2024 - Jour 2</h3>
+                  <h3 className="text-xl font-semibold mb-4">11 Avril 2026 - Jour 2</h3>
                   <div className="space-y-3">
                     {(displayContent.day2 || []).map((session: any, idx: number) => (
+                      <div key={idx} className="border-l-4 border-blue-600 pl-4 py-2">
+                        <p className="font-medium">{session.time}</p>
+                        <p className="text-gray-600">{session.title}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h3 className="text-xl font-semibold mb-4">12 Avril 2026 - Jour 3</h3>
+                  <div className="space-y-3">
+                    {(displayContent.day1 || []).map((session: any, idx: number) => (
                       <div key={idx} className="border-l-4 border-blue-600 pl-4 py-2">
                         <p className="font-medium">{session.time}</p>
                         <p className="text-gray-600">{session.title}</p>
@@ -101,6 +104,6 @@ export default function ProgramPage() {
           </Card>
         </div>
       </div>
-    </>
+   
   )
 }

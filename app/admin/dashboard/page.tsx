@@ -11,8 +11,8 @@ import { AdminNavbar } from "@/components/admin-navbar"
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
     totalParticipants: 0,
-    totalResumes: 0,
-    resumesEnAttente: 0,
+    resumesAccepte: 0,
+    articleAccepte: 0,
     inscriptionsValidees: 0,
     inscriptionsEnAttente: 0,
   })
@@ -129,7 +129,7 @@ export default function AdminDashboard() {
 
       <div className="container mx-auto px-4 py-8">
         {/* Statistiques */}
-        <div className="grid md:grid-cols-5 gap-4 mb-8">
+        <div className="grid md:grid-cols-4 gap-4 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Participants</CardTitle>
@@ -142,21 +142,21 @@ export default function AdminDashboard() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Résumés soumis</CardTitle>
+              <CardTitle className="text-sm font-medium">Résumés acceptés</CardTitle>
               <FileText className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.totalResumes}</div>
+              <div className="text-2xl font-bold">{stats.resumesAccepte}</div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Résumés en Attente</CardTitle>
+              <CardTitle className="text-sm font-medium">Papiers Acceptés</CardTitle>
               <Calendar className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.resumesEnAttente}</div>
+              <div className="text-2xl font-bold">{stats.articleAccepte}</div>
             </CardContent>
           </Card>
 
@@ -170,20 +170,12 @@ export default function AdminDashboard() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Inscriptions en Attente</CardTitle>
-              <Filter className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.inscriptionsEnAttente}</div>
-            </CardContent>
-          </Card>
+          
         </div>
 
         {/* Tabs */}
         <Tabs defaultValue="resumes" className="space-y-4">
-          <TabsList>
+          <TabsList className="space-x-1 bg-transparent border-b border-gray-200">
             <TabsTrigger value="resumes">Gestion des résumés</TabsTrigger>
             <TabsTrigger value="paiements">Validation des paiements</TabsTrigger>
           </TabsList>

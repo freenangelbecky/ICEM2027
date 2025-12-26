@@ -32,15 +32,14 @@ export async function GET(request: NextRequest) {
       .select("*", { count: "exact", head: true })
       .eq("role", "participant")
 
-    // Compter les résumés
-    const { count: totalResumes } = await supabaseAdmin.from("abstracts").select("*", { count: "exact", head: true })
+    // Compter les résumés accepés
+    const { count: resumesAccepte } = await supabaseAdmin.from("abstracts").select("*", { count: "exact", head: true }).eq("status", "accepte")
 
-    // Compter les résumés en attente
-    const { count: resumesEnAttente } = await supabaseAdmin
-      .from("abstracts")
+    // Compter les articles acceptés
+    const { count: articleAccepte } = await supabaseAdmin
+      .from("full_papers")
       .select("*", { count: "exact", head: true })
-      .eq("status", "en_attente")
-
+      
     // Compter les inscriptions validées
     const { count: inscriptionsValidees } = await supabaseAdmin
       .from("registrations")
@@ -55,8 +54,8 @@ export async function GET(request: NextRequest) {
 
     const stats = {
       totalParticipants: totalParticipants || 0,
-      totalResumes: totalResumes || 0,
-      resumesEnAttente: resumesEnAttente || 0,
+      resumesAccepte: resumesAccepte || 0,
+      articleAccepte: articleAccepte || 0,
       inscriptionsValidees: inscriptionsValidees || 0,
       inscriptionsEnAttente: inscriptionsEnAttentePayment || 0,
     }

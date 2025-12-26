@@ -191,8 +191,7 @@ export default function ParticipantDashboard() {
 
         {/* Tabs */}
         <Tabs defaultValue="resumes" className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="resumes">Mes résumés</TabsTrigger>
+          <TabsList className="space-x-1 bg-transparent border-b border-gray-200">            <TabsTrigger value="resumes">Mes résumés</TabsTrigger>
             <TabsTrigger value="articles">Mes articles</TabsTrigger>
             <TabsTrigger value="inscription">Inscription</TabsTrigger>
           </TabsList>
@@ -456,6 +455,14 @@ export default function ParticipantDashboard() {
                           <Badge variant={getStatusBadgeVariant(inscription.statut)} className="mt-2">
                             {getStatusLabel(inscription.statut)}
                           </Badge>
+                          <br />
+                          {inscription.statut === "rejected" && (
+                            <Link href="/register-event">
+                              <Button size="sm" className="mt-2">
+                                Refaire l'inscription
+                              </Button>
+                            </Link>
+                          )}
                         </div>
                       </div>
                     </div>

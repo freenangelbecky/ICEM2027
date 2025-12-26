@@ -6,6 +6,9 @@ import { MapPin, Phone, Mail, Globe, Loader } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft } from "lucide-react"
+import { ParticipantNavbar } from "@/components/participant-navbar"
+import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
 
 export default function LocationPage() {
   const [location, setLocation] = useState<any>(null)
@@ -46,13 +49,12 @@ export default function LocationPage() {
   }
 
   return (
+    <>
+          <ParticipantNavbar />
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white shadow-sm border-b">
         <div className="container mx-auto px-4 py-4">
-          <Link href="/" className="inline-flex items-center gap-2 text-blue-600 hover:underline mb-4">
-            <ArrowLeft className="h-4 w-4" />
-            Retour
-          </Link>
+          
           <h1 className="text-2xl font-bold text-gray-900">Localisation du Colloque</h1>
         </div>
       </header>
@@ -65,15 +67,16 @@ export default function LocationPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <MapPin className="h-5 w-5" />
-                  {location.hotelName}
+                  Royal Karthago Djerba
                 </CardTitle>
-                <CardDescription>{location.city}</CardDescription>
+                <CardDescription>Djerba, Tunisie</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
                   <h4 className="font-semibold mb-2">Adresse</h4>
-                  <p className="text-gray-600">{location.address}</p>
-                  <p className="text-gray-600">{location.city}</p>
+                  <p className="text-gray-600">Royal Karthago
+B.P. 125 4116 Midoun, Aghīr - Djerba - Tunisia</p>
+                  
                 </div>
 
                 {location.phone && (
@@ -81,8 +84,8 @@ export default function LocationPage() {
                     <Phone className="h-5 w-5 text-blue-600 mt-1" />
                     <div>
                       <p className="font-semibold">Téléphone</p>
-                      <a href={`tel:${location.phone}`} className="text-blue-600 hover:underline">
-                        {location.phone}
+                      <a href={`tel:${+21675751000}`} className="text-blue-600 hover:underline">
+                        +216 75 751 000
                       </a>
                     </div>
                   </div>
@@ -93,8 +96,8 @@ export default function LocationPage() {
                     <Mail className="h-5 w-5 text-blue-600 mt-1" />
                     <div>
                       <p className="font-semibold">Email</p>
-                      <a href={`mailto:${location.email}`} className="text-blue-600 hover:underline">
-                        {location.email}
+                      <a href={`mailto:${'contact@royalkarthago.com'}`} className="text-blue-600 hover:underline">
+                        contact@royalkarthago.com
                       </a>
                     </div>
                   </div>
@@ -106,7 +109,7 @@ export default function LocationPage() {
                     <div>
                       <p className="font-semibold">Site web</p>
                       <a
-                        href={location.website}
+                        href={'https://www.royalkarthago.com/fr'}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-blue-600 hover:underline"
@@ -117,12 +120,7 @@ export default function LocationPage() {
                   </div>
                 )}
 
-                {location.description && (
-                  <div>
-                    <h4 className="font-semibold mb-2">À propos</h4>
-                    <p className="text-gray-600">{location.description}</p>
-                  </div>
-                )}
+               
               </CardContent>
             </Card>
           </div>
@@ -134,41 +132,31 @@ export default function LocationPage() {
                 <CardTitle>Localisation sur la carte</CardTitle>
               </CardHeader>
               <CardContent>
-                {location.latitude && location.longitude ? (
-                  <div className="w-full h-[400px] rounded-lg overflow-hidden">
-                    <iframe
-                      width="100%"
-                      height="100%"
-                      style={{ border: 0 }}
-                      src={`https://www.google.com/maps/embed/v1/place?q=${location.latitude},${location.longitude}&key=AIzaSyDDwWH5cALiAWs5GgARrKzws3vFUfk5wPk`}
-                      allowFullScreen
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                    ></iframe>
-                  </div>
-                ) : (
-                  <div className="w-full h-[400px] rounded-lg bg-gray-200 flex items-center justify-center">
-                    <p className="text-gray-600">Carte non disponible</p>
-                  </div>
-                )}
-                <p className="text-sm text-gray-600 mt-4">
-                  Cliquez sur la carte pour obtenir les directions complètes depuis Google Maps
-                </p>
-                {location.latitude && location.longitude && (
-                  <a
-                    href={`https://www.google.com/maps/search/${location.latitude},${location.longitude}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block mt-4"
-                  >
-                    <Button>Ouvrir dans Google Maps</Button>
-                  </a>
-                )}
+                <div className="w-full h-[400px] rounded-lg overflow-hidden">
+  <iframe
+    width="100%"
+    height="100%"
+    style={{ border: 0 }}
+    loading="lazy"
+    src={`https://www.openstreetmap.org/export/embed.html?bbox=11.03,33.77,11.05,33.78&marker=33.77862148112704,11.04110146695714`}
+  ></iframe>
+</div>
+<br/>
+<a
+  href={`https://www.openstreetmap.org/?mlat=33.77862148112704&mlon=11.04110146695714#map=15/33.7786/11.0411`}
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  <Button>Ouvrir dans OpenStreetMap</Button>
+</a>
+
               </CardContent>
             </Card>
           </div>
         </div>
       </div>
     </div>
+    </>
   )
+  
 }

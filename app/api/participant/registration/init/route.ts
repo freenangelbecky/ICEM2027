@@ -48,6 +48,17 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Vous devez avoir un résumé accepté pour vous inscrire" }, { status: 403 })
     }
 
+    const { data: rejectedRegistration } = await supabaseAdmin
+      .from("registrations")
+      .select("id")
+      .eq("user_id", user.userId)
+      .eq("statut", "rejected")
+      .maybeSingle()
+
+    if (rejectedRegistration) {
+      await supabaseAdmin.from("registrations").delete().eq("id", rejectedRegistration.id)
+    }
+
     // Vérifier si l'utilisateur n'a pas déjà une inscription en cours (autre que rejetée)
     const { data: existingRegistration, error: existingError } = await supabaseAdmin
       .from("registrations")
