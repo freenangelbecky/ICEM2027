@@ -13,8 +13,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { AdminNavbar } from "@/components/admin-navbar";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
-import "leaflet/dist/leaflet.css";
+//import "leaflet/dist/leaflet.css";
 
 export default function LocationPage() {
   const [location, setLocation] = useState<any>(null);

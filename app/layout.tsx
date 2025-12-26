@@ -1,6 +1,7 @@
 import './globals.css'
 import { GeistSans } from 'geist/font/sans'
 import React from 'react'
+import "leaflet/dist/leaflet.css";
 
 // ⚠️ On n'applique pas GeistSans directement sur <html> pour éviter l'erreur
 export default function RootLayout({ children }: { children: React.ReactNode }) {
