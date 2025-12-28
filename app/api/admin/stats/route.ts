@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+import { headers } from 'next/headers';
 import { type NextRequest, NextResponse } from "next/server"
 import jwt from "jsonwebtoken"
 import { supabaseAdmin } from "@/lib/supabase-admin"
