@@ -8,22 +8,51 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { CreditCard, Calendar, AlertCircle, Loader } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { ParticipantNavbar } from "@/components/participant-navbar"
+
+
+type TypeKey = "ens-cher" | "doct" | "profes"
+
+type Tarif = {
+  description: string
+  prixResident: number
+  prixNonResident: number
+}
+
+const tarifs: Record<TypeKey, Tarif> = {
+  "ens-cher": {
+    description: "Enseignant-chercheur",
+    prixResident: 650,
+    prixNonResident: 350,
+  },
+  doct: {
+    description: "Doctorant",
+    prixResident: 500,
+    prixNonResident: 250,
+  },
+  profes: {
+    description: "Professionnel",
+    prixResident: 750,
+    prixNonResident: 400,
+  },
+}
+
+const tarifAccompagnateur = {
+  prixResident: 350,
+  prixNonResident: 180,
+}
 
 export default function RegisterEventPage() {
-  const [typeParticipation, setTypeParticipation] = useState("")
+  const [typeParticipation, setTypeParticipation] = useState<TypeKey | "">("")
+  const [isResident, setIsResident] = useState<"resident" | "nonResident">("resident")
+  const [hasAccompanists, setHasAccompanists] = useState(false)
+  const [numAccompanists, setNumAccompanists] = useState(0)
   const [canRegister, setCanRegister] = useState(false)
   const [checkingAccess, setCheckingAccess] = useState(true)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [registrationRejected, setRegistrationRejected] = useState(false)
   const router = useRouter()
-
-  const tarifs = {
-    "communication-orale": { prix: 500, description: "Communication orale (20 min)" },
-    poster: { prix: 300, description: "Présentation poster" },
-    auditeur: { prix: 200, description: "Participation en tant qu'auditeur" },
-    etudiant: { prix: 100, description: "Tarif étudiant (justificatif requis)" },
-  }
 
   useEffect(() => {
     checkAccessStatus()
@@ -56,6 +85,17 @@ export default function RegisterEventPage() {
     }
   }
 
+  const getSelectedMontant = () => {
+    if (!typeParticipation) return 0
+    const tarif = tarifs[typeParticipation]
+    const participationPrice = isResident === "resident" ? tarif.prixResident : tarif.prixNonResident
+    const accompagnistsPrice = hasAccompanists
+      ? numAccompanists *
+        (isResident === "resident" ? tarifAccompagnateur.prixResident : tarifAccompagnateur.prixNonResident)
+      : 0
+    return participationPrice + accompagnistsPrice
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -67,8 +107,16 @@ export default function RegisterEventPage() {
       return
     }
 
+    if (hasAccompanists && numAccompanists === 0) {
+      setError("Veuillez spécifier le nombre d'accompagnateurs")
+      setLoading(false)
+      return
+    }
+
     try {
       const token = localStorage.getItem("token")
+      const montant = getSelectedMontant()
+
       const response = await fetch("/api/participant/registration/init", {
         method: "POST",
         headers: {
@@ -77,7 +125,10 @@ export default function RegisterEventPage() {
         },
         body: JSON.stringify({
           typeParticipation,
-          montant: tarifs[typeParticipation as keyof typeof tarifs].prix,
+          isResident: isResident === "resident",
+          montant,
+          hasAccompanists,
+          numAccompanists,
         }),
       })
 
@@ -85,7 +136,6 @@ export default function RegisterEventPage() {
 
       if (response.ok) {
         const registrationId = data.registration.id
-        // Redirect directement vers la page de paiement
         router.push(`/register-event/payment?registration_id=${registrationId}`)
       } else {
         setError(data.message || "Erreur lors de l'inscription")
@@ -101,6 +151,7 @@ export default function RegisterEventPage() {
   if (checkingAccess) {
     return (
       <div className="min-h-screen bg-gray-50 py-8 px-4 flex items-center justify-center">
+       
         <div className="text-center">
           <Loader className="h-8 w-8 animate-spin mx-auto mb-4" />
           <p className="text-gray-600">Vérification de votre accès...</p>
@@ -132,9 +183,105 @@ export default function RegisterEventPage() {
     )
   }
 
+  const renderTypeCards = () => (
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row gap-2 mb-4">
+        <Button
+          type="button"
+          variant={isResident === "resident" ? "default" : "outline"}
+          className="flex-1"
+          onClick={() => setIsResident("resident")}
+        >
+          Résident tunisien (DT)
+        </Button>
+        <Button
+          type="button"
+          variant={isResident === "nonResident" ? "default" : "outline"}
+          className="flex-1"
+          onClick={() => setIsResident("nonResident")}
+        >
+          Non-résident (€)
+        </Button>
+      </div>
+
+      <h3 className="font-semibold">Type de participation</h3>
+      <div className="grid gap-4">
+        {Object.entries(tarifs).map(([key, tarif]) => {
+          const typedKey = key as TypeKey
+          const selected = typeParticipation === typedKey
+          const price = isResident === "resident" ? tarif.prixResident : tarif.prixNonResident
+          return (
+            <div
+              key={key}
+              className={`border rounded-lg p-4 cursor-pointer transition-colors ${
+                selected ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"
+              }`}
+              onClick={() => setTypeParticipation(typedKey)}
+            >
+              <div className="flex justify-between items-center">
+                <div>
+                  <h4 className="font-medium">{tarif.description}</h4>
+                </div>
+                <Badge variant="outline" className="text-lg font-semibold">
+                  {isResident === "resident" ? `${price} DT` : `${price} €`}
+                </Badge>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <div className="border-t pt-4 mt-6">
+        <h3 className="font-semibold mb-3">Accompagnateurs</h3>
+        <div className="flex flex-col gap-3">
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={hasAccompanists}
+              onChange={(e) => {
+                setHasAccompanists(e.target.checked)
+                if (!e.target.checked) {
+                  setNumAccompanists(0)
+                }
+              }}
+              className="w-4 h-4"
+            />
+            <span className="text-sm">Serez-vous accompagné?</span>
+          </label>
+
+          {hasAccompanists && (
+            <div className="flex items-center gap-3 bg-gray-50 p-3 rounded">
+              <label htmlFor="accompagnists" className="text-sm font-medium">
+                Nombre d'accompagnateurs:
+              </label>
+              <input
+                id="accompagnists"
+                type="number"
+                min="1"
+                max="10"
+                value={numAccompanists}
+                onChange={(e) => setNumAccompanists(Math.max(0, Number.parseInt(e.target.value) || 0))}
+                className="w-16 px-2 py-1 border rounded"
+              />
+              <span className="text-sm text-gray-600">
+                {isResident === "resident"
+                  ? `${tarifAccompagnateur.prixResident} DT/accompagnateur`
+                  : `${tarifAccompagnateur.prixNonResident} €/accompagnateur`}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+
+  const total = getSelectedMontant()
+  const totalLabel = isResident === "resident" ? `${total} DT` : `${total} €`
+
   if (registrationRejected) {
     return (
       <div className="min-h-screen bg-gray-50 py-8 px-4">
+        <ParticipantNavbar/>
         <div className="container mx-auto max-w-2xl">
           <Card>
             <CardHeader>
@@ -144,8 +291,7 @@ export default function RegisterEventPage() {
               <Alert className="border-red-200 bg-red-50 mb-6">
                 <AlertCircle className="h-4 w-4 text-red-600" />
                 <AlertDescription className="text-red-800">
-                  Votre inscription précédente a été rejetée. Vous pouvez réessayer en sélectionnant un nouveau type de
-                  participation ci-dessous.
+                  Votre inscription précédente a été rejetée. Vous pouvez réessayer de nouveau.
                 </AlertDescription>
               </Alert>
               <form onSubmit={handleSubmit} className="space-y-6">
@@ -155,46 +301,12 @@ export default function RegisterEventPage() {
                   </Alert>
                 )}
 
-                <div className="space-y-4">
-                  <h3 className="font-semibold">Type de participation</h3>
-                  <div className="grid gap-4">
-                    {Object.entries(tarifs).map(([key, tarif]) => (
-                      <div
-                        key={key}
-                        className={`border rounded-lg p-4 cursor-pointer transition-colors ${
-                          typeParticipation === key
-                            ? "border-blue-500 bg-blue-50"
-                            : "border-gray-200 hover:border-gray-300"
-                        }`}
-                        onClick={() => setTypeParticipation(key)}
-                      >
-                        <div className="flex justify-between items-center">
-                          <div>
-                            <h4 className="font-medium">{tarif.description}</h4>
-                            <p className="text-sm text-gray-600">
-                              {key === "communication-orale" && "Présentation de 20 minutes + questions"}
-                              {key === "poster" && "Présentation poster lors de la session dédiée"}
-                              {key === "auditeur" && "Participation aux conférences et débats"}
-                              {key === "etudiant" && "Tarif préférentiel pour les étudiants"}
-                            </p>
-                          </div>
-                          <div className="text-right">
-                            <Badge variant="outline" className="text-lg font-semibold">
-                              {tarif.prix} MAD
-                            </Badge>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                {renderTypeCards()}
 
                 <div className="border-t pt-6">
                   <div className="flex justify-between items-center mb-4">
                     <span className="text-lg font-semibold">Total à payer:</span>
-                    <span className="text-2xl font-bold text-blue-600">
-                      {typeParticipation ? tarifs[typeParticipation as keyof typeof tarifs].prix : 0} MAD
-                    </span>
+                    <span className="text-2xl font-bold text-blue-600">{totalLabel}</span>
                   </div>
 
                   <Button type="submit" className="w-full" disabled={loading || !typeParticipation}>
@@ -217,14 +329,18 @@ export default function RegisterEventPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
-      <div className="container mx-auto max-w-4xl">
+    <div className="min-h-screen bg-gray-50">
+      <ParticipantNavbar />
+      <div className="container mx-auto px-4 py-8">
         <div className="grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>
                 <CardTitle>Détails de l'inscription</CardTitle>
-                <CardDescription>Choisissez votre type de participation</CardDescription>
+                <CardDescription>
+                  Les frais couvrent la présence en personne pendant toute la durée de la conférence, y compris
+                  l'hébergement à l'hôtel, quatre pauses café, deux déjeuners, deux dîners et le matériel de conférence.
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-6">
@@ -234,46 +350,12 @@ export default function RegisterEventPage() {
                     </Alert>
                   )}
 
-                  <div className="space-y-4">
-                    <h3 className="font-semibold">Type de participation</h3>
-                    <div className="grid gap-4">
-                      {Object.entries(tarifs).map(([key, tarif]) => (
-                        <div
-                          key={key}
-                          className={`border rounded-lg p-4 cursor-pointer transition-colors ${
-                            typeParticipation === key
-                              ? "border-blue-500 bg-blue-50"
-                              : "border-gray-200 hover:border-gray-300"
-                          }`}
-                          onClick={() => setTypeParticipation(key)}
-                        >
-                          <div className="flex justify-between items-center">
-                            <div>
-                              <h4 className="font-medium">{tarif.description}</h4>
-                              <p className="text-sm text-gray-600">
-                                {key === "communication-orale" && "Présentation de 20 minutes + questions"}
-                                {key === "poster" && "Présentation poster lors de la session dédiée"}
-                                {key === "auditeur" && "Participation aux conférences et débats"}
-                                {key === "etudiant" && "Tarif préférentiel pour les étudiants"}
-                              </p>
-                            </div>
-                            <div className="text-right">
-                              <Badge variant="outline" className="text-lg font-semibold">
-                                {tarif.prix} MAD
-                              </Badge>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                  {renderTypeCards()}
 
                   <div className="border-t pt-6">
                     <div className="flex justify-between items-center mb-4">
                       <span className="text-lg font-semibold">Total à payer:</span>
-                      <span className="text-2xl font-bold text-blue-600">
-                        {typeParticipation ? tarifs[typeParticipation as keyof typeof tarifs].prix : 0} MAD
-                      </span>
+                      <span className="text-2xl font-bold text-blue-600">{totalLabel}</span>
                     </div>
 
                     <Button type="submit" className="w-full" disabled={loading || !typeParticipation}>
@@ -303,11 +385,11 @@ export default function RegisterEventPage() {
               <CardContent className="space-y-4">
                 <div>
                   <h4 className="font-semibold">Dates</h4>
-                  <p className="text-gray-600">25-26 Mai 2024</p>
+                  <p className="text-gray-600">10-12 Avril 2026</p>
                 </div>
                 <div>
                   <h4 className="font-semibold">Lieu</h4>
-                  <p className="text-gray-600">Université Hassan II, Casablanca</p>
+                  <p className="text-gray-600">Djerba, Tunisie</p>
                 </div>
               </CardContent>
             </Card>

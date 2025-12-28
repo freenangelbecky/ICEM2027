@@ -40,15 +40,15 @@ export default function AdminFullPapersPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <FileText className="h-6 w-6" />
-              Articles complets soumis
+              Articles complets acceptés
             </CardTitle>
-            <CardDescription>Consultez tous les articles complets soumis par les auteurs</CardDescription>
+            <CardDescription>Consultez tous les articles complets acceptés</CardDescription>
           </CardHeader>
           <CardContent>
             {loading ? (
               <div className="text-center py-8 text-gray-500">Chargement...</div>
             ) : papers.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">Aucun article soumis pour le moment</div>
+              <div className="text-center py-8 text-gray-500">Aucun article accepté pour le moment</div>
             ) : (
               <div className="space-y-4">
                 {papers.map((paper: any) => (
@@ -64,7 +64,7 @@ export default function AdminFullPapersPage() {
                         </p>
                         <p className="text-sm text-gray-600">Institution: {paper.users?.institution}</p>
                       </div>
-                      <Badge>Article complet</Badge>
+                      <Badge>{paper.status} </Badge>
                     </div>
 
                     <div className="bg-gray-50 border rounded-lg p-3 mb-3">

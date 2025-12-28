@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
           institution,
           telephone
         )
-      `)
+      `).eq("status", "accepte")
       .order("date_soumission", { ascending: false })
 
     if (error) throw error

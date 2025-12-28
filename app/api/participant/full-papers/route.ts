@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json()
-    const { abstract_id, titre, fichier_url, coAuthors } = body
+    const { abstract_id, titre,auteur, fichier_url, coAuthors } = body
 
     const { data: abstract, error: abstractError } = await supabase
       .from("abstracts")
@@ -89,6 +89,7 @@ export async function POST(req: NextRequest) {
       .insert({
         abstract_id,
         user_id: decoded.userId,
+        auteur: abstract.auteurs,
         titre,
         fichier_url,
         coauthors: coAuthors || abstract.coauthors || [], // Use co-authors from form or inherit from abstract

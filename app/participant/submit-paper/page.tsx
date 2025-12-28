@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { FileText, Upload, CheckCircle, X, Plus } from "lucide-react"
+import { FileText, Upload, CheckCircle, X, Loader, Plus } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { ParticipantNavbar } from "@/components/participant-navbar"
 import { useToast } from "@/hooks/use-toast"
@@ -30,7 +30,8 @@ export default function SubmitPaperPage() {
     email: "",
     affiliation: "",
   })
-  const [loading, setLoading] = useState(false)
+  
+  const [loading, setLoading] = useState(true)
   const router = useRouter()
   const searchParams = useSearchParams()
   const { toast } = useToast()
@@ -70,8 +71,16 @@ export default function SubmitPaperPage() {
     } catch (error) {
       console.error("Erreur:", error)
     }
+    finally {      setLoading(false)
+    }
   }
-
+if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Loader className="h-8 w-8 animate-spin" />
+      </div>
+    )
+  }
   const handleAddCoAuthor = () => {
     if (newCoAuthor.name && newCoAuthor.email) {
       setCoAuthors([...coAuthors, newCoAuthor])
@@ -169,7 +178,7 @@ export default function SubmitPaperPage() {
 
                   <div className="space-y-2">
                     <Label htmlFor="abstract">Résumé accepté *</Label>
-                    <Select value={selectedAbstract} onValueChange={setSelectedAbstract} required>
+                    <Select value={selectedAbstract} onValueChange={setSelectedAbstract} required >
                       <SelectTrigger>
                         <SelectValue placeholder="Sélectionnez un résumé" />
                       </SelectTrigger>

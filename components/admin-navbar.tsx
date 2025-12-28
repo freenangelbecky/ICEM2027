@@ -38,7 +38,7 @@ export function AdminNavbar() {
               Dashboard
             </Link>
             <Link href="/admin/full-papers" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
-              Articles
+              Articles Acceptés
             </Link>
             <Link href="/admin/authors" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
               Auteurs
@@ -93,7 +93,7 @@ export function AdminNavbar() {
               className="block text-gray-600 hover:text-gray-900 transition-colors text-sm"
               onClick={() => setIsOpen(false)}
             >
-              Articles
+              Articles Acceptés
             </Link>
             <Link
               href="/admin/authors"

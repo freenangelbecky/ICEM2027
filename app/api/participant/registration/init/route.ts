@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { typeParticipation, montant } = body
+    const { typeParticipation, montant, nombreAccompagnateurs } = body
 
     if (!typeParticipation || !montant) {
       return NextResponse.json({ message: "Type de participation et montant requis" }, { status: 400 })
@@ -83,6 +83,7 @@ export async function POST(request: NextRequest) {
           user_id: user.userId,
           type_participation: typeParticipation,
           montant,
+          nombre_accompagnateurs: body.numAccompanists,
           statut: "payment_pending",
           resume_accepte: true,
         },

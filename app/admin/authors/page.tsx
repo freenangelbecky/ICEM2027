@@ -1,55 +1,78 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Users, Mail, Phone, Building, FileText, Search, LinkIcon } from "lucide-react"
-import { AdminNavbar } from "@/components/admin-navbar"
+import { useState, useEffect } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Users,
+  Mail,
+  Phone,
+  Building,
+  FileText,
+  Search,
+  LinkIcon,
+} from "lucide-react";
+import { AdminNavbar } from "@/components/admin-navbar";
 
 export default function AdminAuthorsPage() {
-  const [authors, setAuthors] = useState([])
-  const [filteredAuthors, setFilteredAuthors] = useState([])
-  const [searchTerm, setSearchTerm] = useState("")
-  const [loading, setLoading] = useState(true)
-  const [selectedAbstract, setSelectedAbstract] = useState<any>(null)
+  const [authors, setAuthors] = useState([]);
+  const [filteredAuthors, setFilteredAuthors] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [selectedAbstract, setSelectedAbstract] = useState<any>(null);
 
   useEffect(() => {
-    fetchAuthors()
-  }, [])
+    fetchAuthors();
+  }, []);
 
   useEffect(() => {
     if (searchTerm) {
       const filtered = authors.filter((author: any) => {
-        const fullName = `${author.prenom} ${author.nom}`.toLowerCase()
-        const email = author.email.toLowerCase()
-        const institution = author.institution?.toLowerCase() || ""
-        const search = searchTerm.toLowerCase()
-        return fullName.includes(search) || email.includes(search) || institution.includes(search)
-      })
-      setFilteredAuthors(filtered)
+        const fullName = `${author.prenom} ${author.nom}`.toLowerCase();
+        const email = author.email.toLowerCase();
+        const institution = author.institution?.toLowerCase() || "";
+        const search = searchTerm.toLowerCase();
+        return (
+          fullName.includes(search) ||
+          email.includes(search) ||
+          institution.includes(search)
+        );
+      });
+      setFilteredAuthors(filtered);
     } else {
-      setFilteredAuthors(authors)
+      setFilteredAuthors(authors);
     }
-  }, [searchTerm, authors])
+  }, [searchTerm, authors]);
 
   const fetchAuthors = async () => {
     try {
       const response = await fetch("/api/admin/authors", {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      })
+      });
       if (response.ok) {
-        const data = await response.json()
-        setAuthors(data)
-        setFilteredAuthors(data)
+        const data = await response.json();
+        setAuthors(data);
+        setFilteredAuthors(data);
       }
     } catch (error) {
-      console.error("Erreur:", error)
+      console.error("Erreur:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -64,7 +87,9 @@ export default function AdminAuthorsPage() {
                   <Users className="h-6 w-6" />
                   Liste des auteurs
                 </CardTitle>
-                <CardDescription>Consultez tous les auteurs avec leurs contacts et articles</CardDescription>
+                <CardDescription>
+                  Consultez tous les auteurs avec leurs contacts et articles
+                </CardDescription>
               </div>
               <Badge variant="outline" className="text-lg px-3 py-1">
                 {authors.length} auteurs
@@ -84,10 +109,14 @@ export default function AdminAuthorsPage() {
           </CardHeader>
           <CardContent>
             {loading ? (
-              <div className="text-center py-8 text-gray-500">Chargement...</div>
+              <div className="text-center py-8 text-gray-500">
+                Chargement...
+              </div>
             ) : filteredAuthors.length === 0 ? (
               <div className="text-center py-8 text-gray-500">
-                {searchTerm ? "Aucun auteur trouvé" : "Aucun auteur pour le moment"}
+                {searchTerm
+                  ? "Aucun auteur trouvé"
+                  : "Aucun auteur pour le moment"}
               </div>
             ) : (
               <div className="space-y-4">
@@ -96,12 +125,15 @@ export default function AdminAuthorsPage() {
                     <div className="flex justify-between items-start mb-3">
                       <div>
                         <h4 className="font-semibold text-lg">
-                          {author.prenom} {author.nom} : {author.titre} 
+                          {author.prenom} {author.nom} : {author.titre}
                         </h4>
                         <div className="flex flex-col gap-1 mt-2">
                           <div className="flex items-center gap-2 text-sm text-gray-600">
                             <Mail className="h-4 w-4" />
-                            <a href={`mailto:${author.email}`} className="hover:underline">
+                            <a
+                              href={`mailto:${author.email}`}
+                              className="hover:underline"
+                            >
                               {author.email}
                             </a>
                           </div>
@@ -126,7 +158,9 @@ export default function AdminAuthorsPage() {
                       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                         <div className="flex items-center gap-2 mb-2">
                           <FileText className="h-4 w-4 text-blue-600" />
-                          <p className="font-medium text-blue-900">Résumés ({author.abstracts?.length || 0})</p>
+                          <p className="font-medium text-blue-900">
+                            Résumés ({author.abstracts?.length || 0})
+                          </p>
                         </div>
                         {author.abstracts && author.abstracts.length > 0 ? (
                           <ul className="space-y-1">
@@ -151,7 +185,9 @@ export default function AdminAuthorsPage() {
                       <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                         <div className="flex items-center gap-2 mb-2">
                           <FileText className="h-4 w-4 text-green-600" />
-                          <p className="font-medium text-green-900">Articles ({author.full_papers?.length || 0})</p>
+                          <p className="font-medium text-green-900">
+                            Articles ({author.full_papers?.length || 0})
+                          </p>
                         </div>
                         {author.full_papers && author.full_papers.length > 0 ? (
                           <ul className="space-y-1">
@@ -170,7 +206,7 @@ export default function AdminAuthorsPage() {
                                 ) : (
                                   <span className="text-gray-400 flex items-center gap-1">
                                     <LinkIcon className="h-3 w-3" />
-                                    {paper.titre} 
+                                    {paper.titre}
                                   </span>
                                 )}
                               </li>
@@ -189,18 +225,20 @@ export default function AdminAuthorsPage() {
         </Card>
       </div>
 
-      <Dialog open={!!selectedAbstract} onOpenChange={(open) => !open && setSelectedAbstract(null)}>
+      <Dialog
+        open={!!selectedAbstract}
+        onOpenChange={(open) => !open && setSelectedAbstract(null)}
+      >
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{selectedAbstract?.titre}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            
             <div>
               <p className="text-sm font-medium text-gray-500">Résumé</p>
               <p className="whitespace-pre-wrap">{selectedAbstract?.resume}</p>
             </div>
-            
+
             <div>
               <p className="text-sm font-medium text-gray-500">Statut</p>
               <Badge variant="outline">{selectedAbstract?.status}</Badge>
@@ -209,13 +247,17 @@ export default function AdminAuthorsPage() {
               Array.isArray(selectedAbstract.coauthors) &&
               selectedAbstract.coauthors.length > 0 && (
                 <div>
-                  <p className="text-sm font-medium text-gray-500">Co-auteurs</p>
+                  <p className="text-sm font-medium text-gray-500">
+                    Co-auteurs
+                  </p>
                   <ul className="space-y-1">
-                    {selectedAbstract.coauthors.map((coauthors: any, idx: number) => (
-                      <li key={idx} className="text-sm">
-                        {coauthors.nom} ({coauthors.email})
-                      </li>
-                    ))}
+                    {selectedAbstract.coauthors.map(
+                      (coauthors: any, idx: number) => (
+                        <li key={idx} className="text-sm">
+                          {coauthors.nom} ({coauthors.email})
+                        </li>
+                      )
+                    )}
                   </ul>
                 </div>
               )}
@@ -223,5 +265,5 @@ export default function AdminAuthorsPage() {
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

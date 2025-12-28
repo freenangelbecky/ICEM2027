@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Upload, FileCheck, AlertCircle } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
+import { ParticipantNavbar } from "@/components/participant-navbar"
 
 export default function PaymentUploadPage() {
   const [file, setFile] = useState<File | null>(null)
@@ -73,8 +74,9 @@ export default function PaymentUploadPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
-      <div className="container mx-auto max-w-2xl">
+    <div className="min-h-screen bg-gray-50">
+      <ParticipantNavbar />
+      <div className="container mx-auto px-4 py-8">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

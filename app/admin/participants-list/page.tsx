@@ -9,12 +9,19 @@ import { Users, Mail, Phone, Building, FileText, Search, LinkIcon } from "lucide
 import { AdminNavbar } from "@/components/admin-navbar"
 
 export default function AdminParticipantsPage() {
-  const [participants, setParticipants] = useState([])
-  const [filteredParticipants, setFilteredParticipants] = useState([])
+  const [participants, setParticipants] = useState<any>(null)
+  const [filteredParticipants, setFilteredParticipants] = useState<any>([])
   const [searchTerm, setSearchTerm] = useState("")
   const [loading, setLoading] = useState(true)
   const [selectedAbstract, setSelectedAbstract] = useState<any>(null)
 
+  const totalParticipants = participants?.length || 0
+const totalAccompagnateurs = participants?.reduce(
+  (sum: any, p: { nombre_accompagnateurs: any }) => sum + (p.nombre_accompagnateurs ?? 0),
+  0
+)
+
+const totalReservations = totalParticipants + totalAccompagnateurs
   useEffect(() => {
     fetchParticipants()
   }, [])
@@ -68,7 +75,10 @@ export default function AdminParticipantsPage() {
                 <CardDescription>Participants avec paiement validé</CardDescription>
               </div>
               <Badge variant="outline" className="text-lg px-3 py-1">
-                {participants.length} participants
+                {totalParticipants} Total participants
+              </Badge>
+              <Badge variant="outline" className="text-lg px-3 py-1">
+                {totalReservations} Total réservations
               </Badge>
             </div>
             <div className="mt-4">
@@ -150,37 +160,39 @@ export default function AdminParticipantsPage() {
 
                         {/* Articles complets */}
                         <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                          <div className="flex items-center gap-2 mb-2">
-                            <FileText className="h-4 w-4 text-green-600" />
-                            <p className="font-medium text-green-900">Articles ({user.full_papers?.length || 0})</p>
-                          </div>
-                          {user.full_papers && user.full_papers.length > 0 ? (
-                            <ul className="space-y-1">
-                              {user.full_papers.map((paper: any) => (
-                                <li key={paper.id} className="text-sm">
-                                  {paper.lien_article ? (
-                                    <a
-                                      href={paper.lien_article}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="text-green-600 hover:underline flex items-center gap-1"
-                                    >
-                                      <LinkIcon className="h-3 w-3" />
-                                      {paper.titre}
-                                    </a>
-                                  ) : (
-                                    <span className="text-gray-400 flex items-center gap-1">
-                                      <LinkIcon className="h-3 w-3" />
-                                      {paper.titre}
-                                    </span>
-                                  )}
-                                </li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p className="text-sm text-gray-500">Aucun article</p>
-                          )}
+                        <div className="flex items-center gap-2 mb-2">
+                          <FileText className="h-4 w-4 text-green-600" />
+                          <p className="font-medium text-green-900">
+                            Articles ({user.full_papers?.length || 0})
+                          </p>
                         </div>
+                        {user.full_papers && user.full_papers.length > 0 ? (
+                          <ul className="space-y-1">
+                            {user.full_papers.map((paper: any) => (
+                              <li key={paper.id} className="text-sm">
+                                {paper.fichier_url ? (
+                                  <a
+                                    href={paper.fichier_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-green-600 hover:underline flex items-center gap-1"
+                                  >
+                                    <LinkIcon className="h-3 w-3" />
+                                    {paper.titre}
+                                  </a>
+                                ) : (
+                                  <span className="text-gray-400 flex items-center gap-1">
+                                    <LinkIcon className="h-3 w-3" />
+                                    {paper.titre}
+                                  </span>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-sm text-gray-500">Aucun article</p>
+                        )}
+                      </div>
                       </div>
                     </div>
                   )

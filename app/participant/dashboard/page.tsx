@@ -29,10 +29,10 @@ export default function ParticipantDashboard() {
     fetchResumes()
     fetchFullPapers()
     fetchInscription()
-    checkCanRegister()
+    //checkCanRegister()
   }, [])
 
-  const checkCanRegister = async () => {
+  /*const checkCanRegister = async () => {
     try {
       const response = await fetch("/api/participant/can-register", {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
@@ -45,7 +45,7 @@ export default function ParticipantDashboard() {
       console.error("Erreur:", error)
     }
   }
-
+*/
   const fetchResumes = async () => {
     try {
       console.log("[v0] Frontend: Fetching abstracts...")
@@ -249,8 +249,8 @@ export default function ParticipantDashboard() {
                             {resume.status === "accepte"
                               ? "✓ Accepté"
                               : resume.status === "refuse"
-                                ? "Refusé"
-                                : "En attente"}
+                                ? "X Refusé"
+                                : "... En attente"}
                           </Badge>
                         </div>
                         <p className="text-sm text-gray-700 mb-3">{resume.resume.substring(0, 150)}...</p>
@@ -333,7 +333,21 @@ export default function ParticipantDashboard() {
                               Soumis le {new Date(paper.date_soumission).toLocaleDateString()}
                             </p>
                           </div>
-                          <Badge>Article complet</Badge>
+                          <Badge
+                            variant={
+                              paper.status === "accepte"
+                                ? "default"
+                                : paper.status === "refuse"
+                                  ? "destructive"
+                                  : "secondary"
+                            }
+                          >
+                            {paper.status === "accepte"
+                              ? "✓ Accepté"
+                              : paper.status === "refuse"
+                                ? "X Refusé"
+                                : "... En attente"}
+                          </Badge>
                         </div>
                         <div className="flex gap-2 mt-3">
                           <a href={paper.fichier_url} target="_blank" rel="noopener noreferrer">
@@ -350,31 +364,24 @@ export default function ParticipantDashboard() {
               </CardContent>
             </Card>
           </TabsContent>
-
+ 
           <TabsContent value="inscription" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Inscription au colloque</CardTitle>
-                <CardDescription>Complétez votre inscription et paiement</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {!canRegister ? (
-                  <div className="text-center py-8 bg-yellow-50 rounded-lg">
-                    <Calendar className="h-12 w-12 text-yellow-600 mx-auto mb-4" />
-                    <p className="text-gray-700 font-medium mb-2">Résumé accepté requis</p>
-                    <p className="text-sm text-gray-600 mb-4">
-                      Vous devez avoir un résumé accepté pour pouvoir vous inscrire au colloque.
-                    </p>
-                  </div>
-                ) : !inscription ? (
-                  <div className="text-center py-8">
-                    <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-500 mb-4">Vous n'êtes pas encore inscrit</p>
-                    <Link href="/register-event">
-                      <Button>Commencer l'inscription</Button>
-                    </Link>
-                  </div>
-                ) : (
+  <Card>
+    <CardHeader>
+      <CardTitle>Inscription au colloque</CardTitle>
+      <CardDescription>Complétez votre inscription et paiement</CardDescription>
+    </CardHeader>
+    <CardContent>
+      {!inscription ? (
+        // pas encore inscrit
+        <div className="text-center py-8">
+          <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+          <p className="text-gray-500 mb-4">Vous n'êtes pas encore inscrit</p>
+          <Link href="/register-event">
+            <Button>Commencer l'inscription</Button>
+          </Link>
+        </div>
+      ) : (
                   <div className="space-y-4">
                     {/* Timeline d'inscription */}
                     <div className="space-y-3 mb-6">
@@ -469,8 +476,10 @@ export default function ParticipantDashboard() {
                   </div>
                 )}
               </CardContent>
+              
             </Card>
-          </TabsContent>
+          </TabsContent> 
+          
         </Tabs>
       </div>
 

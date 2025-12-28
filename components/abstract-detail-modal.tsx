@@ -15,8 +15,8 @@ export function AbstractDetailModal({ abstract, isOpen, onClose }: AbstractDetai
   if (!isOpen || !abstract) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+<div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+  <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white">
         <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-4">
           <div>
             <CardTitle className="text-2xl">{abstract.titre}</CardTitle>
@@ -31,6 +31,9 @@ export function AbstractDetailModal({ abstract, isOpen, onClose }: AbstractDetai
                 <p>
                   <strong>Email:</strong> {abstract.email}
                 </p>
+                <p>
+                  <strong>Co-auteurs:</strong> {abstract.coauthors.map((ca: any) => ca.name).join(", ")}
+                </p>
               </div>
             </CardDescription>
           </div>
@@ -42,8 +45,7 @@ export function AbstractDetailModal({ abstract, isOpen, onClose }: AbstractDetai
         <CardContent className="space-y-6">
           <div>
             <div className="flex flex-wrap gap-2 mb-4">
-              <Badge variant="outline">{abstract.axe_thematique}</Badge>
-              <Badge variant="secondary">{abstract.type_contribution}</Badge>
+              
               <Badge
                 variant={
                   abstract.status === "accepte" ? "default" : abstract.status === "refuse" ? "destructive" : "secondary"

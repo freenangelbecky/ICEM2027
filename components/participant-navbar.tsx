@@ -38,12 +38,20 @@ export function ParticipantNavbar() {
             <Link href="/participant/dashboard" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
               Dashboard
             </Link>
-            <Link href="/participant/submit-paper" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
-              Soumettre article
-            </Link>
             <Link href="/call-for-papers" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
               Appel à Communications
             </Link>
+            <Link href="/participant/submit-paper" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
+              Soumission
+            </Link>
+            <Link
+              href="/register-event"
+              className="block text-gray-600 hover:text-gray-900 transition-colors text-sm"
+              onClick={() => setIsOpen(false)}
+            >
+              Inscription
+            </Link>
+            
             <Link href="/program" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
               Programme
             </Link>
@@ -82,18 +90,25 @@ export function ParticipantNavbar() {
               Dashboard
             </Link>
             <Link
-              href="/participant/submit-paper"
-              className="block text-gray-600 hover:text-gray-900 transition-colors"
-              onClick={() => setIsOpen(false)}
-            >
-              Soumettre article
-            </Link>
-            <Link
               href="/call-for-papers"
               className="block text-gray-600 hover:text-gray-900 transition-colors"
               onClick={() => setIsOpen(false)}
             >
               Appel à Communications
+            </Link>
+            <Link
+              href="/participant/submit-paper"
+              className="block text-gray-600 hover:text-gray-900 transition-colors"
+              onClick={() => setIsOpen(false)}
+            >
+              Soumission
+            </Link>
+            <Link
+              href="/register-event"
+              className="block text-gray-600 hover:text-gray-900 transition-colors"
+              onClick={() => setIsOpen(false)}
+            >
+              Inscription
             </Link>
             <Link
               href="/program"
