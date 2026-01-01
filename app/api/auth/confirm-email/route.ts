@@ -79,7 +79,7 @@ export async function GET(request: NextRequest) {
 
   } catch (error: any) {
     console.error("💥 [CONFIRM] ERREUR FATALE:", error.message)
-    const registerUrl = new URL("/auth/register", "http://localhost:3000")
+    const registerUrl = new URL("/auth/login", "https://colloque3e2026.vercel.app")
     registerUrl.searchParams.set("error", "Erreur technique")
     return NextResponse.redirect(registerUrl)
   }
