@@ -1,133 +1,213 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { FileText, CreditCard, Calendar, Plus, Eye, Upload, ExternalLink } from "lucide-react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { ParticipantNavbar } from "@/components/participant-navbar"
-import { AbstractDetailModal } from "@/components/abstract-detail-modal"
+import { useState, useEffect } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  FileText,
+  CreditCard,
+  Calendar,
+  Plus,
+  Eye,
+  Upload,
+  ExternalLink,
+} from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AbstractDetailModal } from "@/components/abstract-detail-modal";
+import { Navbar } from "@/components/navbar";
 
 export default function ParticipantDashboard() {
-  const [user, setUser] = useState<any>(null)
-  const [resumes, setResumes] = useState([])
-  const [fullPapers, setFullPapers] = useState([])
-  const [inscription, setInscription] = useState<any>(null)
-  const [canRegister, setCanRegister] = useState(false)
-  const [selectedAbstract, setSelectedAbstract] = useState<any>(null)
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const router = useRouter()
+  const [user, setUser] = useState<any>(null);
+  const [resumes, setResumes] = useState([]);
+  const [fullPapers, setFullPapers] = useState([]);
+  const [inscription, setInscription] = useState<any>(null);
+  const [payment, setPayment] = useState<any>(null);
+  const [canRegister, setCanRegister] = useState(false);
+  const [selectedAbstract, setSelectedAbstract] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
-    const userData = localStorage.getItem("user")
+    const userData = localStorage.getItem("user");
     if (userData) {
-      setUser(JSON.parse(userData))
+      const parsedUser = JSON.parse(userData);
+      setUser(parsedUser);
+      fetchResumes(parsedUser.email);
+      fetchFullPapers(parsedUser.email);
+      fetchInscription(parsedUser.email);
+      fetchPayment();
     }
-    fetchResumes()
-    fetchFullPapers()
-    fetchInscription()
-    //checkCanRegister()
-  }, [])
+  }, []);
 
-  /*const checkCanRegister = async () => {
+  // ✅ FIX : Headers avec X-User-Email
+  const apiFetch = async (url: string, options: RequestInit = {}) => {
+    const token = localStorage.getItem("token");
+    const userData = JSON.parse(localStorage.getItem("user") || "{}");
+
+    return fetch(url, {
+      ...options,
+      headers: {
+        ...options.headers,
+        Authorization: `Bearer ${token}`,
+        "X-User-Email": userData.email,
+        "Content-Type": "application/json",
+      },
+    });
+  };
+
+  const fetchResumes = async (userEmail: string) => {
     try {
-      const response = await fetch("/api/participant/can-register", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      })
+      console.log("[v0] Frontend: Fetching abstracts...");
+      const response = await apiFetch("/api/participant/abstracts");
+      console.log("[v0] Frontend: Response status:", response.status);
       if (response.ok) {
-        const data = await response.json()
-        setCanRegister(data.canRegister)
-      }
-    } catch (error) {
-      console.error("Erreur:", error)
-    }
-  }
-*/
-  const fetchResumes = async () => {
-    try {
-      console.log("[v0] Frontend: Fetching abstracts...")
-      const response = await fetch("/api/participant/abstracts", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      })
-      console.log("[v0] Frontend: Response status:", response.status)
-      if (response.ok) {
-        const data = await response.json()
-        console.log("[v0] Frontend: Received abstracts:", data)
-        console.log("[v0] Frontend: Number of abstracts:", data.length)
-        setResumes(data)
+        const data = await response.json();
+        console.log("[v0] Frontend: Received abstracts:", data);
+        console.log("[v0] Frontend: Number of abstracts:", data.length);
+        setResumes(data);
       } else {
-        console.error("[v0] Frontend: Response not OK:", await response.text())
+        console.error("[v0] Frontend: Response not OK:", await response.text());
       }
     } catch (error) {
-      console.error("Erreur lors du chargement des résumés:", error)
+      console.error("Erreur lors du chargement des résumés:", error);
     }
-  }
+  };
 
-  const fetchFullPapers = async () => {
+  const fetchFullPapers = async (userEmail: string) => {
     try {
-      const response = await fetch("/api/participant/full-papers", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      })
+      const response = await apiFetch("/api/participant/full-papers");
       if (response.ok) {
-        const data = await response.json()
-        setFullPapers(data)
+        const data = await response.json();
+        setFullPapers(data);
       }
     } catch (error) {
-      console.error("Erreur lors du chargement des articles:", error)
+      console.error("Erreur lors du chargement des articles:", error);
     }
-  }
+  };
 
-  const fetchInscription = async () => {
+  const fetchInscription = async (userEmail: string) => {
     try {
-      const response = await fetch("/api/participant/registration", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      })
+      const response = await apiFetch("/api/participant/registration");
       if (response.ok) {
-        const data = await response.json()
-        setInscription(data)
+        const data = await response.json();
+        setInscription(data);
       }
     } catch (error) {
-      console.error("Erreur lors du chargement de l'inscription:", error)
+      console.error("Erreur lors du chargement de l'inscription:", error);
     }
-  }
+  };
+
+  const fetchPayment = async () => {
+    try {
+      const userData = JSON.parse(localStorage.getItem("user") || "{}");
+      const token = localStorage.getItem("token");
+
+      const response = await fetch("/api/participant/payment/upload", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "X-User-Email": userData.email, // IMPORTANT
+        },
+      });
+
+      if (!response.ok) {
+        setPayment(null);
+        return;
+      }
+
+      const data = await response.json();
+      console.log("[DEBUG] Payment reçu:", data);
+      setPayment(data || null);
+    } catch (err) {
+      console.error(err);
+      setPayment(null);
+    }
+  };
+
+  const getPaymentMethodLabel = () => {
+    if (!payment) return "Non soumis";
+
+    switch (payment.type_preuve) {
+      case "sans_fichier":
+        return "Paiement en espèces";
+      case "bon_commande":
+        return "Bon de commande";
+      case "recu_virement":
+        return "Virement bancaire";
+      default:
+        return "Non soumis";
+    }
+  };
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
       case "validated":
-        return "default"
+        return "default";
       case "payment_submitted":
-        return "secondary"
+        return "secondary";
       case "payment_pending":
-        return "outline"
+        return "outline";
       case "rejected":
-        return "destructive"
+        return "destructive";
       default:
-        return "secondary"
+        return "secondary";
     }
-  }
+  };
 
   const getStatusLabel = (status: string) => {
     switch (status) {
       case "payment_pending":
-        return "En attente de paiement"
+        return "En attente de paiement";
       case "payment_submitted":
-        return "Paiement en attente de validation"
+        return "Paiement en attente de validation";
       case "validated":
-        return "Inscription validée"
+        return "Inscription validée";
       case "rejected":
-        return "Inscription rejetée"
+        return "Inscription rejetée";
       default:
-        return status
+        return status;
     }
-  }
+  };
+  // Fonction à mettre dans ton composant
+  const handleViewFile = async (paper: any) => {
+    try {
+      const token = localStorage.getItem("token");
+      const userData = JSON.parse(localStorage.getItem("user") || "{}");
 
+      // 1️⃣ Bloquer la soumission côté backend
+      await fetch("/api/participant/full-papers/block", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "X-User-Email": userData.email,
+          Authorization: `Bearer ${token}`, // facultatif si vérification déjà via email
+        },
+        body: JSON.stringify({ paper_id: paper.id }),
+      });
+
+      // 2️⃣ Ouvrir le fichier PDF
+      window.open(paper.fichier_url, "_blank");
+    } catch (err) {
+      console.error(err);
+      alert("Impossible de bloquer la soumission");
+    }
+  };
+
+  console.log("Payment debug:", payment);
+  console.log("type_preuve:", payment?.type_preuve);
+  console.log("payment existe?", !!payment);
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Navbar */}
-      <ParticipantNavbar />
+      <Navbar role="participant" />
 
       {/* Header */}
       <header className="bg-white shadow-sm border-b">
@@ -160,25 +240,34 @@ export default function ParticipantDashboard() {
             <CardContent>
               <div className="text-2xl font-bold">{resumes.length}</div>
               {resumes.length > 0 && (
-                <Badge className="mt-2">{resumes.filter((r: any) => r.status === "accepte").length} accepté(s)</Badge>
+                <Badge className="mt-2">
+                  {resumes.filter((r: any) => r.status === "accepte").length}{" "}
+                  accepté(s)
+                </Badge>
               )}
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Articles soumis</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                Articles soumis
+              </CardTitle>
               <Upload className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{fullPapers.length}</div>
-              <p className="text-xs text-muted-foreground mt-2">Articles complets</p>
+              <p className="text-xs text-muted-foreground mt-2">
+                Articles complets
+              </p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Statut inscription</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                Statut inscription
+              </CardTitle>
               <CreditCard className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -191,8 +280,9 @@ export default function ParticipantDashboard() {
 
         {/* Tabs */}
         <Tabs defaultValue="resumes" className="space-y-4">
-          <TabsList className="space-x-1 bg-transparent border-b border-gray-200">            <TabsTrigger value="resumes">Mes résumés</TabsTrigger>
-            <TabsTrigger value="articles">Mes articles</TabsTrigger>
+          <TabsList className="space-x-1 bg-transparent border-b border-gray-200">
+            <TabsTrigger value="resumes">Mes résumés</TabsTrigger>
+            <TabsTrigger value="articles">Mes papiers</TabsTrigger>
             <TabsTrigger value="inscription">Inscription</TabsTrigger>
           </TabsList>
 
@@ -200,7 +290,9 @@ export default function ParticipantDashboard() {
             <Card>
               <CardHeader>
                 <CardTitle>Mes résumés soumis</CardTitle>
-                <CardDescription>Gérez vos soumissions pour le colloque</CardDescription>
+                <CardDescription>
+                  Gérez vos soumissions pour le colloque
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 {resumes.length === 0 ? (
@@ -226,15 +318,20 @@ export default function ParticipantDashboard() {
                               )}
                             </div>
                             <p className="text-sm text-gray-600">
-                              {resume.axe_thematique} - {resume.type_contribution}
+                              {user?.institution} - {user?.pays}
                             </p>
-                            {resume.coauthors && resume.coauthors.length > 0 && (
-                              <p className="text-sm text-gray-500 mt-1">
-                                Co-auteurs: {resume.coauthors.map((ca: any) => ca.name).join(", ")}
-                              </p>
-                            )}
+                            {resume.coauthors &&
+                              resume.coauthors.length > 0 && (
+                                <p className="text-sm text-gray-500 mt-1">
+                                  Co-auteurs:{" "}
+                                  {resume.coauthors
+                                    .map((ca: any) => ca.name)
+                                    .join(", ")}
+                                </p>
+                              )}
                             <p className="text-sm text-gray-500">
-                              Soumis le {new Date(resume.date_creation).toLocaleDateString()}
+                              Soumis le{" "}
+                              {new Date(resume.created_at).toLocaleDateString()}
                             </p>
                           </div>
                           <Badge
@@ -242,38 +339,49 @@ export default function ParticipantDashboard() {
                               resume.status === "accepte"
                                 ? "default"
                                 : resume.status === "refuse"
-                                  ? "destructive"
-                                  : "secondary"
+                                ? "destructive"
+                                : "secondary"
                             }
                           >
                             {resume.status === "accepte"
                               ? "✓ Accepté"
                               : resume.status === "refuse"
-                                ? "X Refusé"
-                                : "... En attente"}
+                              ? "X Refusé"
+                              : "... En attente"}
                           </Badge>
                         </div>
-                        <p className="text-sm text-gray-700 mb-3">{resume.resume.substring(0, 150)}...</p>
+                        <p className="text-sm font-bold text-gray-500 mt-1">
+                          Résumé :
+                        </p>
+                        <p className="text-sm text-gray-700 mb-3">
+                          {resume.resume.substring(0, 150)}...
+                        </p>
                         <div className="flex gap-2">
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => {
-                              setSelectedAbstract(resume)
-                              setIsModalOpen(true)
+                              setSelectedAbstract(resume);
+                              setIsModalOpen(true);
                             }}
                           >
                             <Eye className="h-4 w-4 mr-1" />
                             Voir
                           </Button>
-                          {resume.status === "accepte" && resume.isMainAuthor && (
-                            <Link href={`/participant/submit-paper?abstract_id=${resume.id}`}>
-                              <Button size="sm" className="bg-green-600 hover:bg-green-700">
-                                <Upload className="h-4 w-4 mr-1" />
-                                Soumettre l'article
-                              </Button>
-                            </Link>
-                          )}
+                          {resume.status === "accepte" &&
+                            resume.isMainAuthor && (
+                              <Link
+                                href={`/participant/submit-paper?abstract_id=${resume.id}`}
+                              >
+                                <Button
+                                  size="sm"
+                                  className="bg-green-600 hover:bg-green-700"
+                                >
+                                  <Upload className="h-4 w-4 mr-1" />
+                                  Soumettre l'article
+                                </Button>
+                              </Link>
+                            )}
                         </div>
                       </div>
                     ))}
@@ -289,7 +397,9 @@ export default function ParticipantDashboard() {
                 <div className="flex justify-between items-center">
                   <div>
                     <CardTitle>Mes articles complets</CardTitle>
-                    <CardDescription>Consultez vos articles soumis</CardDescription>
+                    <CardDescription>
+                      Consultez vos articles soumis
+                    </CardDescription>
                   </div>
                   <Link href="/participant/submit-paper">
                     <Button size="sm">
@@ -304,7 +414,9 @@ export default function ParticipantDashboard() {
                   <div className="text-center py-8">
                     <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                     <p className="text-gray-500 mb-4">Aucun article soumis</p>
-                    <p className="text-sm text-gray-600 mb-4">Soumettez votre article complet pour un résumé accepté</p>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Soumettez votre article complet pour un résumé accepté
+                    </p>
                     <Link href="/participant/submit-paper">
                       <Button>Soumettre un article</Button>
                     </Link>
@@ -323,39 +435,55 @@ export default function ParticipantDashboard() {
                                 </Badge>
                               )}
                             </div>
-                            <p className="text-sm text-gray-600">Basé sur le résumé: {paper.abstracts?.titre}</p>
+                            {/* ✅ FIX : paper.abstracts?.titre → fallback */}
+                            <p className="text-sm text-gray-600">
+                              Basé sur le résumé:{" "}
+                              {paper.abstracts?.titre || "Résumé associé"}
+                            </p>
                             {paper.coauthors && paper.coauthors.length > 0 && (
                               <p className="text-sm text-gray-500 mt-1">
-                                Co-auteurs: {paper.coauthors.map((ca: any) => ca.name).join(", ")}
+                                Co-auteurs:{" "}
+                                {paper.coauthors
+                                  .map((ca: any) => ca.name)
+                                  .join(", ")}
                               </p>
                             )}
+                            {/* ✅ FIX : paper.date_soumission → paper.created_at */}
                             <p className="text-sm text-gray-500">
-                              Soumis le {new Date(paper.date_soumission).toLocaleDateString()}
+                              Soumis le{" "}
+                              {new Date(
+                                paper.created_at || paper.date_soumission
+                              ).toLocaleDateString()}
                             </p>
                           </div>
+                          {/* ✅ FIX : paper.status → paper.statut */}
                           <Badge
                             variant={
-                              paper.status === "accepte"
+                              paper.statut === "accepte"
                                 ? "default"
-                                : paper.status === "refuse"
-                                  ? "destructive"
-                                  : "secondary"
+                                : paper.statut === "refuse"
+                                ? "destructive"
+                                : "secondary"
                             }
                           >
-                            {paper.status === "accepte"
+                            {paper.statut === "accepte"
                               ? "✓ Accepté"
-                              : paper.status === "refuse"
-                                ? "X Refusé"
-                                : "... En attente"}
+                              : paper.statut === "refuse"
+                              ? "✗ Refusé"
+                              : "⏳ En attente"}
                           </Badge>
                         </div>
                         <div className="flex gap-2 mt-3">
-                          <a href={paper.fichier_url} target="_blank" rel="noopener noreferrer">
-                            <Button size="sm" variant="outline">
+                          {paper.fichier_url && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleViewFile(paper)}
+                            >
                               <ExternalLink className="h-4 w-4 mr-1" />
                               Voir le fichier
                             </Button>
-                          </a>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -364,34 +492,39 @@ export default function ParticipantDashboard() {
               </CardContent>
             </Card>
           </TabsContent>
- 
+
           <TabsContent value="inscription" className="space-y-4">
-  <Card>
-    <CardHeader>
-      <CardTitle>Inscription au colloque</CardTitle>
-      <CardDescription>Complétez votre inscription et paiement</CardDescription>
-    </CardHeader>
-    <CardContent>
-      {!inscription ? (
-        // pas encore inscrit
-        <div className="text-center py-8">
-          <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-500 mb-4">Vous n'êtes pas encore inscrit</p>
-          <Link href="/register-event">
-            <Button>Commencer l'inscription</Button>
-          </Link>
-        </div>
-      ) : (
+            <Card>
+              <CardHeader>
+                <CardTitle>Inscription au colloque</CardTitle>
+                <CardDescription>
+                  Complétez votre inscription et paiement
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {!inscription ? (
+                  <div className="text-center py-8">
+                    <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <p className="text-gray-500 mb-4">
+                      Vous n'êtes pas encore inscrit
+                    </p>
+                    <Link href="/register-event">
+                      <Button>Commencer l'inscription</Button>
+                    </Link>
+                  </div>
+                ) : (
                   <div className="space-y-4">
-                    {/* Timeline d'inscription */}
                     <div className="space-y-3 mb-6">
                       <div className="flex gap-4">
                         <div className="flex flex-col items-center">
                           <div
                             className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                              ["payment_pending", "payment_submitted", "validated", "rejected"].includes(
-                                inscription.statut,
-                              )
+                              [
+                                "payment_pending",
+                                "payment_submitted",
+                                "validated",
+                                "rejected",
+                              ].includes(inscription.statut)
                                 ? "bg-blue-600 text-white"
                                 : "bg-gray-200 text-gray-600"
                             }`}
@@ -401,9 +534,15 @@ export default function ParticipantDashboard() {
                           <div className="w-1 h-8 bg-gray-200"></div>
                         </div>
                         <div className="pt-1">
-                          <h4 className="font-semibold">Type de participation</h4>
-                          <p className="text-sm text-gray-600">{inscription.type_participation}</p>
-                          <p className="text-sm text-gray-600">Montant: {inscription.montant} MAD</p>
+                          <h4 className="font-semibold">
+                            Type de participation
+                          </h4>
+                          <p className="text-sm text-gray-600">
+                            {inscription.type_participation}
+                          </p>
+                          <p className="text-sm text-gray-600">
+                            Montant: {inscription.montant}{" "}
+                          </p>
                         </div>
                       </div>
 
@@ -411,11 +550,13 @@ export default function ParticipantDashboard() {
                         <div className="flex flex-col items-center">
                           <div
                             className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                              ["payment_submitted", "validated"].includes(inscription.statut)
+                              ["payment_submitted", "validated"].includes(
+                                inscription.statut
+                              )
                                 ? "bg-blue-600 text-white"
                                 : inscription.statut === "payment_pending"
-                                  ? "bg-yellow-600 text-white"
-                                  : "bg-gray-200 text-gray-600"
+                                ? "bg-yellow-600 text-white"
+                                : "bg-gray-200 text-gray-600"
                             }`}
                           >
                             2
@@ -423,17 +564,20 @@ export default function ParticipantDashboard() {
                           <div className="w-1 h-8 bg-gray-200"></div>
                         </div>
                         <div className="pt-1">
-                          <h4 className="font-semibold">Télécharger la preuve de paiement</h4>
+                          <h4 className="font-semibold">Mode de paiement</h4>
                           <p className="text-sm text-gray-600">
-                            {inscription.statut === "payment_pending" ? "En attente de preuve" : "Preuve téléchargée"}
+                            {getPaymentMethodLabel()}
                           </p>
-                          {inscription.statut === "payment_pending" && (
-                            <Link href={`/register-event/payment?registration_id=${inscription.id}`}>
-                              <Button size="sm" className="mt-2">
-                                Télécharger la preuve
-                              </Button>
-                            </Link>
-                          )}
+
+                          {/* Bouton pour soumettre paiement si en attente */}
+                          {inscription.statut === "payment_pending" &&
+                            (!payment || payment.statut === "en_attente") && (
+                              <Link href="/register-event">
+                                <Button size="sm" className="mt-2">
+                                  Soumettre le paiement
+                                </Button>
+                              </Link>
+                            )}
                         </div>
                       </div>
 
@@ -444,8 +588,8 @@ export default function ParticipantDashboard() {
                               inscription.statut === "validated"
                                 ? "bg-green-600 text-white"
                                 : inscription.statut === "rejected"
-                                  ? "bg-red-600 text-white"
-                                  : "bg-gray-200 text-gray-600"
+                                ? "bg-red-600 text-white"
+                                : "bg-gray-200 text-gray-600"
                             }`}
                           >
                             {inscription.statut === "validated" ? (
@@ -458,10 +602,10 @@ export default function ParticipantDashboard() {
                           </div>
                         </div>
                         <div className="pt-1">
-                          <h4 className="font-semibold">Validation par l'administrateur</h4>
-                          <Badge variant={getStatusBadgeVariant(inscription.statut)} className="mt-2">
-                            {getStatusLabel(inscription.statut)}
-                          </Badge>
+                          <h4 className="font-semibold">
+                            Validation par l'administrateur
+                          </h4>
+
                           <br />
                           {inscription.statut === "rejected" && (
                             <Link href="/register-event">
@@ -476,15 +620,16 @@ export default function ParticipantDashboard() {
                   </div>
                 )}
               </CardContent>
-              
             </Card>
-          </TabsContent> 
-          
+          </TabsContent>
         </Tabs>
       </div>
 
-      {/* Abstract Detail Modal */}
-      <AbstractDetailModal abstract={selectedAbstract} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <AbstractDetailModal
+        abstract={selectedAbstract}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
     </div>
-  )
+  );
 }

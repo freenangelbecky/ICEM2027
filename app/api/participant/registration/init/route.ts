@@ -32,21 +32,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Type de participation et montant requis" }, { status: 400 })
     }
 
-    // Vérifier si l'utilisateur a un résumé accepté
-    const { data: abstracts, error: abstractError } = await supabaseAdmin
-      .from("abstracts")
-      .select("id")
-      .eq("user_id", user.userId)
-      .eq("status", "accepte")
-
-    if (abstractError) {
-      console.error("Erreur lors de la vérification du résumé:", abstractError)
-      return NextResponse.json({ message: "Erreur lors de la vérification du résumé" }, { status: 400 })
-    }
-
-    if (!abstracts || abstracts.length === 0) {
-      return NextResponse.json({ message: "Vous devez avoir un résumé accepté pour vous inscrire" }, { status: 403 })
-    }
+    
 
     const { data: rejectedRegistration } = await supabaseAdmin
       .from("registrations")

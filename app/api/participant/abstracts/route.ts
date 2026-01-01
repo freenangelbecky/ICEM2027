@@ -1,3 +1,4 @@
+// app/api/participant/abstracts/route.ts - CORRIGÉ
 import { type NextRequest, NextResponse } from "next/server"
 import jwt from "jsonwebtoken"
 import { supabaseAdmin } from "@/lib/supabase-admin"
@@ -27,6 +28,7 @@ export async function GET(request: NextRequest) {
 
     console.log("[v0] Fetching abstracts for user:", user.userId)
 
+    // Récupérer les résumés dont l'utilisateur est auteur principal
     const { data: mainAuthorAbstracts, error: mainError } = await supabaseAdmin
       .from("abstracts")
       .select("*")
@@ -40,6 +42,7 @@ export async function GET(request: NextRequest) {
 
     console.log("[v0] Main author abstracts:", mainAuthorAbstracts?.length || 0)
 
+    // Récupérer l'email de l'utilisateur
     const { data: userData, error: userError } = await supabaseAdmin
       .from("users")
       .select("email")
@@ -53,6 +56,7 @@ export async function GET(request: NextRequest) {
 
     console.log("[v0] User email:", userData.email)
 
+    // Récupérer tous les autres résumés pour trouver ceux où l'utilisateur est co-auteur
     const { data: allAbstracts, error: allError } = await supabaseAdmin
       .from("abstracts")
       .select("*")
@@ -63,23 +67,33 @@ export async function GET(request: NextRequest) {
       console.error("[v0] Error fetching all abstracts:", allError)
     }
 
+    // Filtrer pour trouver les résumés où l'utilisateur est co-auteur
     const coauthorAbstracts = (allAbstracts || []).filter((abstract: any) => {
       if (!abstract.coauthors) return false
-      return abstract.coauthors.some((ca: any) => ca.email === userData.email)
+      
+      // ✅ FIX : coauthors est déjà un objet, pas besoin de JSON.parse
+      const coauthorsList = Array.isArray(abstract.coauthors) 
+        ? abstract.coauthors 
+        : []
+      
+      return coauthorsList.some((ca: any) => ca.email === userData.email)
     })
 
     console.log("[v0] Co-author abstracts:", coauthorAbstracts.length)
 
+    // Enrichir les données avec le flag isMainAuthor
     const enrichedData = [
       ...(mainAuthorAbstracts || []).map((abstract: any) => ({
         ...abstract,
         isMainAuthor: true,
+        coauthors: Array.isArray(abstract.coauthors) ? abstract.coauthors : []
       })),
       ...coauthorAbstracts.map((abstract: any) => ({
         ...abstract,
         isMainAuthor: false,
+        coauthors: Array.isArray(abstract.coauthors) ? abstract.coauthors : []
       })),
-    ].sort((a, b) => new Date(b.date_creation).getTime() - new Date(a.date_creation).getTime())
+    ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
 
     console.log("[v0] Total abstracts returned:", enrichedData.length)
 

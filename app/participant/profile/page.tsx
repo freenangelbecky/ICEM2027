@@ -10,7 +10,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useRouter } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
-import { ParticipantNavbar } from "@/components/participant-navbar"
+import { Navbar } from "@/components/navbar"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 export default function EditProfilePage() {
@@ -103,7 +103,7 @@ export default function EditProfilePage() {
 
   return (
     <>
-      <ParticipantNavbar />
+      <Navbar role="participant" />
       <div className="min-h-screen bg-gray-50 py-8 px-4">
         <div className="container mx-auto max-w-2xl">
           

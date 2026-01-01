@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useRouter } from "next/navigation"
 import { X, Plus } from "lucide-react"
+import { Navbar } from "@/components/navbar"
 
 interface CoAuthor {
   name: string
@@ -22,9 +23,6 @@ interface CoAuthor {
 export default function SubmitAbstractPage() {
   const [formData, setFormData] = useState({
     titre: "",
-    institution: "",
-    axeThematique: "",
-    typeContribution: "",
     resume: "",
     motsCles: "",
   })
@@ -93,6 +91,7 @@ export default function SubmitAbstractPage() {
   }
 
   return (
+    <><Navbar role="participant"/>
     <div className="min-h-screen bg-gray-50 py-8 px-4">
       <div className="container mx-auto max-w-4xl">
         <Card>
@@ -121,25 +120,15 @@ export default function SubmitAbstractPage() {
                   value={formData.titre}
                   onChange={(e) => handleChange("titre", e.target.value)}
                   placeholder="Titre de votre communication"
-                  required
-                />
+                  required />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="institution">Institution d'affiliation *</Label>
-                <Input
-                  id="institution"
-                  value={formData.institution}
-                  onChange={(e) => handleChange("institution", e.target.value)}
-                  required
-                />
-              </div>
+
 
               <div className="space-y-4">
                 <Label>Co-auteurs</Label>
-                <p className="text-sm text-gray-500">
-                  Ajoutez les co-auteurs avec leurs emails. S'ils créent un compte avec cet email, ils pourront voir ce
-                  résumé.
+                <p className="text-sm text-red-500">
+                  Veillez saisir des emails valides pour les co-auteurs. La création de comptes par ces derniers, leur permettra d'accéder à ce résumé.
                 </p>
 
                 {coAuthors.length > 0 && (
@@ -166,23 +155,20 @@ export default function SubmitAbstractPage() {
                         <Input
                           placeholder="Nom complet"
                           value={newCoAuthor.name}
-                          onChange={(e) => setNewCoAuthor({ ...newCoAuthor, name: e.target.value })}
-                        />
+                          onChange={(e) => setNewCoAuthor({ ...newCoAuthor, name: e.target.value })} />
                       </div>
                       <div>
                         <Input
                           type="email"
                           placeholder="Email"
                           value={newCoAuthor.email}
-                          onChange={(e) => setNewCoAuthor({ ...newCoAuthor, email: e.target.value })}
-                        />
+                          onChange={(e) => setNewCoAuthor({ ...newCoAuthor, email: e.target.value })} />
                       </div>
                     </div>
                     <Input
                       placeholder="Institution (optionnel)"
                       value={newCoAuthor.affiliation}
-                      onChange={(e) => setNewCoAuthor({ ...newCoAuthor, affiliation: e.target.value })}
-                    />
+                      onChange={(e) => setNewCoAuthor({ ...newCoAuthor, affiliation: e.target.value })} />
                     <Button
                       type="button"
                       variant="outline"
@@ -197,41 +183,10 @@ export default function SubmitAbstractPage() {
                 </Card>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label>Axe thématique *</Label>
-                  <Select onValueChange={(value) => handleChange("axeThematique", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choisissez un axe thématique" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="economie-post-covid">Économie post-COVID</SelectItem>
-                      <SelectItem value="transformation-digitale">Transformation digitale</SelectItem>
-                      <SelectItem value="developpement-durable">Développement durable</SelectItem>
-                      <SelectItem value="economie-sociale">Économie sociale et solidaire</SelectItem>
-                      <SelectItem value="finance-islamique">Finance islamique</SelectItem>
-                      <SelectItem value="economie-internationale">Économie internationale</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>Type de contribution *</Label>
-                  <Select onValueChange={(value) => handleChange("typeContribution", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Type de contribution" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="communication-orale">Communication orale</SelectItem>
-                      <SelectItem value="poster">Poster scientifique</SelectItem>
-                      <SelectItem value="table-ronde">Table ronde</SelectItem>
-                      <SelectItem value="atelier">Atelier thématique</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
+
 
               <div className="space-y-2">
-                <Label htmlFor="resume">Résumé (max 500 mots) *</Label>
+                <Label htmlFor="resume">Résumé (max 250 mots) *</Label>
                 <Textarea
                   id="resume"
                   value={formData.resume}
@@ -239,8 +194,7 @@ export default function SubmitAbstractPage() {
                   placeholder="Résumé de votre communication..."
                   className="min-h-[200px]"
                   maxLength={3000}
-                  required
-                />
+                  required />
                 <p className="text-sm text-gray-500">{formData.resume.length}/3000 caractères</p>
               </div>
 
@@ -251,8 +205,7 @@ export default function SubmitAbstractPage() {
                   value={formData.motsCles}
                   onChange={(e) => handleChange("motsCles", e.target.value)}
                   placeholder="Mots-clés séparés par des virgules"
-                  required
-                />
+                  required />
               </div>
 
               <div className="flex gap-4">
@@ -267,6 +220,6 @@ export default function SubmitAbstractPage() {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </div></>
   )
 }

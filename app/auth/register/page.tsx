@@ -1,16 +1,29 @@
-"use client"
+"use client";
 
-import type React from "react"
-
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
+import React, { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { PhoneInput } from "@/components/phone-input";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { CheckCircle, AlertCircle } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { CountrySelector } from "@/components/country-selector";
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -19,27 +32,54 @@ export default function RegisterPage() {
     email: "",
     password: "",
     confirmPassword: "",
+    pays: "",
     institution: "",
     titre: "",
     telephone: "",
-  })
-  const [error, setError] = useState("")
-  const [loading, setLoading] = useState(false)
-  const router = useRouter()
+  });
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Messages depuis URL (confirm-email, erreurs)
+  useEffect(() => {
+    const successMsg = searchParams.get("message");
+    const errorMsg = searchParams.get("error");
+
+    if (successMsg) {
+      setMessage(decodeURIComponent(successMsg));
+      setTimeout(() => setMessage(""), 6000);
+    }
+    if (errorMsg) {
+      setError(decodeURIComponent(errorMsg));
+      setTimeout(() => setError(""), 6000);
+    }
+  }, [searchParams]);
 
   const handleChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }))
-  }
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (error) setError("");
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError("")
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    setMessage("");
 
+    // Validation
     if (formData.password !== formData.confirmPassword) {
-      setError("Les mots de passe ne correspondent pas")
-      setLoading(false)
-      return
+      setError("Les mots de passe ne correspondent pas");
+      setLoading(false);
+      return;
+    }
+
+    if (formData.password.length < 8) {
+      setError("Le mot de passe doit contenir au moins 8 caractères");
+      setLoading(false);
+      return;
     }
 
     try {
@@ -47,41 +87,71 @@ export default function RegisterPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
-      })
+      });
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (response.ok) {
-        router.push("/auth/login?message=Inscription réussie")
+        setMessage(
+          "✅ Inscription réussie ! Vérifiez votre boîte mail (aussi dossier spam/promotions)."
+        );
+        // Auto-redirect après 5s
+        setTimeout(() => {
+          router.push("/auth/login");
+        }, 5000);
       } else {
-        setError(data.message || "Erreur lors de l'inscription")
+        setError(data.message || "Erreur lors de l'inscription");
       }
     } catch (err) {
-      setError("Erreur de connexion au serveur")
+      setError("Erreur de connexion au serveur");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-8">
       <Card className="w-full max-w-2xl">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Inscription</CardTitle>
-          <CardDescription>Créez votre compte pour participer au colloque</CardDescription>
+          <CardDescription>
+            Créez votre compte pour participer au colloque
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <Alert variant="destructive">
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
+          {/* Messages succès */}
+          {message && (
+            <Alert className="mb-4 border-green-200 bg-green-50 border-l-4 border-green-500">
+              <AlertDescription className="text-green-800 font-medium flex items-center gap-2">
+                <CheckCircle className="w-5 h-5 flex-shrink-0" />
+                {message}
+              </AlertDescription>
+            </Alert>
+          )}
 
+          {/* Messages erreur */}
+          {error && (
+            <Alert
+              variant="destructive"
+              className="mb-4 border-red-200 bg-red-50 border-l-4 border-red-500"
+            >
+              <AlertDescription className="text-red-800 flex items-center gap-2">
+                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                {error}
+              </AlertDescription>
+            </Alert>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="nom">Nom *</Label>
-                <Input id="nom" value={formData.nom} onChange={(e) => handleChange("nom", e.target.value)} required />
+                <Input
+                  id="nom"
+                  value={formData.nom}
+                  onChange={(e) => handleChange("nom", e.target.value)}
+                  required
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="prenom">Prénom *</Label>
@@ -117,12 +187,16 @@ export default function RegisterPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirmer le mot de passe *</Label>
+                <Label htmlFor="confirmPassword">
+                  Confirmer le mot de passe *
+                </Label>
                 <Input
                   id="confirmPassword"
                   type="password"
                   value={formData.confirmPassword}
-                  onChange={(e) => handleChange("confirmPassword", e.target.value)}
+                  onChange={(e) =>
+                    handleChange("confirmPassword", e.target.value)
+                  }
                   required
                 />
               </div>
@@ -137,7 +211,16 @@ export default function RegisterPage() {
                 required
               />
             </div>
-
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Pays *</Label>
+                <CountrySelector
+                  value={formData.pays}
+                  onValueChange={(value) => handleChange("pays", value)}
+                  required
+                />
+              </div>
+            </div>
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="titre">Titre/Fonction</Label>
@@ -145,35 +228,39 @@ export default function RegisterPage() {
                   <SelectTrigger>
                     <SelectValue placeholder="Sélectionnez votre titre" />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="professeur">Professeur</SelectItem>
-                    <SelectItem value="maitre-conference">Maître de conférence</SelectItem>
+                  <SelectContent className="bg-white">
+                    <SelectItem value="professeur">
+                      Enseignant-Chercheur
+                    </SelectItem>
                     <SelectItem value="doctorant">Doctorant</SelectItem>
-                    <SelectItem value="chercheur">Chercheur</SelectItem>
                     <SelectItem value="etudiant">Étudiant</SelectItem>
-                    <SelectItem value="praticien">Praticien</SelectItem>
+                    <SelectItem value="praticien">Professionnel</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="telephone">Téléphone</Label>
-                <Input
-                  id="telephone"
+                <Label htmlFor="telephone">Téléphone/WhatsApp *</Label>
+                <PhoneInput
                   value={formData.telephone}
-                  onChange={(e) => handleChange("telephone", e.target.value)}
+                  onChange={(value) => handleChange("telephone", value)}
+                  required
+                  defaultCountryCode="+216"
                 />
               </div>
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Inscription..." : "S'inscrire"}
+              {loading ? "Inscription en cours..." : "S'inscrire"}
             </Button>
           </form>
 
           <div className="mt-4 text-center">
             <p className="text-sm text-gray-600">
               Déjà un compte ?{" "}
-              <Link href="/auth/login" className="text-blue-600 hover:underline">
+              <Link
+                href="/auth/login"
+                className="text-blue-600 hover:underline"
+              >
                 Se connecter
               </Link>
             </p>
@@ -181,5 +268,5 @@ export default function RegisterPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

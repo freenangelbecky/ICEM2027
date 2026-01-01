@@ -8,10 +8,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { CreditCard, Calendar, AlertCircle, Loader } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { ParticipantNavbar } from "@/components/participant-navbar"
+import { Navbar } from "@/components/navbar"
 
 
-type TypeKey = "ens-cher" | "doct" | "profes"
+type TypeKey = "Enseignant-chercheur" | "Doctorant" | "Professionnel"
 
 type Tarif = {
   description: string
@@ -20,17 +20,17 @@ type Tarif = {
 }
 
 const tarifs: Record<TypeKey, Tarif> = {
-  "ens-cher": {
+  "Enseignant-chercheur": {
     description: "Enseignant-chercheur",
     prixResident: 650,
-    prixNonResident: 350,
+    prixNonResident: 300,
   },
-  doct: {
+  Doctorant: {
     description: "Doctorant",
     prixResident: 500,
-    prixNonResident: 250,
+    prixNonResident: 200,
   },
-  profes: {
+  Professionnel: {
     description: "Professionnel",
     prixResident: 750,
     prixNonResident: 400,
@@ -39,15 +39,16 @@ const tarifs: Record<TypeKey, Tarif> = {
 
 const tarifAccompagnateur = {
   prixResident: 350,
-  prixNonResident: 180,
+  prixNonResident: 150,
 }
 
 export default function RegisterEventPage() {
   const [typeParticipation, setTypeParticipation] = useState<TypeKey | "">("")
   const [isResident, setIsResident] = useState<"resident" | "nonResident">("resident")
   const [hasAccompanists, setHasAccompanists] = useState(false)
-  const [numAccompanists, setNumAccompanists] = useState(0)
-  const [canRegister, setCanRegister] = useState(false)
+  const [numAccompanistsA, setNumAccompanistsA] = useState(0)
+  const [numAccompanistsE, setNumAccompanistsE] = useState(0)
+ 
   const [checkingAccess, setCheckingAccess] = useState(true)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
@@ -66,17 +67,9 @@ export default function RegisterEventPage() {
         return
       }
 
-      const response = await fetch("/api/participant/can-register", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
+      
 
-      if (response.ok) {
-        const data = await response.json()
-        setCanRegister(data.canRegister)
-        setRegistrationRejected(data.registrationRejected)
-      } else if (response.status === 401) {
-        router.push("/auth/login")
-      }
+      
     } catch (error) {
       console.error("Erreur:", error)
       setError("Erreur de vérification d'accès")
@@ -89,10 +82,15 @@ export default function RegisterEventPage() {
     if (!typeParticipation) return 0
     const tarif = tarifs[typeParticipation]
     const participationPrice = isResident === "resident" ? tarif.prixResident : tarif.prixNonResident
-    const accompagnistsPrice = hasAccompanists
-      ? numAccompanists *
-        (isResident === "resident" ? tarifAccompagnateur.prixResident : tarifAccompagnateur.prixNonResident)
-      : 0
+    const accompagnistsPrice =
+      (hasAccompanists
+        ? numAccompanistsA *
+          (isResident === "resident" ? tarifAccompagnateur.prixResident : tarifAccompagnateur.prixNonResident)
+        : 0) +
+      (hasAccompanists
+        ? numAccompanistsE *
+          (isResident === "resident" ? tarifAccompagnateur.prixResident*0.5 : tarifAccompagnateur.prixNonResident*0.5)
+        : 0)
     return participationPrice + accompagnistsPrice
   }
 
@@ -107,8 +105,8 @@ export default function RegisterEventPage() {
       return
     }
 
-    if (hasAccompanists && numAccompanists === 0) {
-      setError("Veuillez spécifier le nombre d'accompagnateurs")
+    if (hasAccompanists && numAccompanistsA === 0) {
+      setError("Veuillez spécifier le nombre d'accompagnants")
       setLoading(false)
       return
     }
@@ -128,7 +126,7 @@ export default function RegisterEventPage() {
           isResident: isResident === "resident",
           montant,
           hasAccompanists,
-          numAccompanists,
+          numAccompanistsA,
         }),
       })
 
@@ -160,28 +158,7 @@ export default function RegisterEventPage() {
     )
   }
 
-  if (!canRegister) {
-    return (
-      <div className="min-h-screen bg-gray-50 py-8 px-4">
-        <div className="container mx-auto max-w-2xl">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-2xl">Inscription au Colloque</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Alert className="border-yellow-200 bg-yellow-50">
-                <AlertCircle className="h-4 w-4 text-yellow-600" />
-                <AlertDescription className="text-yellow-800">
-                  Vous devez avoir un résumé accepté pour pouvoir vous inscrire au colloque. Veuillez attendre la
-                  notification d'acceptation de votre résumé.
-                </AlertDescription>
-              </Alert>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    )
-  }
+
 
   const renderTypeCards = () => (
     <div className="space-y-4">
@@ -232,46 +209,90 @@ export default function RegisterEventPage() {
       </div>
 
       <div className="border-t pt-4 mt-6">
-        <h3 className="font-semibold mb-3">Accompagnateurs</h3>
-        <div className="flex flex-col gap-3">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={hasAccompanists}
-              onChange={(e) => {
-                setHasAccompanists(e.target.checked)
-                if (!e.target.checked) {
-                  setNumAccompanists(0)
-                }
-              }}
-              className="w-4 h-4"
-            />
-            <span className="text-sm">Serez-vous accompagné?</span>
-          </label>
+  <h3 className="font-semibold mb-3">Accompagnants</h3>
+  <div className="flex flex-col gap-4">
+    <label className="flex items-center gap-2 cursor-pointer">
+      <input
+        type="checkbox"
+        checked={hasAccompanists}
+        onChange={(e) => {
+          setHasAccompanists(e.target.checked)
+          if (!e.target.checked) {
+            setNumAccompanistsA(0)
+            setNumAccompanistsE(0)  // Reset enfants aussi
+          }
+        }}
+        className="w-4 h-4 rounded"
+      />
+      <span className="text-sm">Seriez-vous accompagné? (Cochez la case si oui)</span>
+    </label>
 
-          {hasAccompanists && (
-            <div className="flex items-center gap-3 bg-gray-50 p-3 rounded">
-              <label htmlFor="accompagnists" className="text-sm font-medium">
-                Nombre d'accompagnateurs:
-              </label>
-              <input
-                id="accompagnists"
-                type="number"
-                min="1"
-                max="10"
-                value={numAccompanists}
-                onChange={(e) => setNumAccompanists(Math.max(0, Number.parseInt(e.target.value) || 0))}
-                className="w-16 px-2 py-1 border rounded"
-              />
-              <span className="text-sm text-gray-600">
-                {isResident === "resident"
-                  ? `${tarifAccompagnateur.prixResident} DT/accompagnateur`
-                  : `${tarifAccompagnateur.prixNonResident} €/accompagnateur`}
-              </span>
-            </div>
-          )}
+    {hasAccompanists && (
+      <div className="bg-gray-50 p-4 rounded-lg space-y-4">
+        {/* Prix */}
+        <div className="p-3 bg-white rounded border-l-4 border-blue-500">
+          <p className="text-sm font-medium text-gray-800 mb-1">
+            Tarif par accompagnant:
+          </p>
+          <p className="text-lg font-bold text-blue-600">
+            {isResident === "resident"
+              ? `${tarifAccompagnateur.prixResident} DT`
+              : `${tarifAccompagnateur.prixNonResident} €`}
+          </p>
+        </div>
+
+        {/* Adultes */}
+        <div className="flex flex-col gap-2 p-3 bg-white rounded border">
+          <label htmlFor="accompagnistsAdult" className="text-sm font-medium text-gray-700">
+            Nombre d'accompagnants adultes:
+          </label>
+          <select
+            id="accompagnistsAdult"
+            value={numAccompanistsA}
+            onChange={(e) => setNumAccompanistsA(Math.max(0, Number.parseInt(e.target.value) || 0))}
+            className="w-full max-w-xs px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+            <option value={0}>0</option>
+            {Array.from({ length: 2 }, (_, i) => i + 1).map((num) => (
+              <option key={num} value={num}>
+                {num}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Enfants */}
+        <div className="flex flex-col gap-2 p-3 bg-white rounded border">
+          <label htmlFor="accompagnistsEnfant" className="text-sm font-medium text-gray-700">
+            Nombre d'accompagnants enfants (moins de 12 ans):
+          </label>
+          <select
+            id="accompagnistsEnfant"
+            value={numAccompanistsE}
+            onChange={(e) => setNumAccompanistsE(Math.max(0, Number.parseInt(e.target.value) || 0))}
+            className="w-full max-w-xs px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          >
+            <option value={0}>0</option>
+            {Array.from({ length: 2 }, (_, i) => i + 1).map((num) => (
+              <option key={num} value={num}>
+                {num}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Info réduction enfants */}
+        <div className="p-3 bg-amber-50 border border-amber-200 rounded text-sm">
+          <p className="text-amber-800 font-medium mb-1">💡 Réduction enfants :</p>
+          <p className="text-amber-700">
+            Les enfants de moins de 12 ans bénéficient d'une réduction de 50% sur le tarif adulte.
+          </p>
         </div>
       </div>
+    )}
+  </div>
+</div>
+
     </div>
   )
 
@@ -281,7 +302,7 @@ export default function RegisterEventPage() {
   if (registrationRejected) {
     return (
       <div className="min-h-screen bg-gray-50 py-8 px-4">
-        <ParticipantNavbar/>
+        <Navbar role="participant" />
         <div className="container mx-auto max-w-2xl">
           <Card>
             <CardHeader>
@@ -330,7 +351,7 @@ export default function RegisterEventPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <ParticipantNavbar />
+      <Navbar role="participant" />
       <div className="container mx-auto px-4 py-8">
         <div className="grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">

@@ -1,22 +1,45 @@
 "use client"
 
-import type React from "react"
-
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { CheckCircle, AlertCircle, Loader2 } from "lucide-react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  })
   const [error, setError] = useState("")
+  const [message, setMessage] = useState("")
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+  const searchParams = useSearchParams()
+
+  // Messages depuis URL (register/confirm-email)
+  useEffect(() => {
+    const successMsg = searchParams.get("message")
+    const errorMsg = searchParams.get("error")
+    
+    if (successMsg) {
+      setMessage(decodeURIComponent(successMsg))
+      setTimeout(() => setMessage(""), 8000)
+    }
+    if (errorMsg) {
+      setError(decodeURIComponent(errorMsg))
+      setTimeout(() => setError(""), 8000)
+    }
+  }, [searchParams])
+
+  const handleChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }))
+    setError("")
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -27,22 +50,30 @@ export default function LoginPage() {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify(formData),
       })
 
       const data = await response.json()
 
       if (response.ok) {
+        // Stocke token et user dans localStorage
         localStorage.setItem("token", data.token)
         localStorage.setItem("user", JSON.stringify(data.user))
-
-        if (data.user.role === "admin") {
+        
+        // Redirige selon rôle
+        const role = data.user.role
+        if (role === "admin") {
           router.push("/admin/dashboard")
         } else {
           router.push("/participant/dashboard")
         }
       } else {
-        setError(data.message || "Erreur de connexion")
+        // Gère les erreurs spécifiques (email non vérifié, etc.)
+        if (data.needsEmailVerification) {
+          setError("Veuillez confirmer votre email avant de vous connecter.")
+        } else {
+          setError(data.message || "Email ou mot de passe incorrect")
+        }
       }
     } catch (err) {
       setError("Erreur de connexion au serveur")
@@ -52,23 +83,44 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-8">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Connexion</CardTitle>
-          <CardDescription>Connectez-vous à votre compte participant</CardDescription>
+          <CardDescription>Accédez à votre espace colloque</CardDescription>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <Alert variant="destructive">
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
+        <CardContent className="space-y-4">
+          {/* ✅ MESSAGE SUCCÈS depuis register/confirm */}
+          {message && (
+            <Alert className="border-green-200 bg-green-50 border-l-4 border-green-500">
+              <AlertDescription className="text-green-800 font-medium flex items-center gap-2">
+                <CheckCircle className="w-5 h-5 flex-shrink-0" />
+                {message}
+              </AlertDescription>
+            </Alert>
+          )}
 
+          {/* ❌ MESSAGE ERREUR depuis register/confirm */}
+          {error && (
+            <Alert variant="destructive" className="border-red-200 bg-red-50 border-l-4 border-red-500">
+              <AlertDescription className="text-red-800 flex items-center gap-2">
+                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                {error}
+              </AlertDescription>
+            </Alert>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <Input
+                id="email"
+                type="email"
+                placeholder="votre@email.com"
+                value={formData.email}
+                onChange={(e) => handleChange("email", e.target.value)}
+                required
+              />
             </div>
 
             <div className="space-y-2">
@@ -76,24 +128,32 @@ export default function LoginPage() {
               <Input
                 id="password"
                 type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                value={formData.password}
+                onChange={(e) => handleChange("password", e.target.value)}
                 required
               />
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Connexion..." : "Se connecter"}
+              {loading ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Connexion...
+                </>
+              ) : (
+                "Se connecter"
+              )}
             </Button>
           </form>
 
-          <div className="mt-4 text-center">
-            <p className="text-sm text-gray-600">
-              Pas encore de compte ?{" "}
-              <Link href="/auth/register" className="text-blue-600 hover:underline">
-                S'inscrire
-              </Link>
-            </p>
+          <div className="text-center pt-4">
+            <Link
+              href="/auth/register"
+              className="text-sm text-blue-600 hover:underline"
+            >
+              Pas de compte ? S'inscrire
+            </Link>
           </div>
         </CardContent>
       </Card>

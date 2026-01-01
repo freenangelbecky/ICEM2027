@@ -6,7 +6,7 @@ import { MapPin, Phone, Mail, Globe, Loader } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft } from "lucide-react"
-import { ParticipantNavbar } from "@/components/participant-navbar"
+import { Navbar } from "@/components/navbar"
 //import "leaflet/dist/leaflet.css";
 
 export default function LocationPage() {
@@ -49,7 +49,7 @@ export default function LocationPage() {
 
   return (
     <>
-          <ParticipantNavbar />
+          <Navbar role="participant" />
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white shadow-sm border-b">
         <div className="container mx-auto px-4 py-4">

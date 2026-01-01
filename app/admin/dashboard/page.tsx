@@ -20,8 +20,11 @@ import {
   X,
   Download,
   Filter,
+  Eye,
 } from "lucide-react";
 import { AdminNavbar } from "@/components/admin-navbar";
+import { AbstractDetailModal } from "@/components/abstract-detail-modal";
+import { toast } from "@/hooks/use-toast";
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
@@ -37,6 +40,9 @@ export default function AdminDashboard() {
   const [resumeFilter, setResumeFilter] = useState("en_attente");
   const [articleFilter, setArticleFilter] = useState("en_attente");
   const [paymentFilter, setPaymentFilter] = useState("en_attente");
+  const [selectedResume, setSelectedResume] = useState<any>(null);
+  const [selectedAbstract, setSelectedAbstract] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     fetchStats();
@@ -87,6 +93,39 @@ export default function AdminDashboard() {
       }
     } catch (error) {
       console.error("Erreur fetchArticles:", error);
+    }
+  };
+  // Fonction pour télécharger un article
+  const downloadArticle = async (fileUrl: string) => {
+    if (!fileUrl) {
+      alert("Aucun fichier disponible pour cet article.");
+      return;
+    }
+
+    try {
+      // Récupère le fichier en blob
+      const response = await fetch(fileUrl);
+      if (!response.ok) throw new Error("Impossible de récupérer le fichier");
+
+      const blob = await response.blob();
+
+      // Crée un lien temporaire pour télécharger le blob
+      const link = document.createElement("a");
+      link.href = window.URL.createObjectURL(blob);
+
+      // Nom du fichier à partir de l'URL
+      const fileName = fileUrl.split("/").pop() || "article.pdf";
+      link.download = fileName;
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Libère la mémoire
+      window.URL.revokeObjectURL(link.href);
+    } catch (error) {
+      console.error("Erreur téléchargement :", error);
+      alert("Erreur lors du téléchargement du fichier.");
     }
   };
 
@@ -379,113 +418,18 @@ export default function AdminDashboard() {
                               </Button>
                             </>
                           )}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="articles" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <div className="flex justify-between items-center">
-                  <div>
-                    <CardTitle>Articles soumis</CardTitle>
-                    <CardDescription>
-                      Gérez et validez les articles
-                    </CardDescription>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      variant={
-                        articleFilter === "en_attente" ? "default" : "outline"
-                      }
-                      onClick={() => setArticleFilter("en_attente")}
-                    >
-                      En attente
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant={
-                        articleFilter === "accepte" ? "default" : "outline"
-                      }
-                      onClick={() => setArticleFilter("accepte")}
-                    >
-                      Acceptés
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant={
-                        articleFilter === "refuse" ? "default" : "outline"
-                      }
-                      onClick={() => setArticleFilter("refuse")}
-                    >
-                      Refusés
-                    </Button>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {filteredArticles.length === 0 ? (
-                    <div className="text-center py-8 text-gray-500">
-                      Aucun article{" "}
-                      {articleFilter === "en_attente"
-                        ? "en attente"
-                        : articleFilter === "accepte"
-                        ? "accepté"
-                        : "refusé"}
-                    </div>
-                  ) : (
-                    filteredArticles.map((article: any) => (
-                      <div key={article.id} className="border rounded-lg p-4">
-                        <div className="flex justify-between items-start mb-2">
-                          <div>
-                            <h4 className="font-semibold">{article.titre}</h4>
-                            <p className="text-sm text-gray-600">
-                              Par {article.auteur}
-                            </p>
-                          </div>
-                          <Badge
-                            variant={
-                              article.status === "accepte"
-                                ? "default"
-                                : article.status === "refuse"
-                                ? "destructive"
-                                : "secondary"
-                            }
+
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setSelectedAbstract(resume);
+                              setIsModalOpen(true);
+                            }}
                           >
-                            {article.status}
-                          </Badge>
-                        </div>
-                        <div className="flex gap-2">
-                          {article.status === "en_attente" && (
-                            <>
-                              <Button
-                                size="sm"
-                                onClick={() =>
-                                  handleArticleAction(article.id, "accepte")
-                                }
-                                className="bg-green-600 hover:bg-green-700"
-                              >
-                                <Check className="h-4 w-4 mr-1" />
-                                Accepter
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="destructive"
-                                onClick={() =>
-                                  handleArticleAction(article.id, "refuse")
-                                }
-                              >
-                                <X className="h-4 w-4 mr-1" />
-                                Refuser
-                              </Button>
-                            </>
-                          )}
+                            <Eye className="h-4 w-4 mr-1" />
+                            Voir
+                          </Button>
                         </div>
                       </div>
                     ))
@@ -495,7 +439,115 @@ export default function AdminDashboard() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="paiements" className="space-y-4">
+  <TabsContent value="articles" className="space-y-4">
+    <Card>
+      <CardHeader>
+        <div className="flex justify-between items-center">
+          <div>
+            <CardTitle>Articles soumis</CardTitle>
+            <CardDescription>Gérez et validez les articles</CardDescription>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant={articleFilter === "en_attente" ? "default" : "outline"}
+              onClick={() => setArticleFilter("en_attente")}
+            >
+              En attente
+            </Button>
+            <Button
+              size="sm"
+              variant={articleFilter === "accepte" ? "default" : "outline"}
+              onClick={() => setArticleFilter("accepte")}
+            >
+              Acceptés
+            </Button>
+            <Button
+              size="sm"
+              variant={articleFilter === "refuse" ? "default" : "outline"}
+              onClick={() => setArticleFilter("refuse")}
+            >
+              Refusés
+            </Button>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-4">
+          {filteredArticles.length === 0 ? (
+            <div className="text-center py-8 text-gray-500">
+              Aucun article{" "}
+              {articleFilter === "en_attente"
+                ? "en attente"
+                : articleFilter === "accepte"
+                ? "accepté"
+                : "refusé"}
+            </div>
+          ) : (
+            filteredArticles.map((article: any) => (
+              <div key={article.id} className="border rounded-lg p-4">
+                <div className="flex justify-between items-start mb-2">
+                  <div>
+                    <h4 className="font-semibold">{article.titre}</h4>
+                    <p className="text-sm text-gray-600">
+                      Par {article.auteurs}
+                    </p>
+                  </div>
+                  <Badge
+                    variant={
+                      article.status === "accepte"
+                        ? "default"
+                        : article.status === "refuse"
+                        ? "destructive"
+                        : "secondary"
+                    }
+                  >
+                    {article.status}
+                  </Badge>
+                </div>
+                <div className="flex gap-2">
+                  {article.status === "en_attente" && (
+                    <>
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          handleArticleAction(article.id, "accepte")
+                        }
+                        className="bg-green-600 hover:bg-green-700"
+                      >
+                        <Check className="h-4 w-4 mr-1" />
+                        Accepter
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() =>
+                          handleArticleAction(article.id, "refuse")
+                        }
+                      >
+                        <X className="h-4 w-4 mr-1" />
+                        Refuser
+                      </Button>
+                    </>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => downloadArticle(article.fichier_url)}
+                  >
+                    <Download className="h-4 w-4 mr-1" />
+                    Télécharger
+                  </Button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  </TabsContent>
+
+  <TabsContent value="paiements" className="space-y-4">
             <Card>
               <CardHeader>
                 <div className="flex justify-between items-center">
@@ -552,7 +604,9 @@ export default function AdminDashboard() {
                             <p className="text-sm text-gray-600">
                               {payment.registrations?.users?.institution}
                             </p>
-                            <h5 className="font-semibold">Nombre d'accompagnateurs:</h5>{" "}
+                            <h5 className="font-semibold">
+                              Nombre d'accompagnateurs:
+                            </h5>{" "}
                             <p className="text-sm text-gray-600">
                               {payment.registrations?.nombre_accompagnateurs}
                             </p>
@@ -565,16 +619,6 @@ export default function AdminDashboard() {
                           <div>
                             <h5 className="font-semibold">Type de preuve</h5>
                             <p className="text-sm">{payment.type_preuve}</p>
-                          </div>
-                          <div>
-                            <h5 className="font-semibold">
-                              Date d'inscription
-                            </h5>
-                            <p className="text-sm">
-                              {new Date(
-                                payment.date_soumission
-                              ).toLocaleDateString()}
-                            </p>
                           </div>
                         </div>
 
@@ -628,6 +672,11 @@ export default function AdminDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+      <AbstractDetailModal
+        abstract={selectedAbstract}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
     </div>
   );
 }

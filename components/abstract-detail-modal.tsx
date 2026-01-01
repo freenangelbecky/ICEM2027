@@ -1,5 +1,5 @@
 "use client"
-
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -12,6 +12,16 @@ interface AbstractDetailModalProps {
 }
 
 export function AbstractDetailModal({ abstract, isOpen, onClose }: AbstractDetailModalProps) {
+
+  const [user, setUser] = useState<any>(null)
+
+  useEffect(() => {
+      const userData = localStorage.getItem("user")
+      if (userData) {
+        setUser(JSON.parse(userData))
+      }
+      
+    }, [])
   if (!isOpen || !abstract) return null
 
   return (
@@ -26,11 +36,12 @@ export function AbstractDetailModal({ abstract, isOpen, onClose }: AbstractDetai
                   <strong>Auteur(s):</strong> {abstract.auteurs}
                 </p>
                 <p>
-                  <strong>Institution:</strong> {abstract.institution}
+                  <strong>Institution:</strong> {user.institution}
                 </p>
                 <p>
-                  <strong>Email:</strong> {abstract.email}
+                  <strong>Pays:</strong> {user.pays}
                 </p>
+                
                 <p>
                   <strong>Co-auteurs:</strong> {abstract.coauthors.map((ca: any) => ca.name).join(", ")}
                 </p>
@@ -45,7 +56,9 @@ export function AbstractDetailModal({ abstract, isOpen, onClose }: AbstractDetai
         <CardContent className="space-y-6">
           <div>
             <div className="flex flex-wrap gap-2 mb-4">
-              
+              <p>
+                  <strong>Statut:</strong> 
+                
               <Badge
                 variant={
                   abstract.status === "accepte" ? "default" : abstract.status === "refuse" ? "destructive" : "secondary"
@@ -53,12 +66,13 @@ export function AbstractDetailModal({ abstract, isOpen, onClose }: AbstractDetai
               >
                 {abstract.status === "accepte" ? "✓ Accepté" : abstract.status === "refuse" ? "Refusé" : "En attente"}
               </Badge>
+              </p>
             </div>
           </div>
 
           <div>
             <h3 className="font-semibold mb-2">Résumé</h3>
-            <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{abstract.resume}</p>
+            <p className="text-gray-700 leading-relaxed whitespace-pre-wrap text-sm">{abstract.resume}</p>
           </div>
 
           <div>

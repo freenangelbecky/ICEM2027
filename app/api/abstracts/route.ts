@@ -1,8 +1,21 @@
 import { type NextRequest, NextResponse } from "next/server"
 import jwt from "jsonwebtoken"
+import nodemailer from "nodemailer"
 import { supabaseAdmin } from "@/lib/supabase-admin"
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key"
+
+// Nodemailer pour confirmation
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST || "smtp.gmail.com",
+  port: parseInt(process.env.SMTP_PORT || "587"),
+  secure: false,
+  auth: {
+    user: process.env.SMTP_USER!,
+    pass: process.env.SMTP_PASS!,
+  },
+  tls: { rejectUnauthorized: false }
+})
 
 function verifyToken(request: NextRequest) {
   const authHeader = request.headers.get("authorization")
@@ -26,11 +39,11 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { titre, institution, axeThematique, typeContribution, resume, motsCles, coAuthors } = body
+    const { titre, resume, motsCles, coAuthors } = body
 
     const { data: userData, error: userError } = await supabaseAdmin
       .from("users")
-      .select("nom, prenom, email")
+      .select("nom, prenom, email, institution, pays")
       .eq("id", user.userId)
       .single()
 
@@ -38,42 +51,105 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Utilisateur non trouvé" }, { status: 404 })
     }
 
-    // Build auteurs string with main author and co-authors
-    const auteursString = `${userData.prenom} ${userData.nom} (${userData.email})${
-      coAuthors && coAuthors.length > 0 ? "; " + coAuthors.map((ca: any) => `${ca.name} (${ca.email})`).join("; ") : ""
-    }`
+    // Auteurs string
+    const auteursString = `${userData.prenom} ${userData.nom} (${userData.email})` +
+      (coAuthors && coAuthors.length > 0 ? 
+        "; " + coAuthors.map((ca: any) => `${ca.name} (${ca.email})`).join("; ") : "")
 
+    // ✅ INSERT RÉSUMÉ
     const { data, error } = await supabaseAdmin
       .from("abstracts")
-      .insert([
-        {
-          user_id: user.userId,
-          titre,
-          auteurs: auteursString, // Now we fill this field with all authors
-          institution,
-          email: userData.email,
-          axe_thematique: axeThematique,
-          type_contribution: typeContribution,
-          resume,
-          mots_cles: motsCles,
-          coauthors: coAuthors || [], // Store co-authors array
-          status: "en_attente",
-        },
-      ])
+      .insert([{
+        user_id: user.userId,
+        titre,
+        auteurs: auteursString,
+       
+        email: userData.email,
+        
+        resume,
+        mots_cles: motsCles,
+        coauthors: coAuthors || [],
+        status: "en_attente",
+      }])
       .select()
 
     if (error) {
       console.error("Erreur Supabase:", error)
-      return NextResponse.json({ message: "Erreur lors de la soumission : " + error.message }, { status: 400 })
+      return NextResponse.json({ message: "Erreur soumission: " + error.message }, { status: 400 })
     }
 
-    return NextResponse.json({ message: "Résumé soumis avec succès", abstract: data }, { status: 201 })
-  } catch (error) {
-    console.error("Erreur serveur:", error)
-    return NextResponse.json({ message: "Erreur serveur" }, { status: 500 })
+    const newAbstract = data[0]
+    console.log(`📧 [ABSTRACT] Email confirmation pour ${userData.email} - ID: ${newAbstract.id}`)
+
+    // ✅ ENVOYER EMAIL CONFIRMATION
+    try {
+      await transporter.sendMail({
+        from: `"Colloque National d'Économie" <${process.env.SMTP_USER}>`,
+        to: userData.email,
+        subject: `✅ Réception de votre résumé "${titre}"`,
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px; line-height: 1.6;">
+            <h1 style="color: #10b981; font-size: 24px; margin-bottom: 20px;">
+              📄 Réception confirmée
+            </h1>
+            
+            <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; margin: 20px 0;">
+              <h2 style="color: #047857; margin-top: 0;">Votre résumé a été bien reçu !</h2>
+              <p><strong>Titre :</strong> ${titre}</p>
+              <p><strong>Auteur principal :</strong> ${userData.prenom} ${userData.nom}</p>
+              <p><strong>Email :</strong> ${userData.email}</p>
+              <p><strong>Date réception :</strong> ${new Date().toLocaleString('fr-FR')}</p>
+            </div>
+
+            <div style="background: #fef3c7; padding: 20px; border-radius: 8px; border-left: 4px solid #d97706; margin: 20px 0;">
+              <h3 style="color: #92400e; margin-top: 0;">📋 Prochaines étapes</h3>
+              <ul style="color: #92400e; margin: 10px 0; padding-left: 20px;">
+                <li>Examen par comité scientifique (1-2 semaines)</li>
+                <li>Notification par email</li>
+                <li>Si accepté → Soumission article complet</li>
+              </ul>
+            </div>
+
+            <p style="color: #6b7280;">
+              <strong>Statut actuel :</strong> <span style="color: #f59e0b; font-weight: bold;">En attente d'examen</span>
+            </p>
+
+            <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;">
+
+            <p style="color: #9ca3af; font-size: 14px;">
+              Cet email confirme la réception automatique de votre soumission.<br>
+              Merci pour votre participation au Colloque National d'Économie.
+            </p>
+
+            <div style="text-align: center; margin-top: 30px;">
+              <a href="${process.env.NEXT_PUBLIC_SITE_URL}" 
+                 style="background: #3b82f6; color: white; padding: 12px 24px; 
+                        text-decoration: none; border-radius: 6px; font-weight: 500;">
+                Accéder à mon espace
+              </a>
+            </div>
+          </div>
+        `,
+      })
+
+      console.log(`📧 [ABSTRACT] ✅ Email envoyé à ${userData.email}`)
+    } catch (emailError) {
+      console.error(`📧 [ABSTRACT] ❌ Erreur email:`, (emailError as Error).message)
+      // Ne bloque PAS la soumission même si email échoue
+    }
+
+    return NextResponse.json({ 
+      message: "Résumé soumis avec succès ! Confirmation envoyée par email.",
+      abstract: newAbstract 
+    }, { status: 201 })
+
+  } catch (error: any) {
+    console.error("Erreur:", error)
+    return NextResponse.json({ message: "Erreur serveur: " + error.message }, { status: 500 })
   }
 }
 
+// GET reste identique
 export async function GET(request: NextRequest) {
   try {
     const user = verifyToken(request)
@@ -98,18 +174,18 @@ export async function GET(request: NextRequest) {
       .order("created_at", { ascending: false })
 
     if (error) {
-      console.error("Erreur Supabase:", error)
-      return NextResponse.json({ message: "Erreur lors de la récupération : " + error.message }, { status: 400 })
+      console.error("Erreur GET:", error)
+      return NextResponse.json({ message: "Erreur récupération" }, { status: 400 })
     }
 
     const enrichedData = data?.map((abstract: any) => ({
       ...abstract,
       isMainAuthor: abstract.user_id === user.userId,
-    }))
+    })) || []
 
-    return NextResponse.json(enrichedData || [])
+    return NextResponse.json(enrichedData)
   } catch (error) {
-    console.error("Erreur serveur:", error)
+    console.error("Erreur GET:", error)
     return NextResponse.json({ message: "Erreur serveur" }, { status: 500 })
   }
 }

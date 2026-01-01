@@ -6,9 +6,10 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { FileText, ExternalLink } from "lucide-react"
 import { AdminNavbar } from "@/components/admin-navbar"
+import { supabase } from "@/lib/supabase-client"
 
 export default function AdminFullPapersPage() {
-  const [papers, setPapers] = useState([])
+  const [papers, setPapers] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -17,15 +18,26 @@ export default function AdminFullPapersPage() {
 
   const fetchPapers = async () => {
     try {
-      const response = await fetch("/api/admin/full-papers", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      })
-      if (response.ok) {
-        const data = await response.json()
-        setPapers(data)
+      setLoading(true)
+      const { data, error } = await supabase
+        .from("full_papers")
+        .select(`
+          *,
+          users:user_id(*),
+          abstracts:abstract_id(*)
+        `)
+        .eq("status", "accepte")
+        .order("updated_at", { ascending: false })
+
+      if (error) {
+        console.error("Erreur Supabase:", error)
+        setPapers([])
+      } else {
+        setPapers(data || [])
       }
-    } catch (error) {
-      console.error("Erreur:", error)
+    } catch (err) {
+      console.error("Erreur:", err)
+      setPapers([])
     } finally {
       setLoading(false)
     }
@@ -64,21 +76,23 @@ export default function AdminFullPapersPage() {
                         </p>
                         <p className="text-sm text-gray-600">Institution: {paper.users?.institution}</p>
                       </div>
-                      <Badge>{paper.status} </Badge>
+                      <Badge>{paper.status}</Badge>
                     </div>
 
-                    <div className="bg-gray-50 border rounded-lg p-3 mb-3">
-                      <p className="text-sm font-medium text-gray-700 mb-1">Résumé associé</p>
-                      <p className="text-sm text-gray-600">{paper.abstracts?.titre}</p>
-                      <div className="flex gap-2 mt-2">
-                        <Badge variant="outline" className="text-xs">
-                          {paper.abstracts?.axe_thematique}
-                        </Badge>
-                        <Badge variant="outline" className="text-xs">
-                          {paper.abstracts?.type_contribution}
-                        </Badge>
+                    {paper.abstracts && (
+                      <div className="bg-gray-50 border rounded-lg p-3 mb-3">
+                        <p className="text-sm font-medium text-gray-700 mb-1">Résumé associé</p>
+                        <p className="text-sm text-gray-600">{paper.abstracts?.titre}</p>
+                        <div className="flex gap-2 mt-2">
+                          <Badge variant="outline" className="text-xs">
+                            {paper.abstracts?.axe_thematique}
+                          </Badge>
+                          <Badge variant="outline" className="text-xs">
+                            {paper.abstracts?.type_contribution}
+                          </Badge>
+                        </div>
                       </div>
-                    </div>
+                    )}
 
                     <div className="flex items-center justify-between">
                       <p className="text-sm text-gray-500">

@@ -1,5 +1,5 @@
 "use client";
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 import { useState, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,11 @@ import {
 } from "@/components/ui/card";
 import { Calendar, MapPin, FileText, Clock } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
+import { HomeHeader } from "@/components/header";
+import { HomeNavbar } from "@/components/home-navbar";
+import { HomeFooter } from "@/components/footer";
+import { ScrollToTop } from "@/components/scroll-to-top";
+import { HeroSection } from "@/components/hero-section";
 
 type CollapsibleProps = {
   title: string;
@@ -64,22 +68,30 @@ export default function HomePage() {
 
   const invites = [
     {
-      photo: "/pr_ragni.png",
-      nom: "Pr. Ludovic Ragni",
+      photo: "/pr_adel.png",
+      nom: "Pr. Adel Ben Youssef",
       titre:
-        "Professeur des universités en sciences économiques à l'Université Côte d'Azur\n Spécialiste de l'économie industrielle, de la gestion des organisations et de l'innovation",
+        "Professeur des universités en sciences économiques, Université Côte d'Azur, France",
     },
     {
       photo: "/pr_ftiti.png",
       nom: "Pr. Zied Ftiti ",
       titre:
-        "Professeur au sein du département Finance EDC Paris Business School, Doyen associé de la recherche, Directeur du Centre de recherche (OCRE)",
+        "Doyen associé de la recherche, EDC Paris Business School , Directeur du Centre de recherche (OCRE)",
     },
     {
-      photo: "/pr_adel.png",
-      nom: "Pr. Adel Ben Youssef",
+      photo: "/pr_khalid.png",
+      nom: "Pr. Khalid Kisswani",
       titre:
-        "Professeur d'économie à l'Université Côte d'Azur, Membre du laboratoire de recherche GREDEG (CNR UMR 7321) du CNRS",
+        "Directeur du Centre pour l'énergie durable et le développement économique (SEED), Université des sciences et technologies du Golfe, Koweït",
+    },
+  ];
+
+  const inviteH = [
+    {
+      photo: "/pr_claude.png",
+      nom: "Pr. Claude Berthomieu",
+      titre: "Professeur Emérite, Université Côte d'Azur, France",
     },
   ];
 
@@ -87,139 +99,25 @@ export default function HomePage() {
     <div
       className="min-h-screen bg-cover bg-center"
       style={{
-        backgroundImage: "url('/fond_banner.jpg')",
+        backgroundImage: "url('/banner3.png')",
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
       }}
     >
       {/* Header */}
-      <header id="header" className="bg-white shadow-sm border-b">
-        <div className="mx-2 px-4 py-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          {/* Bloc logos + titre */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-center gap-2 justify-center sm:justify-start">
-              {/* Logos */}
-              <Image
-                src="/logo-univ.png"
-                alt="Logo Univ Gabès"
-                width={90}
-                height={45}
-                className="object-contain h-10 w-auto sm:h-14"
-              />
-              <Image
-                src="/logo-isg.jpg"
-                alt="Logo ISG Gabès"
-                width={90}
-                height={45}
-                className="object-contain h-10 w-auto sm:h-14"
-              />
-              <Image
-                src="/logo-3e.png"
-                alt="Logo 3E"
-                width={70}
-                height={70}
-                className="object-contain h-10 w-auto sm:h-16"
-              />
-            </div>
-
-            <div className="sm:border-l sm:pl-4">
-              <h1 className="text-base sm:text-lg md:text-2xl font-bold text-blue-900 text-center sm:text-left">
-                3ème Edition du Colloque International en Economie et Gestion
-              </h1>
-              <p className="text-xs sm:text-sm text-gray-600 text-center sm:text-left">
-                Unité de Recherche 3E - ISG Gabès
-              </p>
-            </div>
-          </div>
-
-          {/* Boutons */}
-          <div className="flex justify-center sm:justify-end gap-2">
-            <Link href="/auth/login">
-              <Button variant="outline" className="text-xs sm:text-sm">
-                Connexion
-              </Button>
-            </Link>
-            <Link href="/auth/register">
-              <Button className="text-xs sm:text-sm">S&apos;inscrire</Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <HomeHeader />
 
       {/* Hero Section */}
-      <section className="py-10 sm:py-14 lg:py-20 px-4 bg-gradient-to-b from-black/40 to-black/10 text-white">
-        <div className="max-w-6xl mx-auto text-center">
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 sm:mb-6">
-            Les Nouveaux Modèles De Développement Durable A L’épreuve Des Crises
-            :{" "}
-            <span className="block">
-              L’Intelligence Artificielle, Un Levier D’adaptation Et De
-              Transition
-            </span>
-          </h2>
-          <p className="text-sm sm:text-lg lg:text-xl mb-6 sm:mb-8 max-w-3xl mx-auto">
-            Rejoignez-nous pour deux journées d&apos;échanges scientifiques sur
-            les enjeux économiques contemporains
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-6 mb-6 sm:mb-8 text-sm sm:text-lg font-bold">
-            <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 sm:h-5 sm:w-5" />
-              <span>10-12 Avril 2026</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 sm:h-5 sm:w-5" />
-              <span>Djerba, Tunisie</span>
-            </div>
-          </div>
-          <Link href="/auth/login">
-            <Button
-              size="lg"
-              className="bg-primary text-white hover:bg-primary/90 px-6 sm:px-8 text-sm sm:text-base"
-            >
-              Soumettre un résumé
-            </Button>
-          </Link>
-        </div>
-      </section>
+       <HeroSection />
 
       {/* Navbar interne */}
-      <section className="bg-white border-b">
-        <nav id="navbar" className="mt-2 py-3 px-2 sm:px-4 overflow-x-auto">
-          <ul className="flex justify-center gap-4 sm:gap-6 text-xs sm:text-sm md:text-base text-green-600 font-medium whitespace-nowrap">
-            <li>
-              <a href="#appel" className="hover:text-blue-900">
-                Appel à communications
-              </a>
-            </li>
-            <li>
-              <a href="#axes" className="hover:text-blue-900">
-                Axes thématiques
-              </a>
-            </li>
-            <li>
-              <a href="#procedure" className="hover:text-blue-900">
-                Procédure de soumission
-              </a>
-            </li>
-            <li>
-              <a href="#dates" className="hover:text-blue-900">
-                Dates importantes
-              </a>
-            </li>
-            <li>
-              <a href="#invites" className="hover:text-blue-900">
-                Keynote Speakers
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </section>
+      <HomeNavbar />
 
       {/* Appel à Communication */}
-      <section className="py-12 px-4 bg-white">
+      <section className="py-6 px-4 bg-white">
         <div className="container mx-auto">
-          <Card className="mb-8" id="appel">
+          <Card className="mb-4" id="appel">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-6 w-6" />
@@ -230,39 +128,39 @@ export default function HomePage() {
               {/* Argumentaire */}
               <CollapsibleSection title="Argumentaire" defaultOpen={false}>
                 <p className="text-gray-600 mb-6 text-justify">
-                  Le développement durable se trouve aujourd’hui à un carrefour
-                  décisif, confronté à une conjonction de crises sanitaires,
-                  géopolitiques, économiques et climatiques qui mettent à rude
-                  épreuve les paradigmes classiques du développement. La
-                  pandémie de COVID-19, les tensions géopolitiques et les
-                  conflits récents ont non seulement ralenti les progrès vers
-                  les Objectifs de développement durable (ODD), mais ont
-                  également mis en évidence l’insuffisance des modèles de
-                  développement linéaires fondés sur une croissance économique
-                  continue et sur des chaînes de production fragmentées. Dans ce
-                  contexte, l’émergence de nouveaux modèles de développement
-                  durable apparaît comme une réponse stratégique essentielle
-                  pour renforcer la résilience des sociétés et accélérer les
-                  transformations nécessaires à l’adaptation face aux crises
-                  multiples. Ces modèles, inspirés de l’économie circulaire, de
-                  l’innovation inclusive et de l’intégration de technologies
+                  Le développement durable se trouve aujourd'hui confronté à une
+                  conjonction de crises sanitaires, géopolitiques, économiques
+                  et climatiques qui mettent à rude épreuve les paradigmes
+                  classiques du développement. La pandémie du COVID-19, les
+                  tensions géopolitiques et les conflits récents ont non
+                  seulement ralenti les progrès vers les Objectifs de
+                  Développement Durable (ODD), mais ont également mis en
+                  évidence l'insuffisance des modèles de développement linéaires
+                  fondés sur une croissance économique continue et sur des
+                  chaînes de production fragmentées. Dans ce contexte,
+                  l'émergence de nouveaux modèles de développement durable
+                  apparaît comme une réponse stratégique essentielle pour
+                  renforcer la résilience des sociétés et accélérer les
+                  transformations nécessaires à l'adaptation face aux crises
+                  multiples. Ces modèles, inspirés de l'économie circulaire, de
+                  l'innovation inclusive et de l'intégration de technologies
                   avancées, visent à dépasser les limites des approches
                   classiques en articulant de manière systémique les dimensions
                   économiques, sociales et environnementales. La révolution
-                  numérique, et particulièrement l’intelligence artificielle
+                  numérique, et particulièrement l'Intelligence Artificielle
                   (IA), ouvre des perspectives inédites pour renforcer la
                   durabilité et la résilience des modèles de développement. En
-                  effet, l’intelligence artificielle (IA) s’impose comme un
-                  levier stratégique de transformation. En tant qu’outil d’aide
-                  à la décision, d’optimisation des ressources et d’innovation
-                  organisationnelle, l’IA ouvre de nouvelles perspectives pour
+                  effet, l'Intelligence Artificielle (IA) s'impose comme un
+                  levier stratégique de transformation. En tant qu'outil d'aide
+                  à la décision, d'optimisation des ressources et d'innovation
+                  organisationnelle, l'IA ouvre de nouvelles perspectives pour
                   accompagner les transitions économiques, écologiques et
-                  sociales. Néanmoins, l’intégration de l’intelligence
+                  sociales. Néanmoins, l'intégration de l'intelligence
                   artificielle dans les nouveaux modèles de développement
                   durable soulève également des enjeux éthiques, sociaux et
-                  économiques majeurs. L’IA doit être gouvernée par des
+                  économiques majeurs. L'IA doit être gouvernée par des
                   principes éthiques solides, afin de garantir que son
-                  déploiement contribue à l’inclusion sociale et à la réduction
+                  déploiement contribue à l'inclusion sociale et à la réduction
                   des inégalités.
                 </p>
               </CollapsibleSection>
@@ -270,16 +168,16 @@ export default function HomePage() {
               {/* Objectif */}
               <CollapsibleSection title="Objectif" defaultOpen={false}>
                 <p className="text-gray-600 mb-6 text-justify">
-                  L’objectif de cette rencontre scientifique est de croiser les
+                  L'objectif de cette rencontre scientifique est de croiser les
                   regards en économie et en sciences de gestion afin
-                  d’interroger les nouveaux modèles économiques et managériaux
-                  capables d’intégrer la durabilité, la régénération et
-                  l’intelligence artificielle dans une approche cohérente de la
+                  d'interroger les nouveaux modèles économiques et managériaux
+                  capables d'intégrer la durabilité, la régénération et
+                  l'intelligence artificielle dans une approche cohérente de la
                   performance globale — économique, sociale et environnementale
                   — en cohérence avec les Objectifs de Développement Durable
-                  (ODD) des Nations Unies. Il s’agit notamment de dépasser les
-                  approches fragmentées afin de proposer des cadres d’analyse et
-                  d’action favorisant une transition soutenable et résiliente
+                  (ODD) des Nations Unies. Il s'agit notamment de dépasser les
+                  approches fragmentées afin de proposer des cadres d'analyse et
+                  d'action favorisant une transition soutenable et résiliente
                   face aux crises.
                 </p>
               </CollapsibleSection>
@@ -289,8 +187,8 @@ export default function HomePage() {
                 <p className="text-gray-600 mb-6 text-justify">
                   La priorité sera accordée aux contributions analysant les
                   modèles de développement durable confrontés aux crises, en
-                  mettant en lumière le rôle de l’intelligence artificielle
-                  comme levier d’adaptation et de transition. Nous encourageons
+                  mettant en lumière le rôle de l'intelligence artificielle
+                  comme levier d'adaptation et de transition. Nous encourageons
                   la soumission de travaux abordant, mais sans se limiter, aux
                   thèmes suivants :
                 </p>
@@ -302,8 +200,8 @@ export default function HomePage() {
                     </h5>
                     <ul>
                       <li>
-                        • Modèles économiques régénératifs et circulaires à
-                        l’ère du numérique
+                        • Economie régénérative et circulaire à l'ère du
+                        numérique
                       </li>
                       <li>• IA et évaluation de la performance durable</li>
                       <li>
@@ -319,27 +217,6 @@ export default function HomePage() {
                   {/* Axe 2 */}
                   <li>
                     <h5 className="font-bold">
-                      Axe 2 – IA, gouvernance et politiques publiques
-                    </h5>
-                    <ul>
-                      <li>
-                        • IA et aide à la décision publique en situation de
-                        crise
-                      </li>
-                      <li>
-                        • Régulation, gouvernance et cadres institutionnels de
-                        l’IA
-                      </li>
-                      <li>
-                        • IA, transition écologique et politiques de
-                        développement durable
-                      </li>
-                    </ul>
-                  </li>
-
-                  {/* Axe 3 */}
-                  <li>
-                    <h5 className="font-bold">
                       Axe 3 – Crises, résilience et développement durable
                     </h5>
                     <ul>
@@ -352,16 +229,15 @@ export default function HomePage() {
                         systèmes économiques
                       </li>
                       <li>
-                        • Nouveaux modèles économiques durables en contexte de
-                        crise
+                        • Nouveaux modèles économiques durables face aux crises
                       </li>
                     </ul>
                   </li>
 
-                  {/* Axe 4 */}
+                  {/* Axe 3 */}
                   <li>
                     <h5 className="font-bold">
-                      Axe 4 – Management, innovation, RSE et entrepreneuriat
+                      Axe 3 – Management, innovation, RSE et entrepreneuriat
                       durable
                     </h5>
                     <ul>
@@ -379,7 +255,7 @@ export default function HomePage() {
                       </li>
                       <li>
                         • Innovation durable, régénérative et frugale dans
-                        l’entrepreneuriat vert et bleu
+                        l'entrepreneuriat vert et bleu
                       </li>
                       <li>
                         • Transformation numérique et digitalisation des
@@ -391,7 +267,29 @@ export default function HomePage() {
                       </li>
                       <li>
                         • Retours d&apos;expérience et cas pratiques
-                        d’entrepreneuriat vert et bleu
+                        d'entrepreneuriat vert et bleu
+                      </li>
+                    </ul>
+                  </li>
+                  {/* Axe 4 */}
+                  <li>
+                    <h5 className="font-bold">
+                      Axe 6 – Marketing durable et comportement des
+                      consommateurs
+                    </h5>
+                    <ul>
+                      <li>
+                        • Consommation responsable et éthique à l'ère des
+                        données
+                      </li>
+                      <li>• Marqueting durable et communication verte</li>
+                      <li>
+                        • Influence de l'IA sur le comportement du consommateur
+                        durable
+                      </li>
+                      <li>
+                        • Stratégies de fidélisation et storytelling
+                        environnemental
                       </li>
                     </ul>
                   </li>
@@ -399,7 +297,27 @@ export default function HomePage() {
                   {/* Axe 5 */}
                   <li>
                     <h5 className="font-bold">
-                      Axe 5 – Gestion des ressources humaines et transformation
+                      Axe 5 – IA, gouvernance et politiques publiques
+                    </h5>
+                    <ul>
+                      <li>
+                        • Modèles économiques régénératifs et circulaires à
+                        l'ère du numérique
+                      </li>
+                      <li>• IA et évaluation de la performance durable</li>
+                      <li>
+                        • Financement durable, économie verte et inclusion
+                        financière
+                      </li>
+                      <li>
+                        • Politiques publiques et gouvernance de la durabilité
+                      </li>
+                    </ul>
+                  </li>
+                  {/* Axe 6 */}
+                  <li>
+                    <h5 className="font-bold">
+                      Axe 6 – Gestion des ressources humaines et transformation
                       digitale
                     </h5>
                     <ul>
@@ -415,33 +333,6 @@ export default function HomePage() {
                         • Bien-être, santé mentale et qualité de vie au travail
                         dans les organisations durables
                       </li>
-                      <li>
-                        • Leadership responsable et inclusion dans l’ère
-                        numérique
-                      </li>
-                    </ul>
-                  </li>
-
-                  {/* Axe 6 */}
-                  <li>
-                    <h5 className="font-bold">
-                      Axe 6 – Marketing durable et comportement des
-                      consommateurs
-                    </h5>
-                    <ul>
-                      <li>
-                        • Consommation responsable et éthique à l’ère des
-                        données
-                      </li>
-                      <li>• Marque durable et communication verte</li>
-                      <li>
-                        • Influence de l’IA sur le comportement du consommateur
-                        durable
-                      </li>
-                      <li>
-                        • Stratégies de fidélisation et storytelling
-                        environnemental
-                      </li>
                     </ul>
                   </li>
 
@@ -454,7 +345,7 @@ export default function HomePage() {
                     <ul>
                       <li>
                         • Logistique verte, économie circulaire et chaîne
-                        d’approvisionnement durable
+                        d'approvisionnement durable
                       </li>
                       <li>• Smart cities et innovation territoriale</li>
                       <li>
@@ -469,17 +360,15 @@ export default function HomePage() {
                   {/* Axe 8 */}
                   <li>
                     <h5 className="font-bold">
-                      Axe 8 – Comptabilité carbone et pilotage de la performance
-                      environnementale
+                      Axe 8 – Comptabilité durable et IA
                     </h5>
                     <ul>
-                      <li>• Mesure et reporting des émissions carbone</li>
+                      <li>• Comptabilité et IA</li>
                       <li>• Comptabilité carbone et stratégie RSE</li>
                       <li>
                         • Outils numériques et innovation dans le pilotage
                         carbone
                       </li>
-                      <li>• Audit carbone et gouvernance</li>
                     </ul>
                   </li>
 
@@ -506,7 +395,7 @@ export default function HomePage() {
                         des services
                       </li>
                       <li>
-                        • Enjeux éthiques, sociaux et environnementaux de l’IA
+                        • Enjeux éthiques, sociaux et environnementaux de l'IA
                         appliquée au tourisme
                       </li>
                     </ul>
@@ -538,6 +427,10 @@ export default function HomePage() {
                         • Éducation à la durabilité, citoyenneté et éthique
                         numérique
                       </li>
+                      <li>
+                        • Retours d'expérience et cas pratiques
+                        d'entrepreneuriat vert et bleu
+                      </li>
                     </ul>
                   </li>
                 </ul>
@@ -556,34 +449,20 @@ export default function HomePage() {
                 </p>
                 <ul className="space-y-1 text-gray-600">
                   <li>
-                    • La problématique, le cadre théorique, la méthodologie, les
-                    principaux résultats (attendus), les principales références
-                    bibliographiques.
+                    • La problématique, le cadre théorique, la méthodologie et
+                    les principaux résultats (attendus).
                   </li>
                   <li>
                     • Le format de soumission des résumés doit respecter les
-                    instructions suivantes :
-                    <ul>
-                      <li>
-                        &nbsp;&nbsp;&nbsp;- 500 mots maximum, Times New Roman
-                        12, interligne simple
-                      </li>
-                      <li>
-                        &nbsp;&nbsp;&nbsp;- Sur la première page figurent les
-                        noms et qualités du ou des auteurs, l’adresse
-                        électronique, le titre de la communication, et 4 à 5
-                        mots-clés.
-                      </li>
-                    </ul>
+                    instructions suivantes : 250 mots maximum, Times New Roman
+                    12, interligne simple
                   </li>
-                  <li>
-                    • Les résumés et les communications intégrales (en français
-                    ou en anglais ou en arabe) sont à adresser (sous format
-                    Word) à :{" "}
-                    <span className="font-semibold text-blue-900 mb-2">
-                      3E.colloque2025@gmail.com
-                    </span>
-                  </li>
+                  Les résumés et les communications intégrales (en français, en
+                  anglais ou en arabe) doivent être soumis sur le site web du
+                  colloque :{" "}
+                  <span className="font-semibold text-blue-900 mb-2">
+                    www.colloque3e2026.vercel.app
+                  </span>
                 </ul>
               </CollapsibleSection>
 
@@ -596,29 +475,51 @@ export default function HomePage() {
                   Publication des actes :
                 </h4>
                 <p className="text-gray-600 mb-2">
-                  À la suite du colloque, les papiers retenus après évaluation
-                  par un comité scientifique feront l’objet de publication dans
-                  des journaux indexés.
+                  Une sélection des papiers sera publiée dans :
                 </p>
                 <ul className="space-y-1 text-gray-600">
                   <li>
                     •{" "}
-                    <span className="italic text-blue-900">
-                      Bankers, Markets and Investors
-                    </span>{" "}
-                    classée au rang 4 dans le classement FNEGE.
+                    <a href="https://journalofsustainability.net">
+                      <span className="italic text-blue-900">
+                        Sustainability
+                      </span>
+                    </a>{" "}
+                    Scopus Q1
                   </li>
                   <li>
                     •{" "}
-                    <span className="italic text-blue-900">Sustainability</span>{" "}
-                    classée Q1 dans Scopus.
+                    <a href="https://www.tandfonline.com/toc/tsfi20/current">
+                      <span className="italic text-blue-900">
+                        Sustainable Finance & Investment
+                      </span>
+                    </a>{" "}
+                    Scopus Q1
+                  </li>
+                  <li>
+                    •{" "}
+                    <a href="https://www.tandfonline.com/journals/teep20">
+                      <span className="italic text-blue-900">
+                        Environmental Economics and Policy Studies
+                      </span>
+                    </a>{" "}
+                    Scopus Q2
+                  </li>
+
+                  <li>
+                    •{" "}
+                    <a href="https://www.journaleska.com/index.php/bmi/index">
+                      <span className="italic text-blue-900">
+                        Bankers, Markets and Investors
+                      </span>
+                    </a>{" "}
+                    FNEGE rang 4
                   </li>
                   <li>
                     •{" "}
                     <span className="italic text-blue-900">
-                      Environmental Economics and Policy Studies
-                    </span>{" "}
-                    classée Q2 dans Scopus.
+                      Ouvrage collectif
+                    </span>
                   </li>
                 </ul>
               </CollapsibleSection>
@@ -628,7 +529,7 @@ export default function HomePage() {
       </section>
 
       {/* Dates Importantes */}
-      <section className="py-10 sm:py-12 px-4 bg-gray-50">
+      <section className="py-6 sm:py-12 px-4 bg-gray-50">
         <div className="container mx-auto">
           <h3
             className="text-xl sm:text-2xl font-bold text-center mb-6 sm:mb-8"
@@ -653,18 +554,37 @@ export default function HomePage() {
       </section>
 
       {/* Bouton retour haut */}
-      <a
-        href="#header"
-        className="fixed bottom-6 right-6 bg-green-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition-colors z-50"
-      >
-        ↑
-      </a>
+      <ScrollToTop />
 
-      {/* Invités d'honneur */}
+      {/* Invité d'honneur */}
+      <section className="py-12 px-4 bg-white">
+        <div className="container mx-auto">
+          <h3 className="text-2xl font-bold text-center mb-8" id="invite">
+            Invité d'honneur
+          </h3>
+          <div className="justify-center">
+            {inviteH.map((i, idx) => (
+              <Card key={idx} className="max-w-sm mx-auto">
+                <CardHeader>
+                  <div className="w-32 h-32 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden">
+                    <img src={i.photo} alt={i.nom} />
+                  </div>
+                  <CardTitle className="text-center">{i.nom}</CardTitle>
+                  <CardDescription className="text-center whitespace-pre-line">
+                    {i.titre}
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Keynote speakers */}
       <section className="py-12 px-4 bg-white">
         <div className="container mx-auto">
           <h3 className="text-2xl font-bold text-center mb-8" id="invites">
-            Keynote Speakers
+            Keynote speakers
           </h3>
           <div className="grid md:grid-cols-3 gap-6">
             {invites.map((invite, index) => (
@@ -685,16 +605,7 @@ export default function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-blue-900 text-white py-8 px-4">
-        <div className="container mx-auto text-center">
-          <h4 className="text-lg font-semibold mb-4">Contacts</h4>
-          <p>Dr. Ahlem Boubaker (boubakerahlem@yahoo.fr)</p>
-          <p>Dr. Hajer Najeh (hajernajeh@yahoo.fr)</p>
-          <p className="mt-4 text-gray-300">
-            © 2026 Economie Entreprise Environnement (3E)
-          </p>
-        </div>
-      </footer>
+      <HomeFooter />
     </div>
   );
 }
