@@ -1,0 +1,65 @@
+// components/home-navbar.tsx
+"use client"
+
+import { useState } from "react"
+
+export function HomeNavbar() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <header className="bg-white border-b sticky top-0 z-50">
+      <nav className="max-w-7xl mx-auto px-4">
+        <div className="flex items-center justify-between h-14">
+
+          {/* Desktop menu */}
+          <ul className="hidden md:flex justify-center gap-6 text-sm md:text-base text-green-600 font-medium">
+            <li><a href="/#appel" className="hover:text-blue-900">Appel à communications</a></li>
+            <li><a href="/#dates" className="hover:text-blue-900">Dates importantes</a></li>
+            <li><a href="/#invite" className="hover:text-blue-900">Invité d'honneur</a></li>
+            <li><a href="/#invites" className="hover:text-blue-900">Keynote speakers</a></li>
+            <li><a href="/destination" className="hover:text-blue-900">Destination Djerba</a></li>
+            <li><a href="/archives/" className="hover:text-blue-900">Anciennes éditions</a></li>
+          </ul>
+
+          {/* Mobile toggle button */}
+          <button
+            onClick={() => setOpen(!open)}
+            aria-label="Menu"
+            className="md:hidden relative w-8 h-8"
+          >
+            {/* Top bar */}
+            <span
+              className={`absolute left-0 top-2 w-full h-0.5 bg-green-600 transition-all duration-300
+              ${open ? "rotate-45 top-3.5" : ""}`}
+            />
+            {/* Middle bar */}
+            <span
+              className={`absolute left-0 top-3.5 w-full h-0.5 bg-green-600 transition-all duration-300
+              ${open ? "opacity-0" : ""}`}
+            />
+            {/* Bottom bar */}
+            <span
+              className={`absolute left-0 top-5 w-full h-0.5 bg-green-600 transition-all duration-300
+              ${open ? "-rotate-45 top-3.5" : ""}`}
+            />
+          </button>
+        </div>
+
+        {/* Mobile menu */}
+        <div
+          className={`md:hidden transition-all duration-300 ease-in-out overflow-hidden
+          ${open ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}`}
+        >
+          <ul className="flex flex-col gap-4 py-4 text-sm text-green-600 font-medium">
+            <li><a onClick={() => setOpen(false)} href="#appel" className="hover:text-blue-900">Appel à communications</a></li>
+            <li><a onClick={() => setOpen(false)} href="#dates" className="hover:text-blue-900">Dates importantes</a></li>
+            <li><a onClick={() => setOpen(false)} href="#invite" className="hover:text-blue-900">Invité d'honneur</a></li>
+            <li><a onClick={() => setOpen(false)} href="#invites" className="hover:text-blue-900">Keynote speakers</a></li>
+            <li><a onClick={() => setOpen(false)} href="destination" className="hover:text-blue-900">Destination Djerba</a></li>
+            <li><a onClick={() => setOpen(false)} href="archives/" className="hover:text-blue-900">Anciennes éditions</a></li>
+          </ul>
+        </div>
+      </nav>
+    </header>
+  )
+}
