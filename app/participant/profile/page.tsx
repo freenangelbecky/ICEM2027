@@ -179,13 +179,12 @@ export default function EditProfilePage() {
                       <SelectValue placeholder="Sélectionnez votre titre" />
                     </SelectTrigger>
                     <SelectContent className="bg-white rounded-md shadow-lg">
-                      <SelectItem value="professeur">Professeur</SelectItem>
-                      <SelectItem value="maitre-conference">Maître de conférence</SelectItem>
-                      <SelectItem value="doctorant">Doctorant</SelectItem>
-                      <SelectItem value="chercheur">Chercheur</SelectItem>
-                      <SelectItem value="etudiant">Étudiant</SelectItem>
-                      <SelectItem value="praticien">Praticien</SelectItem>
-                      <SelectItem value="autre">Autre</SelectItem> 
+                      <SelectItem value="professeur">
+                                            Enseignant-Chercheur
+                                          </SelectItem>
+                                          <SelectItem value="doctorant">Doctorant</SelectItem>
+                                          <SelectItem value="etudiant">Étudiant</SelectItem>
+                                          <SelectItem value="praticien">Professionnel</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

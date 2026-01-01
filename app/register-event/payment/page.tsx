@@ -6,29 +6,56 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
-import { Upload, FileCheck, AlertCircle, CheckCircle } from "lucide-react"
+import { Upload, FileCheck, AlertCircle, CheckCircle, Info } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Navbar } from "@/components/navbar"
 
 export default function PaymentUploadPage() {
   const [file, setFile] = useState<File | null>(null)
-  const [typePreuve, setTypePreuve] = useState<"bon_commande" | "recu_virement" | "espece" | "sans_fichier">("bon_commande")
+  const [typePreuve, setTypePreuve] = useState<"bon_commande" | "recu_virement" | "sans_fichier">("bon_commande")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [success, setSuccess] = useState(false)
+  const [registrationInfo, setRegistrationInfo] = useState<any>(null)
   const router = useRouter()
   const searchParams = useSearchParams()
   const registrationId = searchParams.get("registration_id")
 
   useEffect(() => {
     if (!registrationId) {
-      router.push("/register-event")
+      setError("ID d'inscription manquant. Veuillez d'abord compléter votre inscription.")
+      return
     }
-  }, [registrationId, router])
+    fetchRegistrationInfo()
+  }, [registrationId])
+
+  const fetchRegistrationInfo = async () => {
+    try {
+      const response = await fetch("/api/participant/registration", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          "X-User-Email": JSON.parse(localStorage.getItem("user") || "{}").email,
+        },
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setRegistrationInfo(data)
+      }
+    } catch (error) {
+      console.error("Erreur chargement inscription:", error)
+    }
+  }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      setFile(e.target.files[0])
+      const selectedFile = e.target.files[0]
+      // Vérifier la taille (max 10MB)
+      if (selectedFile.size > 10 * 1024 * 1024) {
+        setError("Le fichier ne doit pas dépasser 10 MB")
+        return
+      }
+      setFile(selectedFile)
       setError("")
     }
   }
@@ -39,7 +66,8 @@ export default function PaymentUploadPage() {
     setError("")
 
     if (!registrationId) {
-      router.push("/register-event")
+      setError("ID d'inscription manquant")
+      setLoading(false)
       return
     }
 
@@ -56,8 +84,10 @@ export default function PaymentUploadPage() {
       const response = await fetch("/api/participant/payment/upload", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
+  Authorization: `Bearer ${localStorage.getItem("token")}`,
+  "X-User-Email": JSON.parse(localStorage.getItem("user") || "{}").email,
+},
+
         body: formData,
       })
 
@@ -80,10 +110,32 @@ export default function PaymentUploadPage() {
 
   const isFileRequired = typePreuve !== "sans_fichier"
 
+  // Si pas de registration_id, afficher erreur
+  if (!registrationId) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <Navbar role="participant" />
+        <div className="container mx-auto px-4 py-8 max-w-2xl">
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              ID d'inscription manquant. Veuillez d'abord compléter votre inscription au colloque.
+            </AlertDescription>
+          </Alert>
+          <div className="mt-4 text-center">
+            <Button onClick={() => router.push("/register-event")}>
+              Aller à l'inscription
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar role="participant" />
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-8 max-w-2xl">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -95,12 +147,23 @@ export default function PaymentUploadPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {/* Info inscription */}
+            {registrationInfo && (
+              <Alert className="mb-6 border-blue-200 bg-blue-50">
+                <Info className="h-4 w-4 text-blue-600" />
+                <AlertDescription className="text-blue-800">
+                  <strong>Type de participation :</strong> {registrationInfo.type_participation}<br />
+                  <strong>Montant :</strong> {registrationInfo.montant} 
+                </AlertDescription>
+              </Alert>
+            )}
+
             {success ? (
               <Alert className="border-green-200 bg-green-50">
                 <CheckCircle className="h-4 w-4 text-green-600" />
                 <AlertDescription className="text-green-800">
-                  Paiement confirmé avec succès ! Veuillez attendre la validation par l'administrateur.
-                  Vous serez redirigé dans quelques secondes...
+                  ✅ Paiement confirmé avec succès ! Veuillez attendre la validation par l'administrateur.
+                  Redirection vers votre tableau de bord...
                 </AlertDescription>
               </Alert>
             ) : (
@@ -113,106 +176,97 @@ export default function PaymentUploadPage() {
                 )}
 
                 {/* Type de preuve */}
-                <div className="space-y-4">
-                  <h3 className="font-semibold text-lg">Type de paiement</h3>
+                <div className="space-y-3">
+                  <h3 className="font-semibold text-lg">Mode de paiement</h3>
                   
-                    <label className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                      <input
-                        type="radio"
-                        value="bon_commande"
-                        checked={typePreuve === "bon_commande"}
-                        onChange={(e) => setTypePreuve(e.target.value as "bon_commande")}
-                        className="h-4 w-4 text-blue-600"
-                      />
-                      <span>Bon de commande</span>
-                    </label>
-                    
-                    <label className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-                      <input
-                        type="radio"
-                        value="recu_virement"
-                        checked={typePreuve === "recu_virement"}
-                        onChange={(e) => setTypePreuve(e.target.value as "recu_virement")}
-                        className="h-4 w-4 text-blue-600"
-                      />
-                      <span>Virement bancaire</span>
-                    </label>
-                    
-                    
-                    
-                    <label className="flex items-center gap-3 p-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400 transition-colors md:col-span-2">
-                      <input
-                        type="radio"
-                        value="sans_fichier"
-                        checked={typePreuve === "sans_fichier"}
-                        onChange={(e) => setTypePreuve(e.target.value as "sans_fichier")}
-                        className="h-4 w-4 text-green-600"
-                      />
-                      <span>
-                        Espèce (paiement sur place)
-                      </span>
-                    </label>
+                  <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                    <input
+                      type="radio"
+                      value="bon_commande"
+                      checked={typePreuve === "bon_commande"}
+                      onChange={(e) => setTypePreuve(e.target.value as "bon_commande")}
+                      className="h-4 w-4 text-blue-600"
+                    />
+                    <div className="flex-1">
+                      <span className="font-medium">Bon de commande</span>
+
+                    </div>
+                  </label>
                   
+                  <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                    <input
+                      type="radio"
+                      value="recu_virement"
+                      checked={typePreuve === "recu_virement"}
+                      onChange={(e) => setTypePreuve(e.target.value as "recu_virement")}
+                      className="h-4 w-4 text-blue-600"
+                    />
+                    <div className="flex-1">
+                      <span className="font-medium">Virement bancaire</span>
+                    </div>
+                  </label>
+                  
+                  <label className="flex items-center gap-3 p-4 border-2 border-dashed rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-green-500 has-[:checked]:bg-green-50">
+                    <input
+                      type="radio"
+                      value="sans_fichier"
+                      checked={typePreuve === "sans_fichier"}
+                      onChange={(e) => setTypePreuve(e.target.value as "sans_fichier")}
+                      className="h-4 w-4 text-green-600"
+                    />
+                    <div className="flex-1">
+                      <span className="font-medium">Paiement en espèces</span>
+                      
+                    </div>
+                  </label>
                 </div>
 
-                {/* Upload fichier (optionnel) */}
+                {/* Upload fichier */}
                 {isFileRequired && (
                   <div className="space-y-4">
-                    <h3 className="font-semibold text-lg">Preuve de paiement (optionnel)</h3>
+                    <h3 className="font-semibold text-lg">
+                      Preuve de paiement <span className="text-sm font-normal text-gray-500">(optionnel)</span>
+                    </h3>
                     <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-400 transition-colors">
                       <Upload className="h-12 w-12 text-gray-400 mx-auto mb-3" />
                       <label className="cursor-pointer block">
                         <span className="text-blue-600 hover:underline font-medium">
-                          {file ? "Changer le fichier" : "Cliquez pour sélectionner (optionnel)"}
+                          {file ? "✓ Fichier sélectionné - Cliquer pour changer" : "Cliquez pour sélectionner un fichier (optionnel)"}
                         </span>
                         <input
                           type="file"
                           className="hidden"
                           onChange={handleFileChange}
-                          accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                          accept=".pdf,.jpg,.jpeg,.png"
                         />
                       </label>
-                      <p className="text-sm text-gray-500 mt-2">PDF, JPG, PNG, DOC (Max 10 MB)</p>
+                      <p className="text-sm text-gray-500 mt-2">PDF, JPG, PNG (Max 10 MB)</p>
                     </div>
 
                     {file && (
-                      <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border">
+                      <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
                         <div>
                           <p className="font-medium text-blue-900">{file.name}</p>
                           <p className="text-sm text-blue-700">{(file.size / 1024).toFixed(1)} KB</p>
                         </div>
-                        <Badge variant="outline" className="border-blue-300 text-blue-700">
-                          ✓ Prêt
+                        <Badge className="bg-blue-600">
+                          <FileCheck className="h-3 w-3 mr-1" />
+                          Prêt
                         </Badge>
                       </div>
                     )}
                   </div>
                 )}
 
-                {/* Instructions */}
-                <div className="bg-amber-50 border border-amber-200 p-4 rounded-lg">
-                  <h4 className="font-semibold text-amber-900 mb-2 flex items-center gap-2">
-                    ℹ️ Instructions
-                  </h4>
-                  <div className="text-sm text-amber-800 space-y-1">
-                    {isFileRequired ? (
-                      <>
-                        <p>• Joignez une preuve claire (bon de commande, reçu virement)</p>
-                        <p>• Le fichier doit montrer montant, date et votre nom</p>
-                      </>
-                    ) : (
-                      <p>• Vous confirmez avoir payé ou payer sur place</p>
-                    )}
-                    <p>• Validation manuelle par l'administrateur (24-48h)</p>
-                    <p>• Vous recevrez une confirmation par email</p>
-                  </div>
-                </div>
-
                 <div className="flex gap-4">
                   <Button type="submit" className="flex-1" disabled={loading}>
                     {loading ? "Confirmation..." : "Confirmer le paiement"}
                   </Button>
-                  <Button type="button" variant="outline" onClick={() => router.back()}>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => router.push("/participant/dashboard")}
+                  >
                     Annuler
                   </Button>
                 </div>

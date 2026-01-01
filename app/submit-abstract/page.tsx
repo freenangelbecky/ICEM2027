@@ -97,7 +97,7 @@ export default function SubmitAbstractPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-2xl">Soumission de Résumé</CardTitle>
-            <CardDescription>Soumettez votre contribution pour le Colloque National d'Économie 2024</CardDescription>
+            <CardDescription>Soumettez votre contribution pour le Colloque International d'Économie et de Gestion 2026</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">

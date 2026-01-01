@@ -7,9 +7,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 interface Photo {
   id: string;
-  url: string;
+  url: string;       // image HD
   title: string;
-  thumbnail: string;
+  thumbnail: string; // miniature Drive
 }
 
 export function CarouselGallery({ folderId }: { folderId: string }) {
@@ -22,30 +22,31 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
 
   useEffect(() => {
     fetchGallery();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [folderId]);
 
   const fetchGallery = async () => {
     try {
       setLoading(true);
       const url = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents%20and%20trashed=false&key=${process.env.NEXT_PUBLIC_GOOGLE_DRIVE_API_KEY}&fields=files(id,name,webViewLink,thumbnailLink,mimeType,size,webContentLink)`;
-      
+
       const response = await fetch(url);
       const data = await response.json();
-      
-      const images = data.files
-        ?.filter((file: any) => 
-          file.mimeType?.startsWith('image/') && 
-          file.thumbnailLink
-        )
-        ?.slice(0, 20)
-        ?.map((file: any) => ({
-          id: file.id,
-          // ✅ URL DIRECTE Google Drive pour modale
-          url: `https://drive.google.com/uc?export=view&id=${file.id}`,
-          title: file.name,
-          thumbnail: file.thumbnailLink
-        })) || [];
-      
+
+      const images: Photo[] =
+        data.files
+          ?.filter(
+            (file: any) =>
+              file.mimeType?.startsWith("image/") && file.thumbnailLink
+          )
+          ?.slice(0, 20)
+          ?.map((file: any) => ({
+            id: file.id,
+            url: `https://drive.google.com/uc?export=view&id=${file.id}&sz=w1600-h900`, // HD
+            title: file.name,
+            thumbnail: file.thumbnailLink,
+          })) || [];
+
       setPhotos(images);
     } catch (err) {
       console.error("Erreur galerie:", err);
@@ -57,34 +58,33 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
   const openModal = (index: number) => {
     setModalIndex(index);
     setModalOpen(true);
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = "hidden";
   };
 
   const closeModal = () => {
     setModalOpen(false);
-    document.body.style.overflow = 'unset';
+    document.body.style.overflow = "unset";
   };
 
-  // ✅ KEYBOARD NAVIGATION
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!modalOpen) return;
-      
-      switch(e.key) {
-        case 'Escape':
+
+      switch (e.key) {
+        case "Escape":
           closeModal();
           break;
-        case 'ArrowLeft':
+        case "ArrowLeft":
           goToModalPrevious();
           break;
-        case 'ArrowRight':
+        case "ArrowRight":
           goToModalNext();
           break;
       }
     };
 
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, [modalOpen]);
 
   const goToPrevious = useCallback(() => {
@@ -104,15 +104,21 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
   };
 
   if (loading) {
-    return <div className="h-32 p-3"><Skeleton className="h-full w-full rounded-md" /></div>;
+    return (
+      <div className="h-[320px] p-3">
+        <Skeleton className="h-full w-full rounded-md" />
+      </div>
+    );
   }
 
   if (photos.length === 0) {
     return (
-      <div className="h-32 flex items-center justify-center p-4 bg-gray-50 rounded-md border-2 border-dashed border-gray-200">
+      <div className="h-[500px] flex items-center justify-center p-4 bg-gray-50 rounded-md border-2 border-dashed border-gray-200">
         <div className="text-center text-sm text-gray-500">
           <ExternalLink className="w-5 h-5 mx-auto mb-2" />
-          Galerie disponible<br />prochainement
+          Galerie disponible
+          <br />
+          prochainement
         </div>
       </div>
     );
@@ -120,8 +126,8 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
 
   return (
     <>
-      {/* MINI CARROUSEL - IDENTIQUE */}
-      <div 
+      {/* CARROUSEL PRINCIPAL (500px) */}
+      <div
         className="relative h-full rounded-md overflow-hidden border bg-gray-100 group cursor-pointer"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -129,17 +135,21 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
       >
         <div className="absolute inset-0">
           <img
-            src={photos[currentIndex].thumbnail}
+            src={photos[currentIndex].url}
             alt={photos[currentIndex].title}
             className="w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
+            loading="lazy"
             onError={(e) => {
-              (e.target as HTMLImageElement).src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjgwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGZpbGw9IiNGNUY1RjUiIGQ9Ik0wIDBoODB2ODBIMHoiLz48L3N2Zz4=';
+              (e.target as HTMLImageElement).src =
+                photos[currentIndex].thumbnail;
             }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-end">
             <div className="bg-black/80 text-white text-sm font-medium px-3 py-2 rounded-lg w-full truncate shadow-lg flex items-center gap-2">
-              
-              <span className="ml-auto text-xs opacity-75">Cliquez pour agrandir</span>
+              <span className="truncate">{photos[currentIndex].title}</span>
+              <span className="ml-auto text-xs opacity-75">
+                Cliquez pour agrandir
+              </span>
             </div>
           </div>
         </div>
@@ -150,7 +160,10 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
               variant="ghost"
               size="sm"
               className="absolute left-2 top-1/2 -translate-y-1/2 h-9 w-9 p-0 bg-white/95 hover:bg-white shadow-lg border-2"
-              onClick={(e) => { e.stopPropagation(); goToPrevious(); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                goToPrevious();
+              }}
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -158,7 +171,10 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
               variant="ghost"
               size="sm"
               className="absolute right-2 top-1/2 -translate-y-1/2 h-9 w-9 p-0 bg-white/95 hover:bg-white shadow-lg border-2"
-              onClick={(e) => { e.stopPropagation(); goToNext(); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                goToNext();
+              }}
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -171,28 +187,31 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
               <button
                 key={index}
                 className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
-                  index === currentIndex 
-                    ? 'w-4 h-4 bg-white shadow-md' 
-                    : 'bg-white/70 hover:bg-white hover:w-3 hover:h-3'
+                  index === currentIndex
+                    ? "w-4 h-4 bg-white shadow-md"
+                    : "bg-white/70 hover:bg-white hover:w-3 hover:h-3"
                 }`}
-                onClick={(e) => { e.stopPropagation(); setCurrentIndex(index); }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setCurrentIndex(index);
+                }}
               />
             ))}
           </div>
         )}
       </div>
 
-      {/* ✅ MODALE IMAGES CORRIGÉES */}
+      {/* MODALE HD */}
       {modalOpen && (
-        <div 
-          className="fixed inset-0 z-[9999] bg-black/98 flex items-center justify-center p-4"
+        <div
+          className="fixed inset-0 z-[9999] bg-black/95 flex items-center justify-center p-4"
           onClick={closeModal}
         >
-          <div 
-            className="relative w-full max-w-6xl max-h-[95vh] flex flex-col bg-black/20 backdrop-blur-sm rounded-2xl overflow-hidden"
+          <div
+            className="relative w-full max-w-6xl max-h-[90vh] flex flex-col bg-black/20 backdrop-blur-sm rounded-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header modale */}
+            {/* Header */}
             <div className="flex items-center justify-between p-6 border-b border-white/10">
               <div className="text-white text-xl font-semibold max-w-md truncate pr-4">
                 {photos[modalIndex].title}
@@ -202,7 +221,9 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
                   variant="ghost"
                   size="sm"
                   className="h-12 w-12 p-0 bg-white/30 hover:bg-white/50 text-white border-white/50"
-                  onClick={() => window.open(photos[modalIndex].url, '_blank')}
+                  onClick={() =>
+                    window.open(photos[modalIndex].url, "_blank")
+                  }
                 >
                   <ExternalLink className="h-5 w-5" />
                 </Button>
@@ -217,19 +238,19 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
               </div>
             </div>
 
-            {/* ✅ IMAGE HD + LOADING + ERROR */}
-                <img
-                  src={`https://drive.google.com/uc?export=view&id=${photos[modalIndex].id}`}
-                  alt={photos[modalIndex].title}
-                  className="w-full h-full object-contain rounded-xl shadow-2xl"
-                  onError={(e) => {
-                    // Fallback vers thumbnail si HD échoue
-                    (e.target as HTMLImageElement).src = photos[modalIndex].thumbnail;
-                  }}
-                  loading="lazy"
-                />
-              
-           
+            {/* Image HD */}
+            <div className="flex-1 flex items-center justify-center bg-black">
+              <img
+                src={photos[modalIndex].url}
+                alt={photos[modalIndex].title}
+                className="w-full h-full max-h-[80vh] object-cover"
+                loading="lazy"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src =
+                    photos[modalIndex].thumbnail;
+                }}
+              />
+            </div>
 
             {/* Navigation modale */}
             {photos.length > 1 && (
@@ -247,9 +268,9 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
                     <button
                       key={index}
                       className={`w-3 h-3 rounded-full transition-all shadow-md ${
-                        index === modalIndex 
-                          ? 'w-8 h-8 bg-white shadow-lg scale-110' 
-                          : 'bg-white/60 hover:bg-white hover:w-5 hover:h-5'
+                        index === modalIndex
+                          ? "w-8 h-8 bg-white shadow-lg scale-110"
+                          : "bg-white/60 hover:bg-white hover:w-5 hover:h-5"
                       }`}
                       onClick={() => setModalIndex(index)}
                     />

@@ -1,10 +1,23 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
+import nodemailer from "nodemailer"
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 )
+
+// ✅ Configuration transporter
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST || "smtp.gmail.com",
+  port: parseInt(process.env.SMTP_PORT || "587"),
+  secure: false,
+  auth: {
+    user: process.env.SMTP_USER!,
+    pass: process.env.SMTP_PASS!,
+  },
+  tls: { rejectUnauthorized: false }
+})
 
 /* -----------------------------------
    Vérification utilisateur
@@ -15,7 +28,7 @@ async function verifyUser(request: NextRequest) {
 
   const { data } = await supabase
     .from("users")
-    .select("id, email")
+    .select("id, email, prenom, nom")
     .eq("email", email)
     .single()
 
@@ -55,7 +68,7 @@ export async function POST(request: NextRequest) {
     /* 🔹 Vérifier le résumé */
     const { data: abstract } = await supabase
       .from("abstracts")
-      .select("id, coauthors")
+      .select("id, titre, coauthors")
       .eq("id", abstractId)
       .single()
 
@@ -91,7 +104,7 @@ export async function POST(request: NextRequest) {
         user_id: user.id,
         abstract_id: abstractId,
         titre,
-        fichier_url: filePath, // 👈 PATH STORAGE
+        fichier_url: filePath,
         status: "en_attente",
         coauthors: abstract.coauthors ?? [],
         date_soumission: new Date().toISOString(),
@@ -107,8 +120,53 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // ✅ ENVOYER EMAIL CONFIRMATION
+    try {
+      await transporter.sendMail({
+        from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
+        to: user.email,
+        subject: `✅ Confirmation de réception de votre article complet "${titre}"`,
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px; line-height: 1.6;">
+            <h1 style="color: #10b981; font-size: 24px; margin-bottom: 20px;">
+              📄 Réception confirmée
+            </h1>
+            
+            <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; margin: 20px 0;">
+              <h2 style="color: #047857; margin-top: 0;">Votre article complet a été bien reçu !</h2>
+              <p><strong>Titre de l'article :</strong> ${titre}</p>
+              <p><strong>Auteur principal :</strong> ${user.prenom} ${user.nom}</p>
+              <p><strong>Email :</strong> ${user.email}</p>
+              <p><strong>Fichier :</strong> ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)</p>
+              <p><strong>Date réception :</strong> ${new Date().toLocaleString('fr-FR')}</p>
+            </div>
+
+            
+
+            <p style="color: #6b7280;">
+              <strong>Statut actuel :</strong> <span style="color: #f59e0b; font-weight: bold;">En attente d'examen</span>
+            </p>
+
+            <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;">
+
+            <p style="color: #9ca3af; font-size: 14px;">
+              Cet email confirme la réception automatique de votre article complet.<br>
+              Merci pour votre participation au Colloque International en Économie et Gestion - 3ème Édition.
+            </p>
+
+            
+          </div>
+        `,
+      })
+
+      console.log(`📧 [FULL-PAPER] ✅ Email envoyé à ${user.email}`)
+    } catch (emailError) {
+      console.error(`📧 [FULL-PAPER] ❌ Erreur email:`, (emailError as Error).message)
+      // Ne bloque PAS la soumission même si email échoue
+    }
+
     return NextResponse.json({
-      message: "Article soumis avec succès",
+      message: "Article soumis avec succès ! Confirmation envoyée par email.",
       paper,
     })
 
@@ -119,6 +177,7 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     )
   }
+  
 }
 
 /* -----------------------------------
@@ -156,7 +215,7 @@ export async function GET(request: NextRequest) {
 
       return {
         ...paper,
-        fichier_url: data.publicUrl, // 👈 URL FINALE POUR LE FRONT
+        fichier_url: data.publicUrl,
       }
     })
 

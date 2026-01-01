@@ -217,7 +217,7 @@ export default function SubmitPaperPage() {
                     Vous devez avoir un résumé accepté pour soumettre un article
                   </p>
                   <Button onClick={() => router.push("/participant/dashboard")}>
-                    Retour au tableau de bord
+                    Retour à l'Accueil
                   </Button>
                 </div>
               ) : (

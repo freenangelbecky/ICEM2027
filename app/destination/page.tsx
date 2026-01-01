@@ -33,11 +33,11 @@ export default function ArchivesPage() {
 
       {/* Galerie d'images - HAUTEUR AGRANDIE */}
       <section className="py-12 px-4 bg-white">
-        <div className="container mx-auto">
-          <Card className="hover:shadow-md transition-all duration-200 border-blue-100 hover:border-blue-300">
+        <div className="container mx-auto justify-center items-center flex flex-col">
+          <Card id="gallerie" className="w-[700px] h-[400px] md:h-[400px] lg:h-[500px] hover:shadow-md transition-all duration-200 border-blue-100 hover:border-blue-300">
             <CardContent className="pt-6 pb-6">
               {/* Container avec hauteur fixe plus grande */}
-              <div className="w-full h-[400px] md:h-[500px] lg:h-[600px]">
+              <div className="mx-auto justify-center items-center w-[600px] h-[300px] md:h-[300px] lg:h-[400px]">
                 <CarouselGallery folderId={galleryFolderId} />
               </div>
             </CardContent>

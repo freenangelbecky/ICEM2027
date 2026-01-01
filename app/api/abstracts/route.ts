@@ -84,9 +84,9 @@ export async function POST(request: NextRequest) {
     // ✅ ENVOYER EMAIL CONFIRMATION
     try {
       await transporter.sendMail({
-        from: `"Colloque National d'Économie" <${process.env.SMTP_USER}>`,
+        from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
         to: userData.email,
-        subject: `✅ Réception de votre résumé "${titre}"`,
+        subject: `✅ Confirmation de réception de votre résumé "${titre}"`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px; line-height: 1.6;">
             <h1 style="color: #10b981; font-size: 24px; margin-bottom: 20px;">

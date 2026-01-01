@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
                 </p>
                 
                 <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
-                  Merci de vous être inscrit au <strong>Colloque International en Économie et Gestion - 3ème Édition</strong> qui se tiendra à Djerba du 10 au 12 Avril 2026.
+                  Merci pour votre inscription au <strong>Colloque International en Économie et Gestion - 3ème Édition</strong> qui se tiendra à Djerba du 10 au 12 Avril 2026.
                 </p>
                 
                 <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">

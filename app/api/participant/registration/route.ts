@@ -58,8 +58,7 @@ export async function POST(request: NextRequest) {
       {
         user_id: user.userId,
         type_participation: typeParticipation,
-        montant,
-        statut_paiement: "en_attente",
+        montant: montant,
         statut: "en_attente",
       },
     ])

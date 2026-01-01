@@ -33,12 +33,12 @@ export function HomeNavbar() {
               </a>
             </li>
             <li>
-              <a href="/destination" className="hover:text-blue-900">
+              <a href="/destination#gallerie" className="hover:text-blue-900">
                 Destination Djerba
               </a>
             </li>
             <li>
-              <a href="/archives/" className="hover:text-blue-900">
+              <a href="/archives#title" className="hover:text-blue-900">
                 Anciennes éditions
               </a>
             </li>

@@ -27,13 +27,13 @@ const editions = [
     year: "2025",
     title: "2ème édition du colloque international en Économie et Gestion : L'excellence durable : enjeux économiques,  sociaux et environnementaux 12,13,14 avril 2025, Djerba Tunisie",
     proceedingsUrl: "https://openproceedings.org/html/pages/2024_edbt.html",
-    galleryFolderId: "1uuraLrwSj86vmi48k-WONnnkUg1nBIdf",
+    galleryFolderId: "1mCioHDok-vzCCFF6AZaYGDr4xMNZ5Qv_",
   },
   {
     year: "2024",
     title: "1ère édition du colloque international en Économie et Gestion : Crise et résilience : de la fragilité à l'agilité des pays et des organisations 3,4,5 novembre 2023, Djerba, Tunisie",
     proceedingsUrl: "https://openproceedings.org/html/pages/2023_edbt.html",
-    galleryFolderId: "1uuraLrwSj86vmi48k-WONnnkUg1nBIdf",
+    galleryFolderId: "1YQ8yixZdZEQMqC7Lo9jitgJiWClZqLvr",
   },
 ];
 
@@ -62,7 +62,7 @@ export default function ArchivesPage() {
         <div className="container mx-auto">
           <Card className="mb-8">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle id="title" className="flex items-center gap-2">
                 <FileText className="h-6 w-6" />
                 Toutes les Éditions
               </CardTitle>
@@ -86,23 +86,13 @@ export default function ArchivesPage() {
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="pt-0 pb-3 space-y-2">
-                      {/* ✅ Bouton CORRIGÉ - SANS asChild */}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full h-9 text-xs border-blue-300 hover:bg-blue-50"
-                        onClick={() =>
-                          window.open(edition.proceedingsUrl, "_blank")
-                        }
-                      >
-                        <ExternalLink className="w-4 h-4 mr-1" />
-                        Actes du colloque
-                      </Button>
+                      
 
                       {/* ✅ Carrousel CORRIGÉ */}
-                                    <div className="w-full h-[400px] md:h-[500px] lg:h-[600px]">
-                                      <CarouselGallery folderId={edition.galleryFolderId} />
-                                    </div>
+                                    <div className="w-full h-[400px]">
+  <CarouselGallery folderId={edition.galleryFolderId} />
+</div>
+
                       
                     </CardContent>
                   </Card>

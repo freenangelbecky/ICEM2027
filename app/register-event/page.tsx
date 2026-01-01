@@ -358,10 +358,7 @@ export default function RegisterEventPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Détails de l'inscription</CardTitle>
-                <CardDescription>
-                  Les frais couvrent la présence en personne pendant toute la durée de la conférence, y compris
-                  l'hébergement à l'hôtel, quatre pauses café, deux déjeuners, deux dîners et le matériel de conférence.
-                </CardDescription>
+                
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-6">

@@ -107,30 +107,29 @@ export default function ParticipantDashboard() {
   };
 
   const fetchPayment = async () => {
-    try {
-      const userData = JSON.parse(localStorage.getItem("user") || "{}");
-      const token = localStorage.getItem("token");
+  try {
+    const userData = JSON.parse(localStorage.getItem("user") || "{}");
+    const token = localStorage.getItem("token");
 
-      const response = await fetch("/api/participant/payment/upload", {
+    const response = await fetch(
+      `/api/participant/payment?registration_id=${inscription?.id}`,
+      {
         headers: {
           Authorization: `Bearer ${token}`,
-          "X-User-Email": userData.email, // IMPORTANT
+          "X-User-Email": userData.email,
         },
-      });
-
-      if (!response.ok) {
-        setPayment(null);
-        return;
       }
+    );
 
-      const data = await response.json();
-      console.log("[DEBUG] Payment reçu:", data);
-      setPayment(data || null);
-    } catch (err) {
-      console.error(err);
-      setPayment(null);
-    }
-  };
+    const data = await response.json();
+    console.log("PAYMENT FETCHED:", data);
+    setPayment(data);
+  } catch (err) {
+    console.error(err);
+    setPayment(null);
+  }
+};
+
 
   const getPaymentMethodLabel = () => {
     if (!payment) return "Non soumis";
@@ -282,7 +281,7 @@ export default function ParticipantDashboard() {
         <Tabs defaultValue="resumes" className="space-y-4">
           <TabsList className="space-x-1 bg-transparent border-b border-gray-200">
             <TabsTrigger value="resumes">Mes résumés</TabsTrigger>
-            <TabsTrigger value="articles">Mes papiers</TabsTrigger>
+            <TabsTrigger value="articles">Mes communications</TabsTrigger>
             <TabsTrigger value="inscription">Inscription</TabsTrigger>
           </TabsList>
 
@@ -565,19 +564,18 @@ export default function ParticipantDashboard() {
                         </div>
                         <div className="pt-1">
                           <h4 className="font-semibold">Mode de paiement</h4>
-                          <p className="text-sm text-gray-600">
+                          {/*<p className="text-sm text-gray-600">
                             {getPaymentMethodLabel()}
-                          </p>
+                          </p>*/}
 
-                          {/* Bouton pour soumettre paiement si en attente */}
                           {inscription.statut === "payment_pending" &&
-                            (!payment || payment.statut === "en_attente") && (
-                              <Link href="/register-event">
-                                <Button size="sm" className="mt-2">
-                                  Soumettre le paiement
-                                </Button>
-                              </Link>
-                            )}
+  (!payment || payment.statut === "en_attente") && (
+    <Link href={`/register-event/payment/?registration_id=${inscription.id}`}>
+      <Button size="sm" className="mt-2">
+        Soumettre le paiement
+      </Button>
+    </Link>
+  )}
                         </div>
                       </div>
 

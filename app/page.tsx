@@ -183,258 +183,293 @@ export default function HomePage() {
               </CollapsibleSection>
 
               {/* Axes thématiques */}
-              <CollapsibleSection title="Axes thématiques" defaultOpen={false}>
-                <p className="text-gray-600 mb-6 text-justify">
-                  La priorité sera accordée aux contributions analysant les
-                  modèles de développement durable confrontés aux crises, en
-                  mettant en lumière le rôle de l'intelligence artificielle
-                  comme levier d'adaptation et de transition. Nous encourageons
-                  la soumission de travaux abordant, mais sans se limiter, aux
-                  thèmes suivants :
-                </p>
-                <ul className="space-y-1 text-gray-600" id="axes">
-                  {/* Axe 1 */}
-                  <li>
-                    <h5 className="font-bold">
-                      Axe 1 – Économie, durabilité et intelligence artificielle
-                    </h5>
-                    <ul>
+              <CollapsibleSection
+                    title="Axes thématiques"
+                    defaultOpen={false}>
+                    <p className="text-gray-600 mb-6 text-justify">
+                      La priorité sera accordée aux contributions analysant les
+                      modèles de développement durable confrontés aux crises, en
+                      mettant en lumière le rôle de l'intelligence artificielle
+                      comme levier d'adaptation et de transition. Nous
+                      encourageons la soumission de travaux abordant, mais sans
+                      se limiter, aux thèmes suivants :
+                    </p>
+                    <ul className="space-y-1 text-gray-600" id="axes">
+                      {/* Axe 1 */}
                       <li>
-                        • Economie régénérative et circulaire à l'ère du
-                        numérique
+                        <h5 className="font-bold">
+                          Axe 1 – Économie, durabilité et IA
+                        </h5>
+                        <ul>
+                          <li>
+                            • Economie régénérative et circulaire à l’ère du
+                            numérique
+                          </li>
+                          <li>• IA et évaluation de la performance durable</li>
+                          <li>
+                            • Financement durable, économie verte et inclusion
+                            financière
+                          </li>
+                          <li>
+                            • Politiques publiques et gouvernance de la
+                            durabilité
+                          </li>
+                        </ul>
                       </li>
-                      <li>• IA et évaluation de la performance durable</li>
-                      <li>
-                        • Financement durable, économie verte et inclusion
-                        financière
-                      </li>
-                      <li>
-                        • Politiques publiques et gouvernance de la durabilité
-                      </li>
-                    </ul>
-                  </li>
 
-                  {/* Axe 2 */}
-                  <li>
-                    <h5 className="font-bold">
-                      Axe 3 – Crises, résilience et développement durable
-                    </h5>
-                    <ul>
+                      {/* Axe 2 */}
                       <li>
-                        • Impact des crises sur les trajectoires de
-                        développement durable
+                        <h5 className="font-bold">
+                          Axe 2 – Crises, résilience et développement durable
+                        </h5>
+                        <ul>
+                          <li>
+                            • Impact des crises sur les trajectoires de
+                            développement durable
+                          </li>
+                          <li>
+                            • Résilience des entreprises, des territoires et des
+                            systèmes économiques
+                          </li>
+                          <li>
+                            • Nouveaux modèles économiques durables face aux
+                            crises
+                          </li>
+                        </ul>
                       </li>
-                      <li>
-                        • Résilience des entreprises, des territoires et des
-                        systèmes économiques
-                      </li>
-                      <li>
-                        • Nouveaux modèles économiques durables face aux crises
-                      </li>
-                    </ul>
-                  </li>
 
-                  {/* Axe 3 */}
-                  <li>
-                    <h5 className="font-bold">
-                      Axe 3 – Management, innovation, RSE et entrepreneuriat
-                      durable
-                    </h5>
-                    <ul>
+                      {/* Axe 3 */}
                       <li>
-                        • Stratégies managériales et entrepreneuriales pour des
-                        organisations durables et résilientes
+                        <h5 className="font-bold">
+                          Axe 3 – Management, innovation, RSE et entrepreneuriat
+                          durable
+                        </h5>
+                        <ul>
+                          <li>
+                            • Stratégies managériales et entrepreneuriales pour
+                            des organisations durables et résilientes
+                          </li>
+                          <li>
+                            • IA et transformation des pratiques de gouvernance
+                            des entreprises et des startups
+                          </li>
+                          <li>
+                            • Responsabilité sociétale, entrepreneuriat
+                            responsable et performance globale
+                          </li>
+                          <li>
+                            • Innovation durable, régénérative et frugale dans
+                            l’entrepreneuriat vert et bleu
+                          </li>
+                          <li>
+                            • Transformation numérique et digitalisation des
+                            entreprises durables
+                          </li>
+                          <li>
+                            • Digitalisation et performance organisationnelle
+                            des projets entrepreneuriaux
+                          </li>
+                          <li>
+                            • Retours d'expérience et cas pratiques
+                            d’entrepreneuriat vert et bleu
+                          </li>
+                        </ul>
                       </li>
+                      {/* Axe 4 */}
                       <li>
-                        • Intelligence artificielle et transformation des
-                        pratiques de gouvernance des entreprises et des startups
+                        <h5 className="font-bold">
+                          Axe 4 – Marketing durable et comportement des
+                          consommateurs
+                        </h5>
+                        <ul>
+                          <li>
+                            • Consommation responsable et éthique à l’ère des
+                            données
+                          </li>
+                          <li>• Marque durable et communication verte</li>
+                          <li>
+                            • Influence de l’IA sur le comportement du
+                            consommateur durable
+                          </li>
+                          <li>
+                            • Stratégies de fidélisation et storytelling
+                            environnemental
+                          </li>
+                        </ul>
                       </li>
-                      <li>
-                        • Responsabilité sociétale, entrepreneuriat responsable
-                        et performance globale
-                      </li>
-                      <li>
-                        • Innovation durable, régénérative et frugale dans
-                        l'entrepreneuriat vert et bleu
-                      </li>
-                      <li>
-                        • Transformation numérique et digitalisation des
-                        entreprises durables
-                      </li>
-                      <li>
-                        • Digitalisation et performance organisationnelle des
-                        projets entrepreneuriaux
-                      </li>
-                      <li>
-                        • Retours d&apos;expérience et cas pratiques
-                        d'entrepreneuriat vert et bleu
-                      </li>
-                    </ul>
-                  </li>
-                  {/* Axe 4 */}
-                  <li>
-                    <h5 className="font-bold">
-                      Axe 6 – Marketing durable et comportement des
-                      consommateurs
-                    </h5>
-                    <ul>
-                      <li>
-                        • Consommation responsable et éthique à l'ère des
-                        données
-                      </li>
-                      <li>• Marqueting durable et communication verte</li>
-                      <li>
-                        • Influence de l'IA sur le comportement du consommateur
-                        durable
-                      </li>
-                      <li>
-                        • Stratégies de fidélisation et storytelling
-                        environnemental
-                      </li>
-                    </ul>
-                  </li>
 
-                  {/* Axe 5 */}
-                  <li>
-                    <h5 className="font-bold">
-                      Axe 5 – IA, gouvernance et politiques publiques
-                    </h5>
-                    <ul>
+                      {/* Axe 5 */}
                       <li>
-                        • Modèles économiques régénératifs et circulaires à
-                        l'ère du numérique
+                        <h5 className="font-bold">
+                          Axe 5 – IA, gouvernance et politiques publiques
+                        </h5>
+                        <ul>
+                          <li>
+                            • Modèles économiques régénératifs et circulaires à
+                            l’ère du numérique
+                          </li>
+                          <li>• IA et évaluation de la performance durable</li>
+                          <li>
+                            • Financement durable, économie verte et inclusion
+                            financière
+                          </li>
+                          <li>
+                            • Politiques publiques et gouvernance de la
+                            durabilité
+                          </li>
+                        </ul>
                       </li>
-                      <li>• IA et évaluation de la performance durable</li>
+                      {/* Axe 6 */}
                       <li>
-                        • Financement durable, économie verte et inclusion
-                        financière
+                        <h5 className="font-bold">
+                          Axe 6 – Gestion des ressources humaines et
+                          transformation digitale
+                        </h5>
+                        <ul>
+                          <li>
+                            • GHRM (Green Human Resource Management) et
+                            compétences vertes
+                          </li>
+                          <li>
+                            • IA et évolution des métiers : vers une nouvelle
+                            éthique du travail
+                          </li>
+                          <li>
+                            • Bien-être, santé mentale et qualité de vie au
+                            travail dans les organisations durables
+                          </li>
+                        </ul>
                       </li>
-                      <li>
-                        • Politiques publiques et gouvernance de la durabilité
-                      </li>
-                    </ul>
-                  </li>
-                  {/* Axe 6 */}
-                  <li>
-                    <h5 className="font-bold">
-                      Axe 6 – Gestion des ressources humaines et transformation
-                      digitale
-                    </h5>
-                    <ul>
-                      <li>
-                        • GHRM (Green Human Resource Management) et compétences
-                        vertes
-                      </li>
-                      <li>
-                        • IA et évolution des métiers : vers une nouvelle
-                        éthique du travail
-                      </li>
-                      <li>
-                        • Bien-être, santé mentale et qualité de vie au travail
-                        dans les organisations durables
-                      </li>
-                    </ul>
-                  </li>
 
-                  {/* Axe 7 */}
-                  <li>
-                    <h5 className="font-bold">
-                      Axe 7 – Logistique, innovation technologique et
-                      territoires durables
-                    </h5>
-                    <ul>
+                      {/* Axe 7 */}
                       <li>
-                        • Logistique verte, économie circulaire et chaîne
-                        d'approvisionnement durable
+                        <h5 className="font-bold">
+                          Axe 7 – Logistique, innovation technologique et
+                          territoires durables
+                        </h5>
+                        <ul>
+                          <li>
+                            • Logistique verte, économie circulaire et chaîne
+                            d’approvisionnement durable
+                          </li>
+                          <li>• Smart cities et innovation territoriale</li>
+                          <li>
+                            • IA et optimisation énergétique des systèmes
+                            logistiques
+                          </li>
+                          <li>• Mobilité durable et transport intelligent</li>
+                          <li>• Localisation des ODD</li>
+                        </ul>
                       </li>
-                      <li>• Smart cities et innovation territoriale</li>
-                      <li>
-                        • IA et optimisation énergétique des systèmes
-                        logistiques
-                      </li>
-                      <li>• Mobilité durable et transport intelligent</li>
-                      <li>• Localisation des ODD</li>
-                    </ul>
-                  </li>
 
-                  {/* Axe 8 */}
-                  <li>
-                    <h5 className="font-bold">
-                      Axe 8 – Comptabilité durable et IA
-                    </h5>
-                    <ul>
-                      <li>• Comptabilité et IA</li>
-                      <li>• Comptabilité carbone et stratégie RSE</li>
+                      {/* Axe 8 */}
                       <li>
-                        • Outils numériques et innovation dans le pilotage
-                        carbone
+                        <h5 className="font-bold">
+                          Axe 8 – Comptabilité durable et IA
+                        </h5>
+                        <ul>
+                          <li>• Comptabilité et IA</li>
+                          <li>• Comptabilité carbone et stratégie RSE</li>
+                          <li>
+                            • Outils numériques et innovation dans le pilotage
+                            carbone
+                          </li>
+                        </ul>
                       </li>
-                    </ul>
-                  </li>
+                      {/* Axe 9 */}
+                      <li>
+                        <h5 className="font-bold">
+                          Axe 9 – Finance, durabilité et IA
+                        </h5>
+                        <ul>
+                          <li>
+                            • IA et finance verte : allocation intelligente des
+                            capitaux
+                          </li>
+                          <li>
+                            • Évaluation et gestion des risques financiers et
+                            climatiques par l’IA
+                          </li>
+                          <li>
+                            • IA, finance inclusive et accès au financement
+                            durable
+                          </li>
+                          <li>
+                            • Rôle de l’IA dans la prévention des crises
+                            financières
+                          </li>
+                          <li>
+                            • Gouvernance financière, éthique et régulation de
+                            l’IA
+                          </li>
+                          <li>
+                            • Performance financière et impact durable à l’ère
+                            de l’IA
+                          </li>
+                        </ul>
+                      </li>
+                      {/* Axe 10 */}
+                      <li>
+                        <h5 className="font-bold">
+                          Axe 10 – Tourisme durable et IA
+                        </h5>
+                        <ul>
+                          <li>
+                            • IA et gestion durable des destinations
+                            touristiques
+                          </li>
+                          <li>
+                            • Régulation des flux touristiques et préservation
+                            des territoires
+                          </li>
+                          <li>
+                            • IA, transition écologique et innovation dans le
+                            secteur touristique
+                          </li>
+                          <li>
+                            • Smart destinations et gouvernance territoriale
+                          </li>
+                          <li>
+                            • Expérience touristique responsable et
+                            personnalisation des services
+                          </li>
+                          <li>
+                            • Enjeux éthiques, sociaux et environnementaux de
+                            l'IA appliquée au tourisme
+                          </li>
+                        </ul>
+                      </li>
 
-                  {/* Axe 9 */}
-                  <li>
-                    <h5 className="font-bold">
-                      Axe 9 – Tourisme durable et intelligence artificielle
-                    </h5>
-                    <ul>
+                      {/* Axe 11 */}
                       <li>
-                        • IA et gestion durable des destinations touristiques
-                      </li>
-                      <li>
-                        • Régulation des flux touristiques et préservation des
-                        territoires
-                      </li>
-                      <li>
-                        • IA, transition écologique et innovation dans le
-                        secteur touristique
-                      </li>
-                      <li>• Smart destinations et gouvernance territoriale</li>
-                      <li>
-                        • Expérience touristique responsable et personnalisation
-                        des services
-                      </li>
-                      <li>
-                        • Enjeux éthiques, sociaux et environnementaux de l'IA
-                        appliquée au tourisme
-                      </li>
-                    </ul>
-                  </li>
-
-                  {/* Axe 10 */}
-                  <li>
-                    <h5 className="font-bold">
-                      Axe 10 – Pédagogie, durabilité et innovation éducative
-                    </h5>
-                    <ul>
-                      <li>
-                        • Enseignement supérieur et intégration des ODD dans les
-                        curricula
-                      </li>
-                      <li>
-                        • Pédagogies actives et approche par compétences pour la
-                        durabilité
-                      </li>
-                      <li>
-                        • Intelligence artificielle et apprentissage adaptatif :
-                        promesses et limites
-                      </li>
-                      <li>
-                        • Formation des formateurs et transformation des
-                        pratiques éducatives
-                      </li>
-                      <li>
-                        • Éducation à la durabilité, citoyenneté et éthique
-                        numérique
-                      </li>
-                      <li>
-                        • Retours d'expérience et cas pratiques
-                        d'entrepreneuriat vert et bleu
+                        <h5 className="font-bold">
+                          Axe 11 – Pédagogie, durabilité et innovation éducative
+                        </h5>
+                        <ul>
+                          <li>
+                            • Enseignement supérieur et intégration des ODD dans
+                            les curricula
+                          </li>
+                          <li>
+                            • Pédagogies actives et approche par compétences
+                            pour la durabilité
+                          </li>
+                          <li>
+                            • IA et apprentissage adaptatif : promesses et
+                            limites
+                          </li>
+                          <li>
+                            • Formation des formateurs et transformation des
+                            pratiques éducatives
+                          </li>
+                          <li>
+                            • Éducation à la durabilité, citoyenneté et éthique
+                            numérique
+                          </li>
+                        </ul>
                       </li>
                     </ul>
-                  </li>
-                </ul>
-              </CollapsibleSection>
+                  </CollapsibleSection>
 
               {/* Procédure de soumission */}
               <CollapsibleSection
@@ -461,7 +496,7 @@ export default function HomePage() {
                   anglais ou en arabe) doivent être soumis sur le site web du
                   colloque :{" "}
                   <span className="font-semibold text-blue-900 mb-2">
-                    www.colloque3e2026.vercel.app
+                    https://colloque3e2026.vercel.app
                   </span>
                 </ul>
               </CollapsibleSection>
@@ -480,30 +515,30 @@ export default function HomePage() {
                 <ul className="space-y-1 text-gray-600">
                   <li>
                     •{" "}
-                    <a href="https://journalofsustainability.net">
+                    <a href="https://www.mdpi.com/journal/sustainability">
                       <span className="italic text-blue-900">
                         Sustainability
                       </span>
                     </a>{" "}
-                    Scopus Q1
+                    (Scopus Q1)
                   </li>
                   <li>
                     •{" "}
                     <a href="https://www.tandfonline.com/toc/tsfi20/current">
                       <span className="italic text-blue-900">
-                        Sustainable Finance & Investment
+                        Journal of Sustainable Finance & Investment
                       </span>
                     </a>{" "}
-                    Scopus Q1
+                    (Scopus Q1)
                   </li>
                   <li>
                     •{" "}
-                    <a href="https://www.tandfonline.com/journals/teep20">
+                    <a href="https://link.springer.com/journal/10018">
                       <span className="italic text-blue-900">
                         Environmental Economics and Policy Studies
                       </span>
                     </a>{" "}
-                    Scopus Q2
+                    (Scopus Q2)
                   </li>
 
                   <li>
@@ -513,7 +548,7 @@ export default function HomePage() {
                         Bankers, Markets and Investors
                       </span>
                     </a>{" "}
-                    FNEGE rang 4
+                    (FNEGE rang 4)
                   </li>
                   <li>
                     •{" "}

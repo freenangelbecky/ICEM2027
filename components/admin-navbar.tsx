@@ -35,7 +35,7 @@ export function AdminNavbar() {
           {/* Desktop Navigation */}
           <div className="hidden md:flex gap-6 items-center">
             <Link href="/admin/dashboard" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
-              Dashboard
+              Accueil
             </Link>
             <Link href="/admin/full-papers" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
               Articles Acceptés

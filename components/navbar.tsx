@@ -21,7 +21,7 @@ export function Navbar({ role }: NavbarProps) {
   };
 
   const linksAdmin = [
-    { href: "/admin/dashboard", label: "Dashboard" },
+    { href: "/admin/dashboard", label: "Tableau de bord" },
     { href: "/admin/full-papers", label: "Articles Acceptés" },
     { href: "/admin/authors", label: "Auteurs" },
     { href: "/admin/participants-list", label: "Participants" },
@@ -33,8 +33,8 @@ export function Navbar({ role }: NavbarProps) {
   ];
 
   const linksParticipant = [
-    { href: "/participant/dashboard", label: "Dashboard" },
-    { href: "/call-for-papers", label: "Appel à contributions" },
+    { href: "/participant/dashboard", label: "Tableau de bord" },
+    { href: "/call-for-papers", label: "Appel à communication" },
     { href: "/participant/submit-paper", label: "Soumission" },
     { href: "/register-event", label: "Inscription" },
     { href: "/program", label: "Programme" },
