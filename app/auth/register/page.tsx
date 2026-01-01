@@ -239,7 +239,7 @@ export default function RegisterPage() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="telephone">Téléphone/WhatsApp *</Label>
+                <Label htmlFor="telephone">Téléphone/WhatsApp * <span className="text-xs">(utilisez les flèches ↑↓)</span></Label>
                 <PhoneInput
                   value={formData.telephone}
                   onChange={(value) => handleChange("telephone", value)}
