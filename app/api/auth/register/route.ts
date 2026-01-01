@@ -1,3 +1,4 @@
+// app/api/auth/register/route.ts - CORRIGÉ avec callback Vercel
 import { type NextRequest, NextResponse } from "next/server"
 import bcrypt from "bcryptjs"
 import crypto from "crypto"
@@ -20,22 +21,42 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { nom, prenom, email, password, institution, pays, titre, telephone } = body
 
+    // Validation
     if (!email || !password || !nom || !prenom || !pays) {
       return NextResponse.json({ message: "Champs manquants" }, { status: 400 })
     }
 
-    // Doublon
+    // ✅ Validation email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(email)) {
+      return NextResponse.json({ message: "Email invalide" }, { status: 400 })
+    }
+
+    // ✅ Validation mot de passe
+    if (password.length < 8) {
+      return NextResponse.json({ message: "Le mot de passe doit contenir au moins 8 caractères" }, { status: 400 })
+    }
+
+    // Vérifier doublon
     const { data: existingUser } = await supabaseAdmin
       .from("users")
-      .select("id")
+      .select("id, email_verified")
       .eq("email", email.toLowerCase().trim())
       .maybeSingle()
 
     if (existingUser) {
-      return NextResponse.json({ message: "Email déjà utilisé" }, { status: 400 })
+      if (existingUser.email_verified) {
+        return NextResponse.json({ message: "Email déjà utilisé" }, { status: 400 })
+      } else {
+        // ✅ Compte existe mais email non vérifié - Permettre de renvoyer le mail
+        return NextResponse.json({ 
+          message: "Un compte existe déjà avec cet email. Vérifiez votre boîte mail pour confirmer votre inscription.",
+          resendAvailable: true 
+        }, { status: 400 })
+      }
     }
 
-    // Créer user
+    // Créer utilisateur
     const hashedPassword = await bcrypt.hash(password, 12)
     const { data, error } = await supabaseAdmin
       .from("users")
@@ -55,13 +76,14 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (error || !data) {
-      console.error("Erreur insert:", error)
-      return NextResponse.json({ message: "Erreur création compte" }, { status: 400 })
+      console.error("[Register] Erreur insert:", error)
+      return NextResponse.json({ message: "Erreur lors de la création du compte" }, { status: 400 })
     }
 
     const newUser = data
+    console.log("[Register] User créé:", newUser.id, newUser.email)
 
-    // Token (24h)
+    // Générer token de confirmation (valide 24h)
     const confirmationToken = crypto.randomBytes(32).toString("hex")
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
 
@@ -72,33 +94,113 @@ export async function POST(request: NextRequest) {
       expires_at: expiresAt,
     }])
 
-    // Email
-    const confirmUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm-email?token=${confirmationToken}`
-    await transporter.sendMail({
-      from: `"Colloque International 
-en Économie et Gestion" <${process.env.SMTP_USER}>`,
-      to: email,
-      subject: `Confirmez votre email - ${confirmationToken.slice(0, 8)}`,
-      html: `
-        <div style="font-family: Arial; max-width: 600px; margin: 0 auto; padding: 40px;">
-          <h1 style="color: #2563eb;">Confirmez votre inscription</h1>
-          <p>Bonjour <strong>${prenom} ${nom}</strong>,</p>
-          <p>Cliquez pour vérifier votre email :</p>
-          <a href="${confirmUrl}" style="background: #2563eb; color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
-            ✅ Confirmer mon email
-          </a>
-          <p style="color: #666; margin-top: 20px;"><small>Lien valide 24h</small></p>
-        </div>
-      `,
-    })
+    console.log("[Register] Token créé:", confirmationToken.slice(0, 10) + "...")
+
+    // ✅ URL de confirmation pointe vers /auth/confirm-email
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+    const confirmUrl = `${siteUrl}/auth/confirm-email?token=${confirmationToken}`
+
+    // Envoyer email de confirmation
+    try {
+      await transporter.sendMail({
+        from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
+        to: email,
+        subject: "✅ Confirmez votre inscription au Colloque 3E 2026",
+        html: `
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          </head>
+          <body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f3f4f6;">
+            <div style="max-width: 600px; margin: 40px auto; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden;">
+              <!-- Header -->
+              <div style="background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); padding: 40px 30px; text-align: center;">
+                <h1 style="color: white; margin: 0; font-size: 28px;">Bienvenue au Colloque 3E 2026</h1>
+                <p style="color: #dbeafe; margin: 10px 0 0 0;">Confirmez votre inscription</p>
+              </div>
+              
+              <!-- Content -->
+              <div style="padding: 40px 30px;">
+                <p style="font-size: 16px; color: #1f2937; margin: 0 0 20px 0;">
+                  Bonjour <strong>${prenom} ${nom}</strong>,
+                </p>
+                
+                <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
+                  Merci de vous être inscrit au <strong>Colloque International en Économie et Gestion - 3ème Édition</strong> qui se tiendra à Djerba du 10 au 12 Avril 2026.
+                </p>
+                
+                <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
+                  Pour activer votre compte et accéder à votre espace participant, veuillez confirmer votre adresse email en cliquant sur le bouton ci-dessous :
+                </p>
+                
+                <!-- Button -->
+                <div style="text-align: center; margin: 40px 0;">
+                  <a href="${confirmUrl}" 
+                     style="display: inline-block; background: #2563eb; color: white; padding: 16px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 6px rgba(37, 99, 235, 0.3);">
+                    ✅ Confirmer mon email
+                  </a>
+                </div>
+                
+                <div style="background: #f9fafb; border-left: 4px solid #2563eb; padding: 20px; margin: 30px 0; border-radius: 4px;">
+                  <p style="margin: 0; font-size: 14px; color: #6b7280;">
+                    <strong>💡 Si le bouton ne fonctionne pas</strong>, copiez ce lien dans votre navigateur :
+                  </p>
+                  <p style="margin: 10px 0 0 0; font-size: 13px; color: #2563eb; word-break: break-all;">
+                    ${confirmUrl}
+                  </p>
+                </div>
+                
+                <!-- Info -->
+                <div style="background: #fef3c7; border: 1px solid #fbbf24; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                  <p style="margin: 0; font-size: 13px; color: #92400e;">
+                    ⏰ <strong>Important :</strong> Ce lien est valide pendant 24 heures.
+                  </p>
+                </div>
+                
+                <p style="font-size: 14px; color: #6b7280; line-height: 1.6; margin: 30px 0 0 0;">
+                  Après confirmation, vous pourrez :
+                </p>
+                <ul style="font-size: 14px; color: #6b7280; line-height: 1.8;">
+                  <li>Soumettre vos résumés et articles</li>
+                  <li>Finaliser votre inscription au colloque</li>
+                  <li>Accéder au programme et aux informations pratiques</li>
+                </ul>
+              </div>
+              
+              <!-- Footer -->
+              <div style="background: #f9fafb; padding: 30px; text-align: center; border-top: 1px solid #e5e7eb;">
+                <p style="margin: 0 0 10px 0; font-size: 14px; color: #6b7280;">
+                  <strong>Colloque International en Économie et Gestion</strong><br>
+                  3ème Édition - 10-12 Avril 2026, Djerba, Tunisie
+                </p>
+                <p style="margin: 10px 0 0 0; font-size: 13px; color: #9ca3af;">
+                  Unité de Recherche 3E - ISG Gabès<br>
+                  <a href="mailto:colloque3eisgg@gmail.com" style="color: #2563eb; text-decoration: none;">colloque3eisgg@gmail.com</a>
+                </p>
+              </div>
+            </div>
+          </body>
+          </html>
+        `,
+      })
+
+      console.log("[Register] Email envoyé à:", email)
+    } catch (emailError: any) {
+      console.error("[Register] Erreur email:", emailError.message)
+      // Ne pas bloquer l'inscription si l'email échoue
+    }
 
     return NextResponse.json({
-      message: "Inscription réussie ! Vérifiez votre email.",
+      message: "✅ Inscription réussie ! Vérifiez votre email (aussi spam/promotions) pour confirmer votre compte.",
       userId: newUser.id,
     }, { status: 201 })
 
   } catch (error: any) {
-    console.error("Register error:", error.message)
-    return NextResponse.json({ message: error.message || "Erreur serveur" }, { status: 500 })
+    console.error("[Register] Error:", error.message)
+    return NextResponse.json({ 
+      message: error.message || "Erreur serveur lors de l'inscription" 
+    }, { status: 500 })
   }
 }
