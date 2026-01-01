@@ -105,7 +105,7 @@ export default function RegisterEventPage() {
       return
     }
 
-    if (hasAccompanists && numAccompanistsA === 0) {
+    if (hasAccompanists && numAccompanistsA === 0 && numAccompanistsE === 0) {
       setError("Veuillez spécifier le nombre d'accompagnants")
       setLoading(false)
       return

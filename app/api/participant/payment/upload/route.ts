@@ -103,12 +103,14 @@ export async function POST(request: NextRequest) {
     }
 
     // ✅ 5️⃣ Met statut inscription
+    if(paymentData.preuve_paiement_url != null){
     await supabaseAdmin
       .from("registrations")
       .update({ statut: "payment_submitted" })
       .eq("id", registrationId);
-
+}
     return NextResponse.json({ success: true, ...result });
+    
 
   } catch (e) {
     console.error("[PAYMENT UPLOAD ERROR]", e);

@@ -564,9 +564,9 @@ export default function ParticipantDashboard() {
                         </div>
                         <div className="pt-1">
                           <h4 className="font-semibold">Mode de paiement</h4>
-                          {/*<p className="text-sm text-gray-600">
+                          <p className="text-sm text-gray-600">
                             {getPaymentMethodLabel()}
-                          </p>*/}
+                          </p>
 
                           {inscription.statut === "payment_pending" &&
   (!payment || payment.statut === "en_attente") && (
