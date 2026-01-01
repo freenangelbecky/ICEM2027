@@ -1,86 +1,83 @@
+// app/api/auth/confirm-email/route.ts
 import { type NextRequest, NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase-admin"
 
-export async function GET(request: NextRequest) {
+export async function POST(request: NextRequest) {
   try {
-    const url = request.nextUrl
-    const token = url.searchParams.get("token")
-    
-    console.log("🔍 [CONFIRM] Token:", token?.slice(0, 8) + "...")
+    const body = await request.json()
+    const { token } = body
 
     if (!token) {
-      console.log("❌ [CONFIRM] Token manquant")
-      const registerUrl = new URL("/auth/register", "http://localhost:3000")
-      registerUrl.searchParams.set("error", "Token manquant")
-      return NextResponse.redirect(registerUrl)
+      return NextResponse.json(
+        { message: "Token manquant" },
+        { status: 400 }
+      )
     }
 
-    // 1️⃣ VÉRIFIER TOKEN
-    console.log("🔍 [CONFIRM] Recherche token dans email_verifications...")
-    const { data: verification, error: verifyError } = await supabaseAdmin
+    console.log("[Confirm Email] Vérification token:", token.slice(0, 10) + "...")
+
+    // 1. Trouver le token dans email_verifications
+    const { data: verification, error: verificationError } = await supabaseAdmin
       .from("email_verifications")
-      .select("user_id, expires_at, email")
+      .select("*")
       .eq("confirmation_token", token)
       .single()
 
-    console.log("🔍 [CONFIRM] Verification trouvée:", !!verification, "Error:", verifyError?.message)
-
-    if (verifyError || !verification || new Date(verification.expires_at) < new Date()) {
-      console.log("❌ [CONFIRM] Token invalide/expiré")
-      const registerUrl = new URL("/auth/register", "http://localhost:3000")
-      registerUrl.searchParams.set("error", "Lien invalide ou expiré")
-      return NextResponse.redirect(registerUrl)
+    if (verificationError || !verification) {
+      console.error("[Confirm Email] Token non trouvé:", verificationError)
+      return NextResponse.json(
+        { message: "Token invalide ou expiré" },
+        { status: 400 }
+      )
     }
 
-    console.log("✅ [CONFIRM] Token valide, user_id:", verification.user_id)
+    // 2. Vérifier l'expiration
+    const now = new Date()
+    const expiresAt = new Date(verification.expires_at)
 
-    // 2️⃣ VÉRIFIER USER AVANT UPDATE
-    const { data: userBefore } = await supabaseAdmin
-      .from("users")
-      .select("id, email, email_verified")
-      .eq("id", verification.user_id)
-      .single()
+    if (now > expiresAt) {
+      console.log("[Confirm Email] Token expiré")
+      return NextResponse.json(
+        { message: "Ce lien a expiré. Veuillez créer un nouveau compte." },
+        { status: 400 }
+      )
+    }
 
-    console.log("🔍 [CONFIRM] User avant:", userBefore)
-
-    // 3️⃣ UPDATE EMAIL_VERIFIED
-    console.log("🔄 [CONFIRM] Update email_verified = true...")
+    // 3. Mettre à jour l'utilisateur comme vérifié
     const { error: updateError } = await supabaseAdmin
       .from("users")
-      .update({ email_verified: true })
+      .update({ 
+        email_verified: true,
+        updated_at: new Date().toISOString()
+      })
       .eq("id", verification.user_id)
-
-    console.log("🔍 [CONFIRM] Update error:", updateError)
 
     if (updateError) {
-      console.error("❌ [CONFIRM] Update FAILED:", updateError.message)
-      const registerUrl = new URL("/auth/register", "http://localhost:3000")
-      registerUrl.searchParams.set("error", "Erreur mise à jour")
-      return NextResponse.redirect(registerUrl)
+      console.error("[Confirm Email] Erreur update:", updateError)
+      return NextResponse.json(
+        { message: "Erreur lors de la confirmation" },
+        { status: 500 }
+      )
     }
 
-    // 4️⃣ VÉRIFIER USER APRÈS UPDATE
-    const { data: userAfter } = await supabaseAdmin
-      .from("users")
-      .select("id, email, email_verified")
-      .eq("id", verification.user_id)
-      .single()
+    // 4. Supprimer le token utilisé
+    await supabaseAdmin
+      .from("email_verifications")
+      .delete()
+      .eq("confirmation_token", token)
 
-    console.log("✅ [CONFIRM] User après:", userAfter)
+    console.log("[Confirm Email] ✅ Email confirmé pour user:", verification.user_id)
 
-    // 5️⃣ NETTOYER TOKEN
-    await supabaseAdmin.from("email_verifications").delete().eq("confirmation_token", token)
-
-    // 6️⃣ SUCCÈS
-    console.log("🎉 [CONFIRM] CONFIRMATION TERMINÉE")
-    const loginUrl = new URL("/auth/login", "http://localhost:3000")
-    loginUrl.searchParams.set("message", "Email confirmé ! Connectez-vous.")
-    return NextResponse.redirect(loginUrl)
+    return NextResponse.json({
+      message: "✅ Votre email a été confirmé avec succès ! Vous pouvez maintenant vous connecter.",
+      success: true
+    })
 
   } catch (error: any) {
-    console.error("💥 [CONFIRM] ERREUR FATALE:", error.message)
-    const registerUrl = new URL("/auth/login", "https://colloque3e2026.vercel.app")
-    registerUrl.searchParams.set("error", "Erreur technique")
-    return NextResponse.redirect(registerUrl)
+    console.error("[Confirm Email] Erreur:", error)
+    return NextResponse.json(
+      { message: "Erreur serveur lors de la confirmation" },
+      { status: 500 }
+    )
   }
 }

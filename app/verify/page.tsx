@@ -1,0 +1,89 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+
+export default function VerifyPage() {
+  const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
+  const [message, setMessage] = useState("");
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  useEffect(() => {
+    const token = searchParams.get("token");
+    if (!token) {
+      setStatus("error");
+      setMessage("Token manquant");
+      return;
+    }
+
+    // ✅ Vérifie token
+    fetch("/api/verify-email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          setStatus("success");
+          setMessage("Email vérifié ! Redirection...");
+          setTimeout(() => router.push("/auth/login"), 2000);
+        } else {
+          setStatus("error");
+          setMessage(data.error || "Token invalide");
+        }
+      })
+      .catch(() => {
+        setStatus("error");
+        setMessage("Erreur serveur");
+      });
+  }, [searchParams, router]);
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+      <div className="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full mx-4">
+        {status === "loading" ? (
+          <>
+            <div className="text-center">
+              <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">Vérification...</h1>
+              <p className="text-gray-600">Votre email est en cours de validation</p>
+            </div>
+          </>
+        ) : status === "success" ? (
+          <>
+            <div className="text-center">
+              <div className="w-16 h-16 bg-green-100 border-4 border-green-200 border-t-green-600 rounded-full mx-auto mb-4 flex items-center justify-center">
+                ✓
+              </div>
+              <h1 className="text-2xl font-bold text-green-600 mb-2">Vérifié !</h1>
+              <p className="text-gray-600 mb-6">Redirection vers la connexion...</p>
+              <Button onClick={() => router.push("/auth/login")} className="w-full">
+                Aller se connecter
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="text-center">
+              <div className="w-16 h-16 bg-red-100 border-4 border-red-200 border-t-red-600 rounded-full mx-auto mb-4 flex items-center justify-center">
+                ✕
+              </div>
+              <h1 className="text-xl font-bold text-red-600 mb-2">Erreur</h1>
+              <p className="text-gray-600 mb-6">{message}</p>
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={() => router.push("/auth/login")} className="flex-1">
+                  Se connecter
+                </Button>
+                <Button onClick={() => router.push("/auth/register")} className="flex-1">
+                  S'inscrire
+                </Button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
