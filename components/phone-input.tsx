@@ -1,8 +1,15 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useState, useEffect } from "react";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Search, Flag } from "lucide-react";
 
 const countryCodes = [
   { name: "Afghanistan", code: "AF", dial: "+93" },
@@ -196,73 +203,108 @@ const countryCodes = [
   { name: "Yémen", code: "YE", dial: "+967" },
   { name: "Zambie", code: "ZM", dial: "+260" },
   { name: "Zimbabwe", code: "ZW", dial: "+263" }
-]
+];
 
 interface PhoneInputProps {
-  value?: string
-  onChange: (value: string) => void
-  required?: boolean
-  defaultCountryCode?: string
+  value?: string;
+  onChange: (value: string) => void;
+  required?: boolean;
+  defaultCountryCode?: string;
 }
 
-export function PhoneInput({ 
-  value = "", 
-  onChange, 
+export function PhoneInput({
+  value = "",
+  onChange,
   required = false,
-  defaultCountryCode = "+216" // Tunisie par défaut
+  defaultCountryCode = "+216",
 }: PhoneInputProps) {
-  const [countryCode, setCountryCode] = useState(defaultCountryCode)
-  const [phoneNumber, setPhoneNumber] = useState("")
+  const [countryCode, setCountryCode] = useState(defaultCountryCode);
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [search, setSearch] = useState(""); // ✅ Recherche
 
-  // Initialiser depuis la valeur existante
-  useState(() => {
+  // Initialiser depuis value
+  useEffect(() => {
     if (value) {
-      const country = countryCodes.find(c => value.startsWith(c.dial))
+      const country = countryCodes.find((c) => value.startsWith(c.dial));
       if (country) {
-        setCountryCode(country.dial)
-        setPhoneNumber(value.replace(country.dial, "").trim())
+        setCountryCode(country.dial);
+        setPhoneNumber(value.replace(country.dial, "").trim());
       }
     }
-  })
+  }, [value]);
+
+  const filteredCountries = countryCodes.filter((country) =>
+    country.name.toLowerCase().includes(search.toLowerCase()) ||
+    country.dial.includes(search) ||
+    country.code.toLowerCase().includes(search.toLowerCase())
+  );
 
   const handleCountryChange = (newCode: string) => {
-    setCountryCode(newCode)
-    onChange(`${newCode} ${phoneNumber}`.trim())
-  }
+    setCountryCode(newCode);
+    setSearch(""); // ✅ Reset recherche
+    onChange(`${newCode} ${phoneNumber}`.trim());
+  };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newPhone = e.target.value
-    setPhoneNumber(newPhone)
-    onChange(`${countryCode} ${newPhone}`.trim())
-  }
+    const newPhone = e.target.value;
+    setPhoneNumber(newPhone);
+    onChange(`${countryCode} ${newPhone}`.trim());
+  };
 
   return (
     <div className="flex gap-2">
       <Select value={countryCode} onValueChange={handleCountryChange}>
-        <SelectTrigger className="w-[140px] bg-white">
-          <SelectValue />
+        <SelectTrigger className="w-[180px] bg-white">
+          <SelectValue placeholder="Sélectionner..." />
         </SelectTrigger>
-        <SelectContent className="bg-white max-h-60">
-          {countryCodes.map((country, index) => (
-            <div key={country.code}>
-              <SelectItem value={country.dial}>
-                <span className="flex items-center gap-2">
-                  <img 
-                    src={`https://flagcdn.com/w20/${country.code.toLowerCase()}.png`}
-                    alt={country.name}
-                    className="w-5 h-4 object-cover"
-                  />
-                  <span className="font-mono">{country.dial}</span>
-                </span>
-              </SelectItem>
-              {index < countryCodes.length - 1 && (
-                <div className="border-b border-gray-100 mx-2" />
-              )}
+
+        {/* ✅ RECHERCHE + LISTE FILTREE */}
+        <SelectContent className="bg-white max-h-80 p-1.5">
+          {/* Barre de recherche */}
+          <div className="px-3 pb-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Rechercher (Tunisie, FR...)"
+                className="pl-10 pr-4 py-2 text-xs h-9 w-full bg-gray-50 border-gray-200 focus:border-blue-500"
+              />
             </div>
-          ))}
+          </div>
+
+          {/* ✅ Liste filtrée */}
+          <div className="max-h-60 overflow-y-auto">
+            {filteredCountries.length === 0 ? (
+              <div className="px-4 py-6 text-center text-sm text-gray-500">
+                Aucun pays trouvé
+              </div>
+            ) : (
+              filteredCountries.map((country) => (
+                <SelectItem key={country.code} value={country.dial}>
+                  <div className="flex items-center gap-2 p-1.5">
+                    <img
+                      src={`https://flagcdn.com/w20/${country.code.toLowerCase()}.png`}
+                      alt={country.name}
+                      className="w-5 h-4 object-cover rounded"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <span className="font-mono text-sm">{country.dial}</span>
+                      <span className="text-xs text-gray-600 ml-2">
+                        {country.code}
+                      </span>
+                    </div>
+                    <span className="text-xs text-gray-500 truncate ml-1">
+                      {country.name}
+                    </span>
+                  </div>
+                </SelectItem>
+              ))
+            )}
+          </div>
         </SelectContent>
       </Select>
-      
+
       <Input
         type="tel"
         value={phoneNumber}
@@ -272,5 +314,5 @@ export function PhoneInput({
         className="flex-1"
       />
     </div>
-  )
+  );
 }

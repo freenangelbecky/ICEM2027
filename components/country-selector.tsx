@@ -1,7 +1,16 @@
-// components/country-selector.tsx
-"use client"
+// components/country-selector.tsx - RECHERCHE + SCROLL PARFAIT
+"use client";
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useState } from "react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Search, Flag } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 const countries = [
   { name: "Afghanistan", code: "AF" },
@@ -195,45 +204,77 @@ const countries = [
   { name: "Yémen", code: "YE" },
   { name: "Zambie", code: "ZM" },
   { name: "Zimbabwe", code: "ZW" }
-]
+];
 
 interface CountrySelectorProps {
-  value?: string
-  onValueChange: (value: string) => void
-  placeholder?: string
-  required?: boolean
+  value?: string;
+  onValueChange: (value: string) => void;
+  placeholder?: string;
+  required?: boolean;
 }
 
-export function CountrySelector({ 
-  value, 
-  onValueChange, 
+export function CountrySelector({
+  value,
+  onValueChange,
   placeholder = "Choisissez votre pays",
-  required = false 
+  required = false,
 }: CountrySelectorProps) {
+  const [search, setSearch] = useState("");
+
+  const filteredCountries = countries.filter((country) =>
+    country.name.toLowerCase().includes(search.toLowerCase()) ||
+    country.code.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
     <Select value={value} onValueChange={onValueChange} required={required}>
       <SelectTrigger className="bg-white">
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
-      <SelectContent className="bg-white border border-gray-300 rounded-md shadow-lg max-h-60">
-        {countries.map((country, index) => (
-          <div key={country.name}>
-            <SelectItem value={country.name}>
-              <span className="flex items-center gap-2">
-                <img 
-                  src={`https://flagcdn.com/w20/${country.code.toLowerCase()}.png`}
-                  alt={`Drapeau ${country.name}`}
-                  className="w-5 h-4 object-cover"
-                />
-                <span>{country.name}</span>
-              </span>
-            </SelectItem>
-            {index < countries.length - 1 && (
-              <div className="border-b border-gray-300 mx-2" />
-            )}
+
+      {/* ✅ RECHERCHE + LISTE FILTREE */}
+      <SelectContent className="bg-white max-h-80 p-1.5">
+        {/* Barre de recherche */}
+        <div className="px-3 pb-2 mb-1">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Rechercher (Tunisie, France...)"
+              className="pl-10 pr-4 py-2 text-sm h-9 w-full bg-gray-50 border border-gray-200 focus:border-blue-500 focus:bg-white"
+            />
           </div>
-        ))}
+        </div>
+
+        {/* ✅ Liste filtrée */}
+        <div className="max-h-64 overflow-y-auto">
+          {filteredCountries.length === 0 ? (
+            <div className="px-6 py-8 text-center text-sm text-gray-500">
+              <Flag className="w-8 h-8 mx-auto mb-2 opacity-50" />
+              Aucun pays trouvé
+            </div>
+          ) : (
+            filteredCountries.map((country) => (
+              <SelectItem key={country.code} value={country.name}>
+                <div className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded">
+                  <img
+                    src={`https://flagcdn.com/w20/${country.code.toLowerCase()}.png`}
+                    alt={`Drapeau ${country.name}`}
+                    className="w-6 h-4 object-cover rounded"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <span className="font-medium text-sm">{country.name}</span>
+                    <span className="text-xs text-gray-500 ml-2 font-mono">
+                      {country.code}
+                    </span>
+                  </div>
+                </div>
+              </SelectItem>
+            ))
+          )}
+        </div>
       </SelectContent>
     </Select>
-  )
+  );
 }
