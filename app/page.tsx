@@ -305,18 +305,13 @@ export default function HomePage() {
                         </h5>
                         <ul>
                           <li>
-                            • Modèles économiques régénératifs et circulaires à
-                            l’ère du numérique
+                            •	IA et aide à la décision publique en situation de crise
                           </li>
-                          <li>• IA et évaluation de la performance durable</li>
+                          <li>•	Régulation, gouvernance et cadres institutionnels de l’IA</li>
                           <li>
-                            • Financement durable, économie verte et inclusion
-                            financière
+                            •	IA, transition écologique et politiques de développement durable
                           </li>
-                          <li>
-                            • Politiques publiques et gouvernance de la
-                            durabilité
-                          </li>
+                          
                         </ul>
                       </li>
                       {/* Axe 6 */}
