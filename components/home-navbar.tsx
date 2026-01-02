@@ -2,6 +2,8 @@
 "use client";
 
 import { useState } from "react";
+import { NavbarDropdown } from "./navbar-dropdown";
+
 
 export function HomeNavbar() {
   const [open, setOpen] = useState(false);
@@ -32,6 +34,16 @@ export function HomeNavbar() {
                 Keynote speakers
               </a>
             </li>
+            <NavbarDropdown
+              label="Comités"
+              items={[
+                { label: "Comité scientifique", href: "comites#scientifique" },
+                {
+                  label: "Comité d'organisation",
+                  href: "comites#organisation",
+                },
+              ]}
+            />
             <li>
               <a href="/destination#gallerie" className="hover:text-blue-900">
                 Destination Djerba
@@ -107,6 +119,16 @@ export function HomeNavbar() {
                 Keynote speakers
               </a>
             </li>
+            <NavbarDropdown
+              label="Comités"
+              items={[
+                { label: "Comité scientifique", href: "comites#scientifique" },
+                {
+                  label: "Comité d'organisation",
+                  href: "comites#organisation",
+                },
+              ]}
+            />
             <li>
               <a
                 onClick={() => setOpen(false)}
