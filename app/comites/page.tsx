@@ -65,7 +65,7 @@ const comiteScientifique = [
   "OBEID Hassan (Paris School of Business, France)",
   "PLENK Valentin (Université de HOF, Allemagne)",
   "RAGNY Ludovic (Université de Côte d’Azur, France)",
-  "ROMANO Nicola (Université des Études de Palerme, Italie)",
+  "ROMANA Nicola (Université des Études de Palerme, Italie)",
   "SAFA Alain (Université Côte d’Azur, France)",
   "SGHAIER Mongi (IRAM, Université de Gabès)",
   "SMIDA Mounir (FSEGS, Université de Sousse)",

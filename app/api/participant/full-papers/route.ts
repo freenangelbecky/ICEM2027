@@ -108,6 +108,7 @@ export async function POST(request: NextRequest) {
         status: "en_attente",
         coauthors: abstract.coauthors ?? [],
         date_soumission: new Date().toISOString(),
+        auteur: user.prenom+' '+user.nom,
       })
       .select()
       .single()

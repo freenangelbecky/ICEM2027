@@ -19,6 +19,7 @@ import {
   Eye,
   Upload,
   ExternalLink,
+  Download,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -31,9 +32,9 @@ export default function ParticipantDashboard() {
   const [fullPapers, setFullPapers] = useState([]);
   const [inscription, setInscription] = useState<any>(null);
   const [payment, setPayment] = useState<any>(null);
-  const [canRegister, setCanRegister] = useState(false);
   const [selectedAbstract, setSelectedAbstract] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [downloadingInvitation, setDownloadingInvitation] = useState<number | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -48,7 +49,6 @@ export default function ParticipantDashboard() {
     }
   }, []);
 
-  // ✅ FIX : Headers avec X-User-Email
   const apiFetch = async (url: string, options: RequestInit = {}) => {
     const token = localStorage.getItem("token");
     const userData = JSON.parse(localStorage.getItem("user") || "{}");
@@ -107,29 +107,74 @@ export default function ParticipantDashboard() {
   };
 
   const fetchPayment = async () => {
+    try {
+      const userData = JSON.parse(localStorage.getItem("user") || "{}");
+      const token = localStorage.getItem("token");
+
+      const response = await fetch(
+        `/api/participant/payment?registration_id=${inscription?.id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "X-User-Email": userData.email,
+          },
+        }
+      );
+
+      const data = await response.json();
+      console.log("PAYMENT FETCHED:", data);
+      setPayment(data);
+    } catch (err) {
+      console.error(err);
+      setPayment(null);
+    }
+  };
+
+  const handleDownloadInvitation = async (paperId: number) => {
   try {
-    const userData = JSON.parse(localStorage.getItem("user") || "{}");
+    setDownloadingInvitation(paperId);
     const token = localStorage.getItem("token");
+    const userData = JSON.parse(localStorage.getItem("user") || "{}");
 
-    const response = await fetch(
-      `/api/participant/payment?registration_id=${inscription?.id}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "X-User-Email": userData.email,
-        },
-      }
-    );
+    console.log("Téléchargement pour paper ID:", paperId);
 
-    const data = await response.json();
-    console.log("PAYMENT FETCHED:", data);
-    setPayment(data);
-  } catch (err) {
-    console.error(err);
-    setPayment(null);
+    // ✅ CHANGEMENT ICI : Utiliser un query parameter au lieu d'un path parameter
+    const response = await fetch(`/api/participant/invitation-letter?paper_id=${paperId}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "X-User-Email": userData.email,
+      },
+    });
+
+    console.log("Response status:", response.status);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Erreur response:", errorText);
+      throw new Error(`Erreur ${response.status}: ${errorText}`);
+    }
+
+    const blob = await response.blob();
+    console.log("Blob reçu, taille:", blob.size, "type:", blob.type);
+    
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Invitation_Colloque_${paperId}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    
+    console.log("Téléchargement réussi!");
+  } catch (error: any) {
+    console.error("Erreur complète:", error);
+    alert(`Impossible de télécharger la lettre d'invitation: ${error.message}`);
+  } finally {
+    setDownloadingInvitation(null);
   }
 };
-
 
   const getPaymentMethodLabel = () => {
     if (!payment) return "Non soumis";
@@ -175,24 +220,22 @@ export default function ParticipantDashboard() {
         return status;
     }
   };
-  // Fonction à mettre dans ton composant
+
   const handleViewFile = async (paper: any) => {
     try {
       const token = localStorage.getItem("token");
       const userData = JSON.parse(localStorage.getItem("user") || "{}");
 
-      // 1️⃣ Bloquer la soumission côté backend
       await fetch("/api/participant/full-papers/block", {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
           "X-User-Email": userData.email,
-          Authorization: `Bearer ${token}`, // facultatif si vérification déjà via email
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ paper_id: paper.id }),
       });
 
-      // 2️⃣ Ouvrir le fichier PDF
       window.open(paper.fichier_url, "_blank");
     } catch (err) {
       console.error(err);
@@ -203,12 +246,11 @@ export default function ParticipantDashboard() {
   console.log("Payment debug:", payment);
   console.log("type_preuve:", payment?.type_preuve);
   console.log("payment existe?", !!payment);
+
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Navbar */}
       <Navbar role="participant" />
 
-      {/* Header */}
       <header className="bg-white shadow-sm border-b">
         <div className="container mx-auto px-4 py-4">
           <div className="flex justify-between items-center">
@@ -229,7 +271,6 @@ export default function ParticipantDashboard() {
       </header>
 
       <div className="container mx-auto px-4 py-8">
-        {/* Statistiques rapides */}
         <div className="grid md:grid-cols-3 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -265,7 +306,7 @@ export default function ParticipantDashboard() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Statut inscription
+                Statut d'inscription
               </CardTitle>
               <CreditCard className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
@@ -277,7 +318,6 @@ export default function ParticipantDashboard() {
           </Card>
         </div>
 
-        {/* Tabs */}
         <Tabs defaultValue="resumes" className="space-y-4">
           <TabsList className="space-x-1 bg-transparent border-b border-gray-200">
             <TabsTrigger value="resumes">Mes résumés</TabsTrigger>
@@ -346,7 +386,7 @@ export default function ParticipantDashboard() {
                               ? "✓ Accepté"
                               : resume.status === "refuse"
                               ? "X Refusé"
-                              : "... En attente"}
+                              : "⏳ En attente"}
                           </Badge>
                         </div>
                         <p className="text-sm font-bold text-gray-500 mt-1">
@@ -400,12 +440,7 @@ export default function ParticipantDashboard() {
                       Consultez vos articles soumis
                     </CardDescription>
                   </div>
-                  <Link href="/participant/submit-paper">
-                    <Button size="sm">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Nouvel article
-                    </Button>
-                  </Link>
+                  
                 </div>
               </CardHeader>
               <CardContent>
@@ -426,18 +461,10 @@ export default function ParticipantDashboard() {
                       <div key={paper.id} className="border rounded-lg p-4">
                         <div className="flex justify-between items-start mb-2">
                           <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                              <h4 className="font-semibold">{paper.titre}</h4>
-                              {!paper.isMainAuthor && (
-                                <Badge variant="outline" className="text-xs">
-                                  Co-auteur
-                                </Badge>
-                              )}
-                            </div>
-                            {/* ✅ FIX : paper.abstracts?.titre → fallback */}
+                            
                             <p className="text-sm text-gray-600">
                               Basé sur le résumé:{" "}
-                              {paper.abstracts?.titre || "Résumé associé"}
+                              {paper.titre || "Résumé associé"}
                             </p>
                             {paper.coauthors && paper.coauthors.length > 0 && (
                               <p className="text-sm text-gray-500 mt-1">
@@ -447,7 +474,6 @@ export default function ParticipantDashboard() {
                                   .join(", ")}
                               </p>
                             )}
-                            {/* ✅ FIX : paper.date_soumission → paper.created_at */}
                             <p className="text-sm text-gray-500">
                               Soumis le{" "}
                               {new Date(
@@ -455,19 +481,18 @@ export default function ParticipantDashboard() {
                               ).toLocaleDateString()}
                             </p>
                           </div>
-                          {/* ✅ FIX : paper.status → paper.statut */}
                           <Badge
                             variant={
-                              paper.statut === "accepte"
+                              paper.status === "accepte"
                                 ? "default"
-                                : paper.statut === "refuse"
+                                : paper.status === "refuse"
                                 ? "destructive"
                                 : "secondary"
                             }
                           >
-                            {paper.statut === "accepte"
+                            {paper.status === "accepte"
                               ? "✓ Accepté"
-                              : paper.statut === "refuse"
+                              : paper.status === "refuse"
                               ? "✗ Refusé"
                               : "⏳ En attente"}
                           </Badge>
@@ -481,6 +506,27 @@ export default function ParticipantDashboard() {
                             >
                               <ExternalLink className="h-4 w-4 mr-1" />
                               Voir le fichier
+                            </Button>
+                          )}
+                          {paper.status === "accepte"  && (
+                            <Button
+                              size="sm"
+                              variant="default"
+                              className="bg-blue-600 hover:bg-blue-700"
+                              onClick={() => handleDownloadInvitation(paper.id)}
+                              disabled={downloadingInvitation === paper.id}
+                            >
+                              {downloadingInvitation === paper.id ? (
+                                <>
+                                  <Download className="h-4 w-4 mr-1 animate-pulse" />
+                                  Téléchargement...
+                                </>
+                              ) : (
+                                <>
+                                  <Download className="h-4 w-4 mr-1" />
+                                  Télécharger l'invitation
+                                </>
+                              )}
                             </Button>
                           )}
                         </div>
@@ -569,13 +615,13 @@ export default function ParticipantDashboard() {
                           </p>
 
                           {inscription.statut === "payment_pending" &&
-  (!payment || payment.statut === "en_attente") && (
-    <Link href={`/register-event/payment/?registration_id=${inscription.id}`}>
-      <Button size="sm" className="mt-2">
-        Soumettre le paiement
-      </Button>
-    </Link>
-  )}
+                            (!payment || payment.statut === "en_attente") && (
+                              <Link href={`/register-event/payment/?registration_id=${inscription.id}`}>
+                                <Button size="sm" className="mt-2">
+                                  Soumettre le paiement
+                                </Button>
+                              </Link>
+                            )}
                         </div>
                       </div>
 
