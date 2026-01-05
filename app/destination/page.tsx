@@ -9,7 +9,7 @@ import { HomeFooter } from "@/components/footer";
 import { HeroSection } from "@/components/hero-section";
 import { HomeNavbar } from "@/components/home-navbar";
 
-const galleryFolderId = "1uuraLrwSj86vmi48k-WONnnkUg1nBIdf";
+const galleryFolderId = "18e_oEUAAXvIhsGJ3AqRksbB5uSdMJEen";
 
 export default function ArchivesPage() {
   return (

@@ -1,4 +1,4 @@
-// app/api/auth/confirm-email/route.ts
+
 import { type NextRequest, NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase-admin"
 

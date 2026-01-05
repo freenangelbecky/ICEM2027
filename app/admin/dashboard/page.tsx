@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { AbstractDetailModal } from "@/components/abstract-detail-modal";
 import { Navbar } from "@/components/navbar";
+import { toast } from "sonner";
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
@@ -95,38 +96,52 @@ export default function AdminDashboard() {
     }
   };
   // Fonction pour télécharger un article
-  const downloadArticle = async (fileUrl: string) => {
-    if (!fileUrl) {
-      alert("Aucun fichier disponible pour cet article.");
-      return;
+const downloadArticle = async (paperId: string, fileUrl: string, titre: string) => {
+  if (!fileUrl) {
+    alert("Aucun fichier disponible pour cet article.");
+    return;
+  }
+
+  try {
+    const token = localStorage.getItem("token");
+    
+    // Appeler la route API avec le paper_id et file_url
+    const response = await fetch(
+      `/api/participant/full-papers/download?paper_id=${paperId}&file_url=${encodeURIComponent(fileUrl)}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || "Impossible de télécharger le fichier");
     }
 
-    try {
-      // Récupère le fichier en blob
-      const response = await fetch(fileUrl);
-      if (!response.ok) throw new Error("Impossible de récupérer le fichier");
+    // Récupérer le blob
+    const blob = await response.blob();
 
-      const blob = await response.blob();
+    // Créer un lien pour télécharger
+    const link = document.createElement("a");
+    link.href = window.URL.createObjectURL(blob);
+    link.download = `${titre.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.pdf`;
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 
-      // Crée un lien temporaire pour télécharger le blob
-      const link = document.createElement("a");
-      link.href = window.URL.createObjectURL(blob);
-
-      // Nom du fichier à partir de l'URL
-      const fileName = fileUrl.split("/").pop() || "article.pdf";
-      link.download = fileName;
-
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      // Libère la mémoire
-      window.URL.revokeObjectURL(link.href);
-    } catch (error) {
-      console.error("Erreur téléchargement :", error);
-      alert("Erreur lors du téléchargement du fichier.");
-    }
-  };
+    // Libérer la mémoire
+    window.URL.revokeObjectURL(link.href);
+    
+    console.log("✅ Fichier téléchargé avec succès");
+  } catch (error: any) {
+    console.error("Erreur téléchargement:", error);
+    alert(`Erreur lors du téléchargement: ${error.message}`);
+  }
+};
 
   const fetchPayments = async () => {
     try {
@@ -531,7 +546,7 @@ export default function AdminDashboard() {
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => downloadArticle(article.fichier_url)}
+                    onClick={() => downloadArticle(article.fichier_url, article.id, article.titre)}
                   >
                     <Download className="h-4 w-4 mr-1" />
                     Télécharger
