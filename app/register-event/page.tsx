@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect } from "react"
+import { useState, useEffect, ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -9,7 +9,12 @@ import { Badge } from "@/components/ui/badge"
 import { CreditCard, Calendar, AlertCircle, Loader } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Navbar } from "@/components/navbar"
+import AuthGuard from "@/components/authguard";
 
+
+interface ParticipantDashboardProps {
+  children: ReactNode;
+}
 
 type TypeKey = "Enseignant-chercheur" | "Doctorant" | "Professionnel"
 
@@ -42,7 +47,9 @@ const tarifAccompagnateur = {
   prixNonResident: 150,
 }
 
-export default function RegisterEventPage() {
+export default function RegisterEventPage({
+  children,
+}: ParticipantDashboardProps) {
   const [typeParticipation, setTypeParticipation] = useState<TypeKey | "">("")
   const [isResident, setIsResident] = useState<"resident" | "nonResident">("resident")
   const [hasAccompanists, setHasAccompanists] = useState(false)
@@ -148,6 +155,7 @@ export default function RegisterEventPage() {
 
   if (checkingAccess) {
     return (
+     
       <div className="min-h-screen bg-gray-50 py-8 px-4 flex items-center justify-center">
        
         <div className="text-center">
@@ -350,6 +358,7 @@ export default function RegisterEventPage() {
   }
 
   return (
+     <AuthGuard>
     <div className="min-h-screen bg-gray-50">
       <Navbar role="participant" />
       <div className="container mx-auto px-4 py-8">
@@ -437,5 +446,7 @@ export default function RegisterEventPage() {
         </div>
       </div>
     </div>
+    {children}
+        </AuthGuard>
   )
 }

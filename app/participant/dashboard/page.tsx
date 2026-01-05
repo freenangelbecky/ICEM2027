@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useToast } from "@/hooks/use-toast"
+import { useState, useEffect, ReactNode } from "react";
 import {
   Card,
   CardContent,
@@ -20,13 +21,27 @@ import {
   Upload,
   ExternalLink,
   Download,
+  DeleteIcon,
+  Delete,
+  Trash,
+  Loader2,
+  Trash2,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AbstractDetailModal } from "@/components/abstract-detail-modal";
 import { Navbar } from "@/components/navbar";
+import AuthGuard from "@/components/authguard";
+import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { toast } from "sonner";
 
-export default function ParticipantDashboard() {
+interface ParticipantDashboardProps {
+  children: ReactNode;
+}
+
+export default function ParticipantDashboard({
+  children,
+}: ParticipantDashboardProps) {
   const [user, setUser] = useState<any>(null);
   const [resumes, setResumes] = useState([]);
   const [fullPapers, setFullPapers] = useState([]);
@@ -34,7 +49,13 @@ export default function ParticipantDashboard() {
   const [payment, setPayment] = useState<any>(null);
   const [selectedAbstract, setSelectedAbstract] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [downloadingInvitation, setDownloadingInvitation] = useState<number | null>(null);
+  const [downloadingInvitation, setDownloadingInvitation] = useState<
+    number | null
+  >(null);
+  const [downloadingInvitationResume, setDownloadingInvitationResume] =
+    useState<number | null>(null);
+  const [loadingDelete, setLoadingDelete] = useState<string | null>(null)
+
   const router = useRouter();
 
   useEffect(() => {
@@ -63,6 +84,12 @@ export default function ParticipantDashboard() {
       },
     });
   };
+const refetchAbstracts = async () => {
+  const userData = JSON.parse(localStorage.getItem("user") || "{}");
+  if (userData.email) {
+    await fetchResumes(userData.email);
+  }
+}
 
   const fetchResumes = async (userEmail: string) => {
     try {
@@ -129,52 +156,137 @@ export default function ParticipantDashboard() {
       setPayment(null);
     }
   };
+const deleteAbstract = async (abstractId: string) => {
+  if (!confirm("Supprimer cet abstract ? Cette action est irréversible.")) return
+
+  setLoadingDelete(abstractId)
+  try {
+    const userData = JSON.parse(localStorage.getItem("user") || "{}");
+      const token = localStorage.getItem("token");
+    const response = await fetch(`/api/participant/abstracts/${abstractId}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'X-User-Email': userData.email,          // ✅ CRUCIAL
+        'Content-Type': 'application/json'
+      }
+    })
+console.log("📡 Status:", response.status)
+  console.log("📡 Headers:", Object.fromEntries(response.headers.entries()))
+    if (response.ok) {
+      await refetchAbstracts()  // Refresh liste
+      toast.success("Abstract supprimé !")
+    } else {
+      const { message } = await response.json()
+      toast.error(message || "Erreur suppression")
+    }
+  } catch (error) {
+    toast.error("Erreur réseau")
+  } finally {
+    setLoadingDelete(null)
+  }
+}
 
   const handleDownloadInvitation = async (paperId: number) => {
-  try {
-    setDownloadingInvitation(paperId);
-    const token = localStorage.getItem("token");
-    const userData = JSON.parse(localStorage.getItem("user") || "{}");
+    try {
+      setDownloadingInvitation(paperId);
+      const token = localStorage.getItem("token");
+      const userData = JSON.parse(localStorage.getItem("user") || "{}");
 
-    console.log("Téléchargement pour paper ID:", paperId);
+      console.log("Téléchargement pour paper ID:", paperId);
 
-    // ✅ CHANGEMENT ICI : Utiliser un query parameter au lieu d'un path parameter
-    const response = await fetch(`/api/participant/invitation-letter?paper_id=${paperId}`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "X-User-Email": userData.email,
-      },
-    });
+      // ✅ CHANGEMENT ICI : Utiliser un query parameter au lieu d'un path parameter
+      const response = await fetch(
+        `/api/participant/invitation-letter?paper_id=${paperId}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "X-User-Email": userData.email,
+          },
+        }
+      );
 
-    console.log("Response status:", response.status);
+      console.log("Response status:", response.status);
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Erreur response:", errorText);
-      throw new Error(`Erreur ${response.status}: ${errorText}`);
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Erreur response:", errorText);
+        throw new Error(`Erreur ${response.status}: ${errorText}`);
+      }
+
+      const blob = await response.blob();
+      console.log("Blob reçu, taille:", blob.size, "type:", blob.type);
+
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Invitation_Colloque_${paperId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      console.log("Téléchargement réussi!");
+    } catch (error: any) {
+      console.error("Erreur complète:", error);
+      alert(
+        `Impossible de télécharger la lettre d'invitation: ${error.message}`
+      );
+    } finally {
+      setDownloadingInvitation(null);
     }
+  };
+  const handleDownloadInvitationResume = async (resumeId: number) => {
+    try {
+      setDownloadingInvitationResume(resumeId);
+      const token = localStorage.getItem("token");
+      const userData = JSON.parse(localStorage.getItem("user") || "{}");
 
-    const blob = await response.blob();
-    console.log("Blob reçu, taille:", blob.size, "type:", blob.type);
-    
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `Invitation_Colloque_${paperId}.pdf`;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
-    
-    console.log("Téléchargement réussi!");
-  } catch (error: any) {
-    console.error("Erreur complète:", error);
-    alert(`Impossible de télécharger la lettre d'invitation: ${error.message}`);
-  } finally {
-    setDownloadingInvitation(null);
-  }
-};
+      console.log("Téléchargement pour résumé ID:", resumeId);
+
+      // ✅ CHANGEMENT ICI : Utiliser un query parameter au lieu d'un path parameter
+      const response = await fetch(
+        `/api/participant/invitation-letter-resume?resume_id=${resumeId}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "X-User-Email": userData.email,
+          },
+        }
+      );
+
+      console.log("Response status:", response.status);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Erreur response:", errorText);
+        throw new Error(`Erreur ${response.status}: ${errorText}`);
+      }
+
+      const blob = await response.blob();
+      console.log("Blob reçu, taille:", blob.size, "type:", blob.type);
+
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Invitation_Colloque_${resumeId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      console.log("Téléchargement réussi!");
+    } catch (error: any) {
+      console.error("Erreur complète:", error);
+      alert(
+        `Impossible de télécharger la lettre d'invitation: ${error.message}`
+      );
+    } finally {
+      setDownloadingInvitationResume(null);
+    }
+  };
 
   const getPaymentMethodLabel = () => {
     if (!payment) return "Non soumis";
@@ -248,432 +360,518 @@ export default function ParticipantDashboard() {
   console.log("payment existe?", !!payment);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar role="participant" />
+    <AuthGuard>
+      <div className="min-h-screen bg-gray-50">
+        <Navbar role="participant" />
 
-      <header className="bg-white shadow-sm border-b">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">
-                Bienvenue, {user?.prenom} {user?.nom}
-              </h1>
-              <p className="text-gray-600">{user?.institution}</p>
+        <header className="bg-white shadow-sm border-b">
+          <div className="container mx-auto px-4 py-4">
+            <div className="flex justify-between items-center">
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">
+                  Bienvenue, {user?.prenom} {user?.nom}
+                </h1>
+                <p className="text-gray-600">{user?.institution}</p>
+              </div>
+              
             </div>
-            <Link href="/submit-abstract">
-              <Button>
-                <Plus className="h-4 w-4 mr-2" />
-                Nouveau résumé
-              </Button>
-            </Link>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <div className="container mx-auto px-4 py-8">
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Mes résumés</CardTitle>
-              <FileText className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{resumes.length}</div>
-              {resumes.length > 0 && (
-                <Badge className="mt-2">
-                  {resumes.filter((r: any) => r.status === "accepte").length}{" "}
-                  accepté(s)
-                </Badge>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Articles soumis
-              </CardTitle>
-              <Upload className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{fullPapers.length}</div>
-              <p className="text-xs text-muted-foreground mt-2">
-                Articles complets
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Statut d'inscription
-              </CardTitle>
-              <CreditCard className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <Badge variant={getStatusBadgeVariant(inscription?.statut || "")}>
-                {getStatusLabel(inscription?.statut) || "Non inscrit"}
-              </Badge>
-            </CardContent>
-          </Card>
-        </div>
-
-        <Tabs defaultValue="resumes" className="space-y-4">
-          <TabsList className="space-x-1 bg-transparent border-b border-gray-200">
-            <TabsTrigger value="resumes">Mes résumés</TabsTrigger>
-            <TabsTrigger value="articles">Mes communications</TabsTrigger>
-            <TabsTrigger value="inscription">Inscription</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="resumes" className="space-y-4">
+        <div className="container mx-auto px-4 py-8">
+          <div className="grid md:grid-cols-3 gap-6 mb-8">
             <Card>
-              <CardHeader>
-                <CardTitle>Mes résumés soumis</CardTitle>
-                <CardDescription>
-                  Gérez vos soumissions pour le colloque
-                </CardDescription>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">
+                  Mes résumés
+                </CardTitle>
+                <FileText className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                {resumes.length === 0 ? (
-                  <div className="text-center py-8">
-                    <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-500 mb-4">Aucun résumé soumis</p>
-                    <Link href="/submit-abstract">
-                      <Button>Soumettre un résumé</Button>
-                    </Link>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {resumes.map((resume: any) => (
-                      <div key={resume.id} className="border rounded-lg p-4">
-                        <div className="flex justify-between items-start mb-2">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                              <h4 className="font-semibold">{resume.titre}</h4>
-                              {!resume.isMainAuthor && (
-                                <Badge variant="outline" className="text-xs">
-                                  Co-auteur
-                                </Badge>
-                              )}
-                            </div>
-                            <p className="text-sm text-gray-600">
-                              {user?.institution} - {user?.pays}
-                            </p>
-                            {resume.coauthors &&
-                              resume.coauthors.length > 0 && (
-                                <p className="text-sm text-gray-500 mt-1">
-                                  Co-auteurs:{" "}
-                                  {resume.coauthors
-                                    .map((ca: any) => ca.name)
-                                    .join(", ")}
-                                </p>
-                              )}
-                            <p className="text-sm text-gray-500">
-                              Soumis le{" "}
-                              {new Date(resume.created_at).toLocaleDateString()}
-                            </p>
-                          </div>
-                          <Badge
-                            variant={
-                              resume.status === "accepte"
-                                ? "default"
-                                : resume.status === "refuse"
-                                ? "destructive"
-                                : "secondary"
-                            }
-                          >
-                            {resume.status === "accepte"
-                              ? "✓ Accepté"
-                              : resume.status === "refuse"
-                              ? "X Refusé"
-                              : "⏳ En attente"}
-                          </Badge>
-                        </div>
-                        <p className="text-sm font-bold text-gray-500 mt-1">
-                          Résumé :
-                        </p>
-                        <p className="text-sm text-gray-700 mb-3">
-                          {resume.resume.substring(0, 150)}...
-                        </p>
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setSelectedAbstract(resume);
-                              setIsModalOpen(true);
-                            }}
-                          >
-                            <Eye className="h-4 w-4 mr-1" />
-                            Voir
-                          </Button>
-                          {resume.status === "accepte" &&
-                            resume.isMainAuthor && (
-                              <Link
-                                href={`/participant/submit-paper?abstract_id=${resume.id}`}
-                              >
-                                <Button
-                                  size="sm"
-                                  className="bg-green-600 hover:bg-green-700"
-                                >
-                                  <Upload className="h-4 w-4 mr-1" />
-                                  Soumettre l'article
-                                </Button>
-                              </Link>
-                            )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                <div className="text-2xl font-bold">{resumes.length}</div>
+                {resumes.length > 0 && (
+                  <Badge className="mt-2">
+                    {resumes.filter((r: any) => r.status === "accepte").length}{" "}
+                    accepté(s)
+                  </Badge>
                 )}
               </CardContent>
             </Card>
-          </TabsContent>
 
-          <TabsContent value="articles" className="space-y-4">
             <Card>
-              <CardHeader>
-                <div className="flex justify-between items-center">
-                  <div>
-                    <CardTitle>Mes articles complets</CardTitle>
-                    <CardDescription>
-                      Consultez vos articles soumis
-                    </CardDescription>
-                  </div>
-                  
-                </div>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">
+                  Articles soumis
+                </CardTitle>
+                <Upload className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                {fullPapers.length === 0 ? (
-                  <div className="text-center py-8">
-                    <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-500 mb-4">Aucun article soumis</p>
-                    <p className="text-sm text-gray-600 mb-4">
-                      Soumettez votre article complet pour un résumé accepté
-                    </p>
-                    <Link href="/participant/submit-paper">
-                      <Button>Soumettre un article</Button>
-                    </Link>
+                <div className="text-2xl font-bold">{fullPapers.length}</div>
+                <p className="text-xs text-muted-foreground mt-2">
+                  Articles complets
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">
+                  Statut d'inscription
+                </CardTitle>
+                <CreditCard className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <Badge
+                  variant={getStatusBadgeVariant(inscription?.statut || "")}
+                >
+                  {getStatusLabel(inscription?.statut) || "Non inscrit"}
+                </Badge>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Tabs defaultValue="resumes" className="space-y-4">
+            <TabsList className="space-x-1 bg-transparent border-b border-gray-200">
+              <TabsTrigger value="resumes">Mes résumés</TabsTrigger>
+              <TabsTrigger value="articles">Mes communications</TabsTrigger>
+              <TabsTrigger value="inscription">Inscription</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="resumes" className="space-y-4">
+              <Card>
+                <CardHeader className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 p-6">
+                  <div className="space-y-1">
+                  <CardTitle>Mes résumés soumis</CardTitle>
+                  <CardDescription>
+                    Gérez vos soumissions pour le colloque
+                  </CardDescription>
                   </div>
-                ) : (
-                  <div className="space-y-4">
-                    {fullPapers.map((paper: any) => (
-                      <div key={paper.id} className="border rounded-lg p-4">
-                        <div className="flex justify-between items-start mb-2">
-                          <div className="flex-1">
-                            
-                            <p className="text-sm text-gray-600">
-                              Basé sur le résumé:{" "}
-                              {paper.titre || "Résumé associé"}
-                            </p>
-                            {paper.coauthors && paper.coauthors.length > 0 && (
-                              <p className="text-sm text-gray-500 mt-1">
-                                Co-auteurs:{" "}
-                                {paper.coauthors
-                                  .map((ca: any) => ca.name)
-                                  .join(", ")}
+                  <div className="self-end">
+                  <Link href="/submit-abstract">
+                <Button>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Nouveau résumé
+                </Button>
+              </Link></div>
+                </CardHeader>
+                <CardContent>
+                  {resumes.length === 0 ? (
+                    <div className="text-center py-8">
+                      <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                      <p className="text-gray-500 mb-4">Aucun résumé soumis</p>
+                      <Link href="/submit-abstract">
+                        <Button>Soumettre un résumé</Button>
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {resumes.map((resume: any) => (
+                        <div key={resume.id} className="border rounded-lg p-4">
+                          <div className="flex justify-between items-start mb-2">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2">
+                                <h4 className="font-semibold">
+                                  {resume.titre}
+                                </h4>
+                                {!resume.isMainAuthor && (
+                                  <Badge variant="outline" className="text-xs">
+                                    Co-auteur
+                                  </Badge>
+                                )}
+                              </div>
+                              <p className="text-sm text-gray-600">
+                                {user?.institution} - {user?.pays}
                               </p>
-                            )}
-                            <p className="text-sm text-gray-500">
-                              Soumis le{" "}
-                              {new Date(
-                                paper.created_at || paper.date_soumission
-                              ).toLocaleDateString()}
-                            </p>
+                              {resume.coauthors &&
+                                resume.coauthors.length > 0 && (
+                                  <p className="text-sm text-gray-500 mt-1">
+                                    Co-auteurs:{" "}
+                                    {resume.coauthors
+                                      .map((ca: any) => ca.name)
+                                      .join(", ")}
+                                  </p>
+                                )}
+                              <p className="text-sm text-gray-500">
+                                Soumis le{" "}
+                                {new Date(
+                                  resume.created_at
+                                ).toLocaleDateString()}
+                              </p>
+                            </div>
+                            <Badge
+                              variant={
+                                resume.status === "accepte"
+                                  ? "default"
+                                  : resume.status === "refuse"
+                                  ? "destructive"
+                                  : "secondary"
+                              }
+                            >
+                              {resume.status === "accepte"
+                                ? "✓ Accepté"
+                                : resume.status === "refuse"
+                                ? "X Refusé"
+                                : "⏳ En attente"}
+                            </Badge>
                           </div>
-                          <Badge
-                            variant={
-                              paper.status === "accepte"
-                                ? "default"
-                                : paper.status === "refuse"
-                                ? "destructive"
-                                : "secondary"
-                            }
-                          >
-                            {paper.status === "accepte"
-                              ? "✓ Accepté"
-                              : paper.status === "refuse"
-                              ? "✗ Refusé"
-                              : "⏳ En attente"}
-                          </Badge>
-                        </div>
-                        <div className="flex gap-2 mt-3">
-                          {paper.fichier_url && (
+                          <p className="text-sm font-bold text-gray-500 mt-1">
+                            Résumé :
+                          </p>
+                          <p className="text-sm text-gray-700 mb-3">
+                            {resume.resume.substring(0, 150)}...
+                          </p>
+                          <div className="flex gap-2">
+                            
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() => handleViewFile(paper)}
+                              onClick={() => {
+                                setSelectedAbstract(resume);
+                                setIsModalOpen(true);
+                              }}
                             >
-                              <ExternalLink className="h-4 w-4 mr-1" />
-                              Voir le fichier
+                              <Eye className="h-4 w-4 mr-1" />
                             </Button>
-                          )}
-                          {paper.status === "accepte"  && (
-                            <Button
-                              size="sm"
-                              variant="default"
-                              className="bg-blue-600 hover:bg-blue-700"
-                              onClick={() => handleDownloadInvitation(paper.id)}
-                              disabled={downloadingInvitation === paper.id}
-                            >
-                              {downloadingInvitation === paper.id ? (
-                                <>
-                                  <Download className="h-4 w-4 mr-1 animate-pulse" />
-                                  Téléchargement...
-                                </>
-                              ) : (
-                                <>
-                                  <Download className="h-4 w-4 mr-1" />
-                                  Télécharger l'invitation
-                                </>
+
+                            {resume.status === "accepte" &&
+                              resume.isMainAuthor && (
+                                <Link
+                                  href={`/participant/submit-paper?abstract_id=${resume.id}`}
+                                >
+                                  <Button
+                                    size="sm"
+                                    className="bg-green-600 hover:bg-green-700"
+                                  >
+                                    <Upload className="h-4 w-4 mr-1" />
+                                    Soumettre l'article
+                                  </Button>
+                                </Link>
                               )}
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="inscription" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Inscription au colloque</CardTitle>
-                <CardDescription>
-                  Complétez votre inscription et paiement
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {!inscription ? (
-                  <div className="text-center py-8">
-                    <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-500 mb-4">
-                      Vous n'êtes pas encore inscrit
-                    </p>
-                    <Link href="/register-event">
-                      <Button>Commencer l'inscription</Button>
-                    </Link>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    <div className="space-y-3 mb-6">
-                      <div className="flex gap-4">
-                        <div className="flex flex-col items-center">
-                          <div
-                            className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                              [
-                                "payment_pending",
-                                "payment_submitted",
-                                "validated",
-                                "rejected",
-                              ].includes(inscription.statut)
-                                ? "bg-blue-600 text-white"
-                                : "bg-gray-200 text-gray-600"
-                            }`}
-                          >
-                            1
+                            {resume.status === "accepte" && (
+                              <Button
+                                size="sm"
+                                variant="default"
+                                className="bg-blue-600 hover:bg-blue-700"
+                                onClick={() =>
+                                  handleDownloadInvitationResume(resume.id)
+                                }
+                                disabled={
+                                  downloadingInvitationResume === resume.id
+                                }
+                              >
+                                {downloadingInvitationResume === resume.id ? (
+                                  <>
+                                    <Download className="h-4 w-4 mr-1 animate-pulse" />
+                                    Téléchargement...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Download className="h-4 w-4 mr-1" />
+                                    Lettre d'acceptation
+                                  </>
+                                )}
+                              </Button>
+                            )}
+                            {/* ✅ BOUTON CONDITIONNEL */}
+    {resume.status === "en_attente" ? (
+      <Button
+        variant="destructive"
+        size="sm"
+        onClick={() => deleteAbstract(resume.id)}
+        disabled={loadingDelete === resume.id}
+        className="ml-2"
+      >
+        {loadingDelete === resume.id ? (
+          <>
+            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            Suppression...
+          </>
+        ) : (
+          <>
+            <Trash2 className="w-4 h-4 mr-2" />
+            
+          </>
+        )}
+      </Button>
+    ) : (
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              disabled 
+              className="ml-2 opacity-50 cursor-not-allowed"
+              title="Suppression impossible : abstract accepté"
+            >
+              <Trash2 className="w-4 h-4 text-gray-400" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>Impossible de supprimer un abstract accepté</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    )}
                           </div>
-                          <div className="w-1 h-8 bg-gray-200"></div>
                         </div>
-                        <div className="pt-1">
-                          <h4 className="font-semibold">
-                            Type de participation
-                          </h4>
-                          <p className="text-sm text-gray-600">
-                            {inscription.type_participation}
-                          </p>
-                          <p className="text-sm text-gray-600">
-                            Montant: {inscription.montant}{" "}
-                          </p>
-                        </div>
-                      </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
 
-                      <div className="flex gap-4">
-                        <div className="flex flex-col items-center">
-                          <div
-                            className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                              ["payment_submitted", "validated"].includes(
-                                inscription.statut
-                              )
-                                ? "bg-blue-600 text-white"
-                                : inscription.statut === "payment_pending"
-                                ? "bg-yellow-600 text-white"
-                                : "bg-gray-200 text-gray-600"
-                            }`}
-                          >
-                            2
+            <TabsContent value="articles" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <CardTitle>Mes articles complets</CardTitle>
+                      <CardDescription>
+                        Consultez vos articles soumis
+                      </CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {fullPapers.length === 0 ? (
+                    <div className="text-center py-8">
+                      <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                      <p className="text-gray-500 mb-4">Aucun article soumis</p>
+                      <p className="text-sm text-gray-600 mb-4">
+                        Soumettez votre article complet pour un résumé accepté
+                      </p>
+                      <Link href="/participant/submit-paper">
+                        <Button>Soumettre un article</Button>
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {fullPapers.map((paper: any) => (
+                        <div key={paper.id} className="border rounded-lg p-4">
+                          <div className="flex justify-between items-start mb-2">
+                            <div className="flex-1">
+                              <p className="text-sm text-gray-600">
+                                Basé sur le résumé:{" "}
+                                {paper.titre || "Résumé associé"}
+                              </p>
+                              {paper.coauthors &&
+                                paper.coauthors.length > 0 && (
+                                  <p className="text-sm text-gray-500 mt-1">
+                                    Co-auteurs:{" "}
+                                    {paper.coauthors
+                                      .map((ca: any) => ca.name)
+                                      .join(", ")}
+                                  </p>
+                                )}
+                              <p className="text-sm text-gray-500">
+                                Soumis le{" "}
+                                {new Date(
+                                  paper.created_at || paper.date_soumission
+                                ).toLocaleDateString()}
+                              </p>
+                            </div>
+                            <Badge
+                              variant={
+                                paper.status === "accepte"
+                                  ? "default"
+                                  : paper.status === "refuse"
+                                  ? "destructive"
+                                  : "secondary"
+                              }
+                            >
+                              {paper.status === "accepte"
+                                ? "✓ Accepté"
+                                : paper.status === "refuse"
+                                ? "✗ Refusé"
+                                : "⏳ En attente"}
+                            </Badge>
                           </div>
-                          <div className="w-1 h-8 bg-gray-200"></div>
+                          <div className="flex gap-2 mt-3">
+                            {paper.fichier_url && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleViewFile(paper)}
+                              >
+                                <ExternalLink className="h-4 w-4 mr-1" />
+                                Voir le fichier
+                              </Button>
+                            )}
+                            {paper.status === "accepte" && (
+                              <Button
+                                size="sm"
+                                variant="default"
+                                className="bg-blue-600 hover:bg-blue-700"
+                                onClick={() =>
+                                  handleDownloadInvitation(paper.id)
+                                }
+                                disabled={downloadingInvitation === paper.id}
+                              >
+                                {downloadingInvitation === paper.id ? (
+                                  <>
+                                    <Download className="h-4 w-4 mr-1 animate-pulse" />
+                                    Téléchargement...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Download className="h-4 w-4 mr-1" />
+                                    Lettre d'acceptation
+                                  </>
+                                )}
+                              </Button>
+                            )}
+                          </div>
                         </div>
-                        <div className="pt-1">
-                          <h4 className="font-semibold">Mode de paiement</h4>
-                          <p className="text-sm text-gray-600">
-                            {getPaymentMethodLabel()}
-                          </p>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
 
-                          {inscription.statut === "payment_pending" &&
-                            (!payment || payment.statut === "en_attente") && (
-                              <Link href={`/register-event/payment/?registration_id=${inscription.id}`}>
+            <TabsContent value="inscription" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Inscription au colloque</CardTitle>
+                  <CardDescription>
+                    Complétez votre inscription et paiement
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {!inscription ? (
+                    <div className="text-center py-8">
+                      <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                      <p className="text-gray-500 mb-4">
+                        Vous n'êtes pas encore inscrit
+                      </p>
+                      <Link href="/register-event">
+                        <Button>Commencer l'inscription</Button>
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div className="space-y-3 mb-6">
+                        <div className="flex gap-4">
+                          <div className="flex flex-col items-center">
+                            <div
+                              className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                                [
+                                  "payment_pending",
+                                  "payment_submitted",
+                                  "validated",
+                                  "rejected",
+                                ].includes(inscription.statut)
+                                  ? "bg-blue-600 text-white"
+                                  : "bg-gray-200 text-gray-600"
+                              }`}
+                            >
+                              1
+                            </div>
+                            <div className="w-1 h-8 bg-gray-200"></div>
+                          </div>
+                          <div className="pt-1">
+                            <h4 className="font-semibold">
+                              Type de participation
+                            </h4>
+                            <p className="text-sm text-gray-600">
+                              {inscription.type_participation}
+                            </p>
+                            <p className="text-sm text-gray-600">
+                              Montant: {inscription.montant}{" "}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex gap-4">
+                          <div className="flex flex-col items-center">
+                            <div
+                              className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                                ["payment_submitted", "validated"].includes(
+                                  inscription.statut
+                                )
+                                  ? "bg-blue-600 text-white"
+                                  : inscription.statut === "payment_pending"
+                                  ? "bg-yellow-600 text-white"
+                                  : "bg-gray-200 text-gray-600"
+                              }`}
+                            >
+                              2
+                            </div>
+                            <div className="w-1 h-8 bg-gray-200"></div>
+                          </div>
+                          <div className="pt-1">
+                            <h4 className="font-semibold">Mode de paiement</h4>
+                            <p className="text-sm text-gray-600">
+                              {getPaymentMethodLabel()}
+                            </p>
+
+                            {inscription.statut === "payment_pending" &&
+                              (!payment || payment.statut === "en_attente") && (
+                                <Link
+                                  href={`/register-event/payment/?registration_id=${inscription.id}`}
+                                >
+                                  <Button size="sm" className="mt-2">
+                                    Soumettre le paiement
+                                  </Button>
+                                </Link>
+                              )}
+                          </div>
+                        </div>
+
+                        <div className="flex gap-4">
+                          <div className="flex flex-col items-center">
+                            <div
+                              className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                                inscription.statut === "validated"
+                                  ? "bg-green-600 text-white"
+                                  : inscription.statut === "rejected"
+                                  ? "bg-red-600 text-white"
+                                  : "bg-gray-200 text-gray-600"
+                              }`}
+                            >
+                              {inscription.statut === "validated" ? (
+                                <Eye className="h-6 w-6" />
+                              ) : inscription.statut === "rejected" ? (
+                                "✕"
+                              ) : (
+                                "3"
+                              )}
+                            </div>
+                          </div>
+                          <div className="pt-1">
+                            <h4 className="font-semibold">
+                              Validation par l'administrateur
+                            </h4>
+
+                            <br />
+                            {inscription.statut === "rejected" && (
+                              <Link href="/register-event">
                                 <Button size="sm" className="mt-2">
-                                  Soumettre le paiement
+                                  Refaire l'inscription
                                 </Button>
                               </Link>
                             )}
-                        </div>
-                      </div>
-
-                      <div className="flex gap-4">
-                        <div className="flex flex-col items-center">
-                          <div
-                            className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                              inscription.statut === "validated"
-                                ? "bg-green-600 text-white"
-                                : inscription.statut === "rejected"
-                                ? "bg-red-600 text-white"
-                                : "bg-gray-200 text-gray-600"
-                            }`}
-                          >
-                            {inscription.statut === "validated" ? (
-                              <Eye className="h-6 w-6" />
-                            ) : inscription.statut === "rejected" ? (
-                              "✕"
-                            ) : (
-                              "3"
-                            )}
                           </div>
-                        </div>
-                        <div className="pt-1">
-                          <h4 className="font-semibold">
-                            Validation par l'administrateur
-                          </h4>
-
-                          <br />
-                          {inscription.statut === "rejected" && (
-                            <Link href="/register-event">
-                              <Button size="sm" className="mt-2">
-                                Refaire l'inscription
-                              </Button>
-                            </Link>
-                          )}
                         </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
 
-      <AbstractDetailModal
-        abstract={selectedAbstract}
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-      />
-    </div>
+        <AbstractDetailModal
+          abstract={selectedAbstract}
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+        />
+      </div>
+      {children}
+    </AuthGuard>
   );
 }
+

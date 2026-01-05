@@ -22,9 +22,8 @@ import {
   Filter,
   Eye,
 } from "lucide-react";
-import { AdminNavbar } from "@/components/admin-navbar";
 import { AbstractDetailModal } from "@/components/abstract-detail-modal";
-import { toast } from "@/hooks/use-toast";
+import { Navbar } from "@/components/navbar";
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
@@ -217,7 +216,6 @@ export default function AdminDashboard() {
   const handlePaymentAction = async (
     paymentId: string,
     statut: string,
-    raison_rejet = ""
   ) => {
     try {
       const response = await fetch(`/api/admin/payments/${paymentId}`, {
@@ -226,7 +224,7 @@ export default function AdminDashboard() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
-        body: JSON.stringify({ statut, raison_rejet }),
+        body: JSON.stringify({ statut }),
       });
 
       if (response.ok) {
@@ -248,7 +246,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <AdminNavbar />
+      <Navbar role="admin" />
 
       <div className="container mx-auto px-4 py-8">
         {/* Statistiques */}
@@ -256,7 +254,7 @@ export default function AdminDashboard() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Participants
+                Auteurs
               </CardTitle>
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
@@ -612,7 +610,7 @@ export default function AdminDashboard() {
                             </p>
                           </div>
 
-                          <Badge variant="outline">{payment.montant} MAD</Badge>
+                          <Badge variant="outline">{payment.montant} </Badge>
                         </div>
 
                         <div className="grid md:grid-cols-2 gap-4 mb-3">
@@ -654,7 +652,6 @@ export default function AdminDashboard() {
                                 handlePaymentAction(
                                   payment.id,
                                   "rejetee",
-                                  "Preuve de paiement invalide"
                                 )
                               }
                             >

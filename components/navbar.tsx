@@ -25,9 +25,8 @@ export function Navbar({ role }: NavbarProps) {
     { href: "/admin/full-papers", label: "Articles Acceptés" },
     { href: "/admin/authors", label: "Auteurs" },
     { href: "/admin/participants-list", label: "Participants" },
-    { href: "/admin/call-for-papers", label: "Appel à Communications" },
+   // { href: "/admin/call-for-papers", label: "Appel à Communications" },
     { href: "/admin/program", label: "Programme" },
-    { href: "/admin/modalites", label: "Modalités" },
     { href: "/admin/location", label: "Localisation" },
     { href: "/admin/profile", label: "Mon profil" },
   ];

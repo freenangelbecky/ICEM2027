@@ -1,4 +1,3 @@
-// app/api/participant/abstracts/route.ts - CORRIGÉ
 import { type NextRequest, NextResponse } from "next/server"
 import jwt from "jsonwebtoken"
 import { supabaseAdmin } from "@/lib/supabase-admin"

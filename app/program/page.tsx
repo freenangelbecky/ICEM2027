@@ -1,11 +1,18 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, ReactNode } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ArrowLeft, Loader } from "lucide-react"
 import { Navbar } from "@/components/navbar"
+import AuthGuard from "@/components/authguard";
 
-export default function ProgramPage() {
+
+interface ParticipantDashboardProps {
+  children: ReactNode;
+}
+export default function ProgramPage({
+  children,
+}: ParticipantDashboardProps) {
   const [content, setContent] = useState<any>(null)
   const [loading, setLoading] = useState(true)
 
@@ -53,6 +60,7 @@ export default function ProgramPage() {
   }
 
   return (
+    <AuthGuard>
     <div className="min-h-screen bg-gray-50">
       <Navbar role="participant" />
       
@@ -104,6 +112,7 @@ export default function ProgramPage() {
           </Card>
         </div>
       </div>
-   
+   {children}
+   </AuthGuard>
   )
 }

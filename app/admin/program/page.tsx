@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { AdminNavbar } from "@/components/admin-navbar"
 import { Loader } from "lucide-react"
+import { Navbar } from "@/components/navbar"
 
 export default function ProgramPage() {
   const [content, setContent] = useState<any>(null)
@@ -54,7 +54,7 @@ export default function ProgramPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-          <AdminNavbar />
+         <Navbar role="admin" />
           
             <div className="container mx-auto px-4 py-8">
               

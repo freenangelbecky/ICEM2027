@@ -25,7 +25,7 @@ import {
   Search,
   LinkIcon,
 } from "lucide-react";
-import { AdminNavbar } from "@/components/admin-navbar";
+import { Navbar } from "@/components/navbar";
 
 export default function AdminAuthorsPage() {
   const [authors, setAuthors] = useState([]);
@@ -76,7 +76,7 @@ export default function AdminAuthorsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <AdminNavbar />
+      <Navbar role="admin" />
 
       <div className="container mx-auto px-4 py-8">
         <Card>

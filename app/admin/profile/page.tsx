@@ -8,9 +8,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useRouter } from "next/navigation"
-import { ArrowLeft } from "lucide-react"
-import Link from "next/link"
-import { AdminNavbar } from "@/components/admin-navbar"
+import { Navbar } from "@/components/navbar"
+
 
 export default function AdminProfilePage() {
   const [user, setUser] = useState<any>(null)
@@ -101,7 +100,7 @@ export default function AdminProfilePage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <AdminNavbar />
+      <Navbar role="admin" />
 
       <div className="container mx-auto px-4 py-8">
           

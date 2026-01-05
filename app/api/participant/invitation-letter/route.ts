@@ -3,6 +3,7 @@ import PDFDocument from "pdfkit"
 import { supabaseAdmin } from "@/lib/supabase-admin"
 import path from "path"
 import fs from "fs/promises"
+import { AlignEndHorizontal } from "lucide-react"
 
 const verifyUser = async (request: NextRequest) => {
   const email = request.headers.get("X-User-Email")
@@ -46,7 +47,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ message: "Article non accepté" }, { status: 403 })
     }
 
-    // ✅ Charger TTF (avec try/catch pour sécurité)
+    // Charger les polices TTF
     let fontRegularBuffer: Buffer
     let fontBoldBuffer: Buffer
     try {
@@ -58,111 +59,165 @@ export async function GET(request: NextRequest) {
       fontBoldBuffer = Buffer.from("")
     }
 
-    // ✅ PDFDocument AVANT chunks
+    // Créer le document PDF
     const doc = new PDFDocument({
       size: "A4",
-      margins: { top: 50, bottom: 50, left: 60, right: 60 }
+      margins: { top: 50, bottom: 50, left: 80, right: 80 },
+      info: {
+        Title: `Lettre d'acceptation - ${user.prenom} ${user.nom}`,
+        Author: 'Colloque International 3E',
+        Subject: `Acceptation pour article: ${paper.titre}`,
+        Creator: 'Colloque 3E - ISG Gabès',
+      }
     })
 
-    // ✅ registerFont APRÈS création doc
+    // Enregistrer les polices
     if (fontRegularBuffer.byteLength > 0) {
       doc.registerFont("Regular", fontRegularBuffer)
       doc.registerFont("Bold", fontBoldBuffer)
     }
 
-    // ✅ chunks APRÈS registerFont
+    // Capturer les chunks
     const chunks: Buffer[] = []
-    doc.on("data", (chunk: Buffer) => chunks.push(chunk as Buffer))  // ✅ Type fixe
+    doc.on("data", (chunk: Buffer) => chunks.push(chunk))
 
-    // En-tête
+    // Calculer la largeur du texte pour la justification
+    const textWidth = doc.page.width - doc.page.margins.left - doc.page.margins.right
+
+    // Fonction helper pour le texte justifié
+    const justifiedText = (options = {}) => ({
+      align: 'justify' as const,
+      lineGap: 6,
+      width: textWidth,
+      wordSpacing: 1,  // Ajustez si nécessaire (0 = par défaut)
+      characterSpacing: 0,
+      ...options
+    })
+
+    // En-tête avec logos
+    try {
+      doc.image("public/logo-univ.png", 150, doc.y, { height: 50, width: 50 })
+      doc.image("public/logo-isg.jpg", 250, doc.y, { height: 50, width: 80 })
+      doc.image("public/logo-3e.png", 375, doc.y, { height: 51, width: 51 })
+    } catch (imgError) {
+      console.warn("Images non trouvées:", imgError)
+    }
+    
+    doc.moveDown(6)
+
+    // Titre du colloque
     doc
       .fontSize(12)
       .fillColor("#1e40af")
-      .font("Regular")  // ✅ Conditionnel
+      .font("Regular")
       .text("Colloque International en Économie et Gestion", { align: "center" })
       .fontSize(11)
       .text("3ème Édition", { align: "center" })
-      .text("10-12 Avril 2026 - Djerba, Tunisie", { align: "center" })
+      .text("10-11-12 Avril 2026 - Djerba, Tunisie", { align: "center" })
       .moveDown(0.5)
       .fontSize(10)
       .fillColor("#6b7280")
-      .text("Unité de Recherche 3E - ISG Gabès", { align: "center" })
-      .moveDown(2)
+      .moveDown(4)
 
     // Date
     doc
       .fontSize(10)
       .fillColor("#374151")
       .font("Regular")
-      .text(`\n\n Gabès, le ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}`, { align: "right" })
+      .text(
+        `Gabès, le ${new Date().toLocaleDateString("fr-FR", { 
+          day: "numeric", 
+          month: "long", 
+          year: "numeric" 
+        })}`, 
+        { align: "right" }
+      )
       .moveDown(2)
 
-    // Titre lettre
+    // Titre de la lettre
     doc
       .fontSize(14)
       .fillColor("#1e40af")
       .font("Bold")
-      .text("LETTRE D'INVITATION", { align: "center", underline: true })
-      .moveDown(2)
+      .text("LETTRE D'ACCEPTATION", { align: "center", underline: true })
+      .moveDown(4)
 
     // Destinataire
     doc
       .fontSize(11)
       .fillColor("#1f2937")
-      .font("Regular")
-      .text(`Madame, Monsieur ${user.prenom} ${user.nom}`)
-      .text(user.institution || "")
-      .text(user.pays || "")
+      .font("Bold")
+      .text(`Mme/M. ${user.prenom} ${user.nom},`)
       .moveDown(1.5)
 
-    // Objet
-    doc.fontSize(11).font("Regular")
-      .text("Objet : Invitation au Colloque International en Économie et Gestion", { underline: true })
-      .moveDown(1)
-
-    // Corps
-    doc.fontSize(11).font("Regular")
-      .text("Nous avons le plaisir de vous informer que votre article intitulé :")
-      .moveDown(0.5)
-
-    doc
-      .fontSize(12)
-      .font("Bold")
-      .fillColor("#2563eb")
-      .text(`"${paper.titre}"`, { align: "center" })
-      .moveDown(0.5)
-
+    // Corps de la lettre - Paragraphe 1
     doc
       .fontSize(11)
       .font("Regular")
       .fillColor("#1f2937")
-      .text(`a été accepté par le comité scientifique du colloque le ${new Date(paper.updated_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.`)
+      .text(
+        "Nous tenons à vous remercier de l'intérêt que vous portez à notre Colloque International ",
+        justifiedText({ continued: true })
+      )
+      .font("Bold")
+      .text(
+        '"Les modèles de développement durable à L\'épreuve des crises : L\'intelligence artificielle, un levier d\'adaptation et de transition"',
+        { continued: true }
+      )
+      .font("Regular")
+      .text(" qui se tiendra les ", justifiedText({ continued: true }))
+      .font("Bold")
+      .text("10, 11 et 12 Avril 2026 à Djerba.")
       .moveDown(1)
 
-    doc.fontSize(11).font("Regular")
-      .text("Nous vous invitons donc cordialement à participer au Colloque International en Économie et Gestion - 3ème Édition, qui se tiendra du 10 au 12 avril 2026 à Djerba, Tunisie.")
+    // Corps de la lettre - Paragraphe 2
+    doc
+      .fontSize(11)
+      .font("Regular")
+      .text(
+        "Nous avons le plaisir de vous informer que votre communication intitulée ",
+        justifiedText({ continued: true })
+      )
+      .font("Bold")
+      .text(`"${paper.titre}"`, { continued: true })
+      .font("Regular")
+      .text(" a été évaluée et acceptée par notre comité scientifique.")
       .moveDown(1)
 
-    doc.fontSize(11).font("Regular")
-      .text("Cette manifestation scientifique réunira des chercheurs, enseignants et professionnels autour de la thématique : \"Les Nouveaux Modèles De Développement Durable A L'épreuve Des Crises : L'Intelligence Artificielle, Un Levier D'adaptation Et De Transition\".")
+    // Corps de la lettre - Paragraphe 3
+    doc
+      .fontSize(11)
+      .font("Regular")
+      .text(
+        "Nous restons à votre disposition pour toute information complémentaire.",
+        justifiedText({})
+      )
       .moveDown(1)
 
-    doc.fontSize(11).font("Regular")
-      .text("Votre contribution enrichira les débats et les échanges scientifiques de cet événement.")
-      .moveDown(1.5)
-
-    doc.fontSize(11).font("Regular")
-      .text("Nous vous prions d'agréer, Madame, Monsieur, l'expression de nos salutations distinguées.")
-      .moveDown(2)
+    // Formule de politesse
+    doc
+      .fontSize(11)
+      .font("Regular")
+      .text(
+        "Veuillez agréer nos salutations les plus distinguées.",
+        justifiedText({})
+      )
+      .moveDown(3)
 
     // Signature
     doc
       .fontSize(11)
       .font("Bold")
-      .text("Le Comité d'Organisation", { align: "right" })
-      .fontSize(10)
-      .font("Regular")
-      .text("Colloque International 3E 2026", { align: "right" })
+      .text("Signature", 350)
+      .moveDown(2)
+
+    doc
+      .fontSize(9)
+      .font("Bold")
+      .text(
+        "Président de l'Unité de Recherche (3E)\nInstitut Supérieur de Gestion de Gabès\n              Université de Gabès",
+        300
+      )
       .moveDown(3)
 
     // Footer
@@ -170,10 +225,22 @@ export async function GET(request: NextRequest) {
       .fontSize(9)
       .fillColor("#9ca3af")
       .font("Regular")
-      .text('Unité de Recherche 3E - Institut Supérieur de Gestion de Gabès', 20, doc.page.height - 80, { align: "center" })
-      .text('Email : colloque3eisgg@gmail.com | Site : www.colloque3e2026.vercel.app', 20, doc.page.height - 70, { align: "center" });
+      .text(
+        'Unité de Recherche 3E - Institut Supérieur de Gestion de Gabès',
+        20,
+        doc.page.height - 80,
+        { align: "center", width: doc.page.width - 40 }
+      )
+      .text(
+        'Email : colloque3eisgg@gmail.com | Site : www.colloque3e2026.vercel.app',
+        20,
+        doc.page.height - 70,
+        { align: "center", width: doc.page.width - 40 }
+      )
 
+    // Finaliser le document
     doc.end()
+
     await new Promise((resolve, reject) => {
       doc.on("end", resolve)
       doc.on("error", reject)
@@ -184,14 +251,20 @@ export async function GET(request: NextRequest) {
     return new NextResponse(pdfBuffer, {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="Invitation_Colloque_${user.nom}_${user.prenom}.pdf"`,
+        "Content-Disposition": `attachment; filename="Lettre_Acceptation_${user.nom}_${user.prenom}.pdf"`,
+        "Cache-Control": "no-store, no-cache, must-revalidate",
       },
     })
 
   } catch (error: any) {
-    console.error("[Invitation Letter] Erreur:", error)
+    console.error("[Invitation Letter] Erreur complète:", error)
+    console.error("[Invitation Letter] Stack:", error.stack)
     return NextResponse.json(
-      { message: "Erreur génération PDF", error: error.message },
+      {
+        message: "Erreur génération PDF",
+        error: error.message,
+        details: error.toString()
+      },
       { status: 500 }
     )
   }

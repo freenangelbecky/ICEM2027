@@ -5,8 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { FileText, ExternalLink } from "lucide-react"
-import { AdminNavbar } from "@/components/admin-navbar"
 import { supabase } from "@/lib/supabase-client"
+import { Navbar } from "@/components/navbar"
 
 export default function AdminFullPapersPage() {
   const [papers, setPapers] = useState<any[]>([])
@@ -45,7 +45,7 @@ export default function AdminFullPapersPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <AdminNavbar />
+      <Navbar role="admin" />
 
       <div className="container mx-auto px-4 py-8">
         <Card>

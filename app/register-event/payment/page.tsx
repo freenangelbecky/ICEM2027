@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect } from "react"
+import { useState, useEffect, ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -9,8 +9,15 @@ import { Badge } from "@/components/ui/badge"
 import { Upload, FileCheck, AlertCircle, CheckCircle, Info } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Navbar } from "@/components/navbar"
+import AuthGuard from "@/components/authguard";
 
-export default function PaymentUploadPage() {
+interface ParticipantDashboardProps {
+  children: ReactNode;
+}
+
+export default function PaymentUploadPage({
+  children,
+}: ParticipantDashboardProps) {
   const [file, setFile] = useState<File | null>(null)
   const [typePreuve, setTypePreuve] = useState<"bon_commande" | "recu_virement" | "sans_fichier">("bon_commande")
   const [loading, setLoading] = useState(false)
@@ -113,6 +120,7 @@ export default function PaymentUploadPage() {
   // Si pas de registration_id, afficher erreur
   if (!registrationId) {
     return (
+      <AuthGuard>
       <div className="min-h-screen bg-gray-50">
         <Navbar role="participant" />
         <div className="container mx-auto px-4 py-8 max-w-2xl">
@@ -129,10 +137,13 @@ export default function PaymentUploadPage() {
           </div>
         </div>
       </div>
+      {children}
+      </AuthGuard>
     )
   }
 
   return (
+    <AuthGuard>
     <div className="min-h-screen bg-gray-50">
       <Navbar role="participant" />
       <div className="container mx-auto px-4 py-8 max-w-2xl">
@@ -276,5 +287,7 @@ export default function PaymentUploadPage() {
         </Card>
       </div>
     </div>
+    {children}
+    </AuthGuard>
   )
 }

@@ -9,10 +9,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { MapPin, Phone, Mail, Globe, Loader } from "lucide-react";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
-import { AdminNavbar } from "@/components/admin-navbar";
+import { Navbar } from "@/components/navbar";
 //import "leaflet/dist/leaflet.css";
 
 export default function LocationPage() {
@@ -55,7 +53,7 @@ export default function LocationPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <AdminNavbar />
+      <Navbar role="admin" />
 
       
         <div className="container mx-auto px-4 py-4">

@@ -27,7 +27,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     }
 
     const body = await request.json()
-    const { statut, raison_rejet } = body
+    const { statut } = body
     const paymentId = params.id
 
     if (!statut || !["validee", "rejetee"].includes(statut)) {
@@ -50,8 +50,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       .from("payments")
       .update({
         statut,
-        raison_rejet: statut === "rejetee" ? raison_rejet : null,
-        date_validation: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
       })
       .eq("id", paymentId)
 

@@ -2,7 +2,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect } from "react"
+import { useState, useEffect, ReactNode } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,6 +14,12 @@ import { Navbar } from "@/components/navbar"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import AuthGuard from "@/components/authguard";
+
+
+interface ParticipantDashboardProps {
+  children: ReactNode;
+}
 
 interface CoAuthor {
   name: string
@@ -21,7 +27,9 @@ interface CoAuthor {
   affiliation: string
 }
 
-export default function SubmitPaperPage() {
+export default function SubmitPaperPage({
+  children,
+}: ParticipantDashboardProps) {
   const [acceptedAbstracts, setAcceptedAbstracts] = useState<any[]>([])
   const [selectedAbstract, setSelectedAbstract] = useState("")
   const [titre, setTitre] = useState("")
@@ -196,6 +204,7 @@ export default function SubmitPaperPage() {
   }
 
   return (
+    <AuthGuard>
     <div className="min-h-screen bg-gray-50">
       <Navbar role="participant" />
       <div className="container mx-auto px-4 py-8">
@@ -300,5 +309,7 @@ export default function SubmitPaperPage() {
         </div>
       </div>
     </div>
+    {children}
+        </AuthGuard>
   )
 } // ✅ Accolade finale du composant

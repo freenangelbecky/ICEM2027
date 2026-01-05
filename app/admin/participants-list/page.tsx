@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Users, Mail, Phone, Building, FileText, Search, LinkIcon } from "lucide-react"
-import { AdminNavbar } from "@/components/admin-navbar"
+import { Navbar } from "@/components/navbar"
 
 export default function AdminParticipantsPage() {
   const [participants, setParticipants] = useState<any>(null)
@@ -61,7 +61,7 @@ const totalReservations = totalParticipants + totalAccompagnateurs
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <AdminNavbar />
+     <Navbar role="admin" />
 
       <div className="container mx-auto px-4 py-8">
         <Card>

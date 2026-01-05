@@ -36,7 +36,6 @@ export async function GET(request: NextRequest) {
       preuve_paiement_url,
       type_preuve,
       statut,
-      raison_rejet,
       registrations (
         id,
         type_participation,

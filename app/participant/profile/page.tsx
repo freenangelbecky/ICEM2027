@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect } from "react"
+import { useState, useEffect, ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -12,8 +12,15 @@ import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { Navbar } from "@/components/navbar"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import AuthGuard from "@/components/authguard";
 
-export default function EditProfilePage() {
+interface ParticipantDashboardProps {
+  children: ReactNode;
+}
+
+export default function EditProfilePage({
+  children,
+}: ParticipantDashboardProps) {
   const [user, setUser] = useState<any>(null)
   const [formData, setFormData] = useState({
     nom: "",
@@ -102,7 +109,7 @@ export default function EditProfilePage() {
   }
 
   return (
-    <>
+    <AuthGuard>
       <Navbar role="participant" />
       <div className="min-h-screen bg-gray-50 py-8 px-4">
         <div className="container mx-auto max-w-2xl">
@@ -213,6 +220,7 @@ export default function EditProfilePage() {
           </Card>
         </div>
       </div>
-    </>
+      {children}
+    </AuthGuard>
   )
 }
