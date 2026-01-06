@@ -27,13 +27,13 @@ const editions = [
     year: "2025",
     title: "2ème édition du colloque international en Économie et Gestion : L'excellence durable : enjeux économiques,  sociaux et environnementaux 12,13,14 avril 2025, Djerba Tunisie",
     proceedingsUrl: "https://openproceedings.org/html/pages/2024_edbt.html",
-    galleryFolderId: "1mCioHDok-vzCCFF6AZaYGDr4xMNZ5Qv_",
+    galleryFolderId: "1ebnyW8QVGNIpA_q1HGDBCt91sjiH6K5E",
   },
   {
     year: "2024",
     title: "1ère édition du colloque international en Économie et Gestion : Crise et résilience : de la fragilité à l'agilité des pays et des organisations 3,4,5 novembre 2023, Djerba, Tunisie",
     proceedingsUrl: "https://openproceedings.org/html/pages/2023_edbt.html",
-    galleryFolderId: "1YQ8yixZdZEQMqC7Lo9jitgJiWClZqLvr",
+    galleryFolderId: "1WDUecdzHqDajWfGKogWxFX6_sMTo5KGJ",
   },
 ];
 
