@@ -24,6 +24,7 @@ const comiteScientifique = [
   "BOUDABBOUS Sami (FSEGS, Université de Sfax)",
   "BOUEZMANI Taoufik (Université de Sherbrooke, Canada)",
   "BOUJELBAN Younes (FSEGS, Université de Sfax)",
+  "BOUZGUENDA Karima (FSEGS, Université de Sfax)",
   "CHARFEDDINE Lanouar (ISGG, Université de Gabès)",
   "CHKONDALI Ridha (FSEGN, Université de Carthage)",
   "CHOUK Souad (ESCM, Université de la Manouba)",

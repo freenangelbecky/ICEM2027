@@ -43,6 +43,8 @@ export default function AdminDashboard() {
   const [selectedResume, setSelectedResume] = useState<any>(null);
   const [selectedAbstract, setSelectedAbstract] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null)
+
 
   useEffect(() => {
     fetchStats();
@@ -102,44 +104,84 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
     return;
   }
 
+  setDownloadingId(paperId)
+
   try {
     const token = localStorage.getItem("token");
     
-    // Appeler la route API avec le paper_id et file_url
-    const response = await fetch(
-      `/api/participant/full-papers/download?paper_id=${paperId}&file_url=${encodeURIComponent(fileUrl)}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+    // ✅ Vérifier que le token existe
+    if (!token) {
+      alert("Session expirée. Veuillez vous reconnecter.");
+      window.location.href = "/login";
+      return;
+    }
+    
+    console.log("🔑 Token présent:", token.substring(0, 20) + "...")
+    console.log("📥 Téléchargement article:", paperId)
+    
+    const apiUrl = `/api/admin/download?paper_id=${paperId}&file_url=${encodeURIComponent(fileUrl)}`
+    
+    const response = await fetch(apiUrl, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    console.log("📡 Response status:", response.status)
 
     if (!response.ok) {
       const error = await response.json();
+      console.error("❌ Erreur API:", error)
+      
+      if (response.status === 401) {
+        alert("Session expirée. Veuillez vous reconnecter.");
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        window.location.href = "/login";
+        return;
+      }
+      
       throw new Error(error.message || "Impossible de télécharger le fichier");
+    }
+
+    // Vérifier le content-type
+    const contentType = response.headers.get("content-type")
+    
+    if (contentType?.includes("application/json")) {
+      const error = await response.json();
+      throw new Error(error.message || "Erreur serveur");
     }
 
     // Récupérer le blob
     const blob = await response.blob();
+    console.log("📦 Blob reçu, taille:", blob.size)
 
-    // Créer un lien pour télécharger
+    // Créer le lien de téléchargement
     const link = document.createElement("a");
     link.href = window.URL.createObjectURL(blob);
-    link.download = `${titre.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.pdf`;
+    
+    const cleanTitle = titre
+      .replace(/[^a-z0-9àâäéèêëïîôöùûüç\s-]/gi, '_')
+      .replace(/\s+/g, '_')
+      .toLowerCase()
+      .substring(0, 50)
+    
+    link.download = `${cleanTitle}_${paperId}.pdf`;
     
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-
-    // Libérer la mémoire
     window.URL.revokeObjectURL(link.href);
     
     console.log("✅ Fichier téléchargé avec succès");
+    
   } catch (error: any) {
-    console.error("Erreur téléchargement:", error);
-    alert(`Erreur lors du téléchargement: ${error.message}`);
+    console.error("❌ Erreur téléchargement:", error);
+    alert(`Erreur: ${error.message}`);
+  } finally {
+    setDownloadingId(null)
   }
 };
 
@@ -546,7 +588,7 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => downloadArticle(article.fichier_url, article.id, article.titre)}
+                    onClick={() => downloadArticle(article.id, article.fichier_url, article.titre)}
                   >
                     <Download className="h-4 w-4 mr-1" />
                     Télécharger

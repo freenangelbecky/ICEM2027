@@ -4,18 +4,104 @@ import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { FileText, ExternalLink } from "lucide-react"
+import { FileText, ExternalLink, Download } from "lucide-react"
 import { supabase } from "@/lib/supabase-client"
 import { Navbar } from "@/components/navbar"
 
 export default function AdminFullPapersPage() {
   const [papers, setPapers] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+    const [downloadingId, setDownloadingId] = useState<string | null>(null)
 
   useEffect(() => {
     fetchPapers()
   }, [])
+const downloadArticle = async (paperId: string, fileUrl: string, titre: string) => {
+  if (!fileUrl) {
+    alert("Aucun fichier disponible pour cet article.");
+    return;
+  }
 
+  setDownloadingId(paperId)
+
+  try {
+    const token = localStorage.getItem("token");
+    
+    // ✅ Vérifier que le token existe
+    if (!token) {
+      alert("Session expirée. Veuillez vous reconnecter.");
+      window.location.href = "/login";
+      return;
+    }
+    
+    console.log("🔑 Token présent:", token.substring(0, 20) + "...")
+    console.log("📥 Téléchargement article:", paperId)
+    
+    const apiUrl = `/api/admin/download?paper_id=${paperId}&file_url=${encodeURIComponent(fileUrl)}`
+    
+    const response = await fetch(apiUrl, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    console.log("📡 Response status:", response.status)
+
+    if (!response.ok) {
+      const error = await response.json();
+      console.error("❌ Erreur API:", error)
+      
+      if (response.status === 401) {
+        alert("Session expirée. Veuillez vous reconnecter.");
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        window.location.href = "/login";
+        return;
+      }
+      
+      throw new Error(error.message || "Impossible de télécharger le fichier");
+    }
+
+    // Vérifier le content-type
+    const contentType = response.headers.get("content-type")
+    
+    if (contentType?.includes("application/json")) {
+      const error = await response.json();
+      throw new Error(error.message || "Erreur serveur");
+    }
+
+    // Récupérer le blob
+    const blob = await response.blob();
+    console.log("📦 Blob reçu, taille:", blob.size)
+
+    // Créer le lien de téléchargement
+    const link = document.createElement("a");
+    link.href = window.URL.createObjectURL(blob);
+    
+    const cleanTitle = titre
+      .replace(/[^a-z0-9àâäéèêëïîôöùûüç\s-]/gi, '_')
+      .replace(/\s+/g, '_')
+      .toLowerCase()
+      .substring(0, 50)
+    
+    link.download = `${cleanTitle}_${paperId}.pdf`;
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(link.href);
+    
+    console.log("✅ Fichier téléchargé avec succès");
+    
+  } catch (error: any) {
+    console.error("❌ Erreur téléchargement:", error);
+    alert(`Erreur: ${error.message}`);
+  } finally {
+    setDownloadingId(null)
+  }
+};
   const fetchPapers = async () => {
     try {
       setLoading(true)
@@ -79,31 +165,22 @@ export default function AdminFullPapersPage() {
                       <Badge>{paper.status}</Badge>
                     </div>
 
-                    {paper.abstracts && (
-                      <div className="bg-gray-50 border rounded-lg p-3 mb-3">
-                        <p className="text-sm font-medium text-gray-700 mb-1">Résumé associé</p>
-                        <p className="text-sm text-gray-600">{paper.abstracts?.titre}</p>
-                        <div className="flex gap-2 mt-2">
-                          <Badge variant="outline" className="text-xs">
-                            {paper.abstracts?.axe_thematique}
-                          </Badge>
-                          <Badge variant="outline" className="text-xs">
-                            {paper.abstracts?.type_contribution}
-                          </Badge>
-                        </div>
-                      </div>
-                    )}
+                    
 
                     <div className="flex items-center justify-between">
                       <p className="text-sm text-gray-500">
                         Soumis le {new Date(paper.date_soumission).toLocaleDateString()}
                       </p>
-                      <a href={paper.fichier_url} target="_blank" rel="noopener noreferrer">
-                        <Button size="sm">
-                          <ExternalLink className="h-4 w-4 mr-2" />
-                          Télécharger l'article
-                        </Button>
-                      </a>
+                      
+                        <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => downloadArticle(paper.id, paper.fichier_url, paper.titre)}
+                  >
+                    <Download className="h-4 w-4 mr-1" />
+                    Télécharger
+                  </Button>
+                     
                     </div>
                   </div>
                 ))}

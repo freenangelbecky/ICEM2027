@@ -62,7 +62,7 @@ export async function GET(request: NextRequest) {
     // Créer le document PDF
     const doc = new PDFDocument({
       size: "A4",
-      margins: { top: 50, bottom: 50, left: 80, right: 80 },
+      margins: { top: 40, bottom: 40, left: 80, right: 80 },
       info: {
         Title: `Lettre d'acceptation - ${user.prenom} ${user.nom}`,
         Author: 'Colloque International 3E',
@@ -87,9 +87,9 @@ export async function GET(request: NextRequest) {
     // Fonction helper pour le texte justifié
     const justifiedText = (options = {}) => ({
       align: 'justify' as const,
-      lineGap: 6,
+      lineGap: 4,
       width: textWidth,
-      wordSpacing: 1,  // Ajustez si nécessaire (0 = par défaut)
+      wordSpacing: 0,  // Ajustez si nécessaire (0 = par défaut)
       characterSpacing: 0,
       ...options
     })
@@ -103,7 +103,7 @@ export async function GET(request: NextRequest) {
       console.warn("Images non trouvées:", imgError)
     }
     
-    doc.moveDown(6)
+    doc.moveDown(5)
 
     // Titre du colloque
     doc
@@ -117,7 +117,7 @@ export async function GET(request: NextRequest) {
       .moveDown(0.5)
       .fontSize(10)
       .fillColor("#6b7280")
-      .moveDown(4)
+      .moveDown(3)
 
     // Date
     doc
@@ -135,12 +135,12 @@ export async function GET(request: NextRequest) {
       .moveDown(2)
 
     // Titre de la lettre
-    doc
-      .fontSize(14)
-      .fillColor("#1e40af")
-      .font("Bold")
-      .text("LETTRE D'ACCEPTATION", { align: "center", underline: true })
-      .moveDown(4)
+    //doc
+    //  .fontSize(14)
+    //  .fillColor("#1e40af")
+     // .font("Bold")
+     // .text("LETTRE D'ACCEPTATION", { align: "center", underline: true })
+     // .moveDown(4)
 
     // Destinataire
     doc
@@ -168,7 +168,7 @@ export async function GET(request: NextRequest) {
       .text(" qui se tiendra les ", justifiedText({ continued: true }))
       .font("Bold")
       .text("10, 11 et 12 Avril 2026 à Djerba.")
-      .moveDown(1)
+      .moveDown(0.5)
 
     // Corps de la lettre - Paragraphe 2
     doc
@@ -182,40 +182,65 @@ export async function GET(request: NextRequest) {
       .text(`"${paper.titre}"`, { continued: true })
       .font("Regular")
       .text(" a été évaluée et acceptée par notre comité scientifique.")
-      .moveDown(1)
-
-    // Corps de la lettre - Paragraphe 3
+      .moveDown(0.5)
+      .text("Afin de confirmer votre participation et de procéder à l’inscription, nous vous prions d’effectuer le paiement des frais d’inscription.")
+      .moveDown(0.5)
+      .text("Les renseignements détaillés sur les frais sont fournis dans le tableau ci-dessous :")
+      .moveDown(0.5)
+    try {
+      doc.image("public/fees.png", 100, doc.y, { height: 95, width: 350, align:"center" })
+      .moveDown(10)
+    } catch (imgError) {
+      console.warn("Image non trouvée:", imgError)
+    }
     doc
+      .fontSize(11)
+      .font("Bold")
+      .text("Informations utiles :")
+      .font("Regular")
+      .text("   •	Bon de commande au nom de l’Association Gabès action. Visa de création n° : 1308634/s\n   •	Par virement bancaire au compte")
+      .moveDown(0.5)
+    try {
+      doc.image("public/rib.png", 150, doc.y, { height: 55, width: 250, align:"center" })
+      .moveDown(6)
+    } catch (imgError) {
+      console.warn("Image non trouvée:", imgError)
+    }
+      doc
       .fontSize(11)
       .font("Regular")
       .text(
-        "Nous restons à votre disposition pour toute information complémentaire.",
+        "Nous restons à votre disposition pour toute information complémentaire.\nVeuillez agréer nos salutations les plus distinguées.",
         justifiedText({})
       )
-      .moveDown(1)
+      .moveDown(0.5)
 
     // Formule de politesse
-    doc
+   /* doc
       .fontSize(11)
       .font("Regular")
       .text(
         "Veuillez agréer nos salutations les plus distinguées.",
         justifiedText({})
       )
-      .moveDown(3)
-
+      .moveDown(2)
+*/
     // Signature
     doc
       .fontSize(11)
       .font("Bold")
       .text("Signature", 350)
-      .moveDown(2)
-
+      .moveDown(0.5)
+try {
+      doc.image("public/cachet.png", 300, doc.page.height - 180, { height: 100, width: 150 })
+    } catch (imgError) {
+      console.warn("Images non trouvées:", imgError)
+    }
     doc
       .fontSize(9)
       .font("Bold")
       .text(
-        "Président de l'Unité de Recherche (3E)\nInstitut Supérieur de Gestion de Gabès\n              Université de Gabès",
+        "          Pr. Malek El Weriemmi\n     Président du Colloque 3E 2006\nPrésident de l'Unité de Recherche (3E)",
         300
       )
       .moveDown(3)
@@ -228,13 +253,13 @@ export async function GET(request: NextRequest) {
       .text(
         'Unité de Recherche 3E - Institut Supérieur de Gestion de Gabès',
         20,
-        doc.page.height - 80,
+        doc.page.height - 60,
         { align: "center", width: doc.page.width - 40 }
       )
       .text(
         'Email : colloque3eisgg@gmail.com | Site : www.colloque3e2026.vercel.app',
         20,
-        doc.page.height - 70,
+        doc.page.height - 50,
         { align: "center", width: doc.page.width - 40 }
       )
 

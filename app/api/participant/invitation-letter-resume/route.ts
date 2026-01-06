@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
     // Créer le document PDF
     const doc = new PDFDocument({
       size: "A4",
-      margins: { top: 50, bottom: 50, left: 80, right: 80 },
+      margins: { top: 40, bottom: 40, left: 80, right: 80 },
       info: {
         Title: `Lettre d'acceptation - ${user.prenom} ${user.nom}`,
         Author: 'Colloque International 3E',
@@ -102,7 +102,7 @@ export async function GET(request: NextRequest) {
       console.warn("Images non trouvées:", imgError)
     }
     
-    doc.moveDown(4)
+    doc.moveDown(6)
 
     // Titre du colloque
     doc
@@ -174,13 +174,13 @@ export async function GET(request: NextRequest) {
       .fontSize(11)
       .font("Regular")
       .text(
-        "Nous avons le plaisir de vous informer que votre proposition intitulée ",
+        "Nous avons le plaisir de vous informer que votre proposition intitulée",
         justifiedText({ continued: true })
       )
       .font("Bold")
       .text(`"${abstract.titre}"`, { continued: true })
       .font("Regular")
-      .text(" a été évaluée et acceptée par notre comité scientifique.")
+      .text("a été évaluée et acceptée par notre comité scientifique.")
       .moveDown(1)
       .font("Regular")
       .text(" Nous vous rappelons que la date limite d’envoi des communications est fixée au ",justifiedText({ continued: true }))
@@ -221,7 +221,7 @@ export async function GET(request: NextRequest) {
 
 
       try {
-      doc.image("public/cachet.png", 230, doc.y, { height: 100, width: 150 })
+      doc.image("public/cachet.png", 300, doc.page.height - 215, { height: 100, width: 150 })
     } catch (imgError) {
       console.warn("Images non trouvées:", imgError)
     }
@@ -229,7 +229,7 @@ export async function GET(request: NextRequest) {
       .fontSize(9)
       .font("Bold")
       .text(
-        "Président de l'Unité de Recherche (3E)\nInstitut Supérieur de Gestion de Gabès\n              Université de Gabès",
+        "          Pr. Malek El Weriemmi\n     Président du Colloque 3E 2006\nPrésident de l'Unité de Recherche (3E)",
         300
       )
       .moveDown(3)
@@ -242,13 +242,13 @@ export async function GET(request: NextRequest) {
       .text(
         'Unité de Recherche 3E - Institut Supérieur de Gestion de Gabès',
         20,
-        doc.page.height - 80,
+        doc.page.height - 70,
         { align: "center", width: doc.page.width - 40 }
       )
       .text(
         'Email : colloque3eisgg@gmail.com | Site : www.colloque3e2026.vercel.app',
         20,
-        doc.page.height - 70,
+        doc.page.height - 60,
         { align: "center", width: doc.page.width - 40 }
       )
 
