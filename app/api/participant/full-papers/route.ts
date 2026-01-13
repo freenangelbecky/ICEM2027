@@ -145,8 +145,15 @@ export async function POST(request: NextRequest) {
             
 
             <p style="color: #6b7280;">
-              <strong>Statut actuel :</strong> <span style="color: #f59e0b; font-weight: bold;">En attente d'examen</span>
+              <strong>Statut actuel :</strong> <span style="color: #f59e0b; font-weight: bold;">En attente d'évaluation</span>
             </p>
+            <div style="background: #fef3c7; padding: 20px; border-radius: 8px; border-left: 4px solid #d97706; margin: 20px 0;">
+              <h3 style="color: #92400e; margin-top: 0;">📋 Prochaines étapes</h3>
+              <ul style="color: #92400e; margin: 10px 0; padding-left: 20px;">
+                <li>Evaluation par comité scientifique (1-2 semaines)</li>
+                <li>Notification par email</li>
+              </ul>
+            </div>
 
             <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;">
 
@@ -154,7 +161,13 @@ export async function POST(request: NextRequest) {
               Cet email confirme la réception automatique de votre article complet.<br>
               Merci pour votre participation au Colloque International en Économie et Gestion - 3ème Édition.
             </p>
-
+<div style="text-align: center; margin-top: 30px;">
+              <a href="${process.env.NEXT_PUBLIC_SITE_URL}" 
+                 style="background: #3b82f6; color: white; padding: 12px 24px; 
+                        text-decoration: none; border-radius: 6px; font-weight: 500;">
+                Accéder à mon espace
+              </a>
+            </div>
             
           </div>
         `,

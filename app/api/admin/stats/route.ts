@@ -41,6 +41,7 @@ export async function GET(request: NextRequest) {
     const { count: articleAccepte } = await supabaseAdmin
       .from("full_papers")
       .select("*", { count: "exact", head: true })
+      .eq("status","accepte")
       
     // Compter les inscriptions validées
     const { count: inscriptionsValidees } = await supabaseAdmin

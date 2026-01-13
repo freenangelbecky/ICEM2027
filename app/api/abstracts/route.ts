@@ -100,19 +100,19 @@ export async function POST(request: NextRequest) {
               <p><strong>Email :</strong> ${userData.email}</p>
               <p><strong>Date réception :</strong> ${new Date().toLocaleString('fr-FR')}</p>
             </div>
-
+<p style="color: #6b7280;">
+              <strong>Statut actuel :</strong> <span style="color: #f59e0b; font-weight: bold;">En attente d'évaluation</span>
+            </p>
             <div style="background: #fef3c7; padding: 20px; border-radius: 8px; border-left: 4px solid #d97706; margin: 20px 0;">
               <h3 style="color: #92400e; margin-top: 0;">📋 Prochaines étapes</h3>
               <ul style="color: #92400e; margin: 10px 0; padding-left: 20px;">
-                <li>Examen par comité scientifique (1-2 semaines)</li>
+                <li>Evaluation par comité scientifique (1-2 semaines)</li>
                 <li>Notification par email</li>
                 <li>Si accepté → Soumission article complet</li>
               </ul>
             </div>
 
-            <p style="color: #6b7280;">
-              <strong>Statut actuel :</strong> <span style="color: #f59e0b; font-weight: bold;">En attente d'examen</span>
-            </p>
+            
 
             <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;">
 

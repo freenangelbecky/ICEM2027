@@ -1,6 +1,5 @@
 "use client";
 
-import { useToast } from "@/hooks/use-toast"
 import { useState, useEffect, ReactNode } from "react";
 import {
   Card,
@@ -21,9 +20,6 @@ import {
   Upload,
   ExternalLink,
   Download,
-  DeleteIcon,
-  Delete,
-  Trash,
   Loader2,
   Trash2,
 } from "lucide-react";
@@ -221,7 +217,7 @@ console.log("📡 Status:", response.status)
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Invitation_Colloque_${paperId}.pdf`;
+      a.download = `Lettre_Acceptation.pdf`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
@@ -271,7 +267,7 @@ console.log("📡 Status:", response.status)
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Invitation_Colloque_${resumeId}.pdf`;
+      a.download = `Lettre_Acceptation.pdf`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
@@ -747,7 +743,7 @@ console.log("📡 Status:", response.status)
                         Vous n'êtes pas encore inscrit
                       </p>
                       <Link href="/register-event">
-                        <Button>Commencer l'inscription</Button>
+                        <Button disabled>Commencer l'inscription</Button>
                       </Link>
                     </div>
                   ) : (

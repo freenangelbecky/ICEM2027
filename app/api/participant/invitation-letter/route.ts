@@ -1,9 +1,11 @@
+export const dynamic = "force-dynamic"
 import { NextRequest, NextResponse } from "next/server"
 import PDFDocument from "pdfkit"
 import { supabaseAdmin } from "@/lib/supabase-admin"
 import path from "path"
 import fs from "fs/promises"
 import { AlignEndHorizontal } from "lucide-react"
+import { IMAGES_BASE64 } from "@/lib/images-base64"
 
 const verifyUser = async (request: NextRequest) => {
   const email = request.headers.get("X-User-Email")
@@ -96,11 +98,19 @@ export async function GET(request: NextRequest) {
 
     // En-tête avec logos
     try {
-      doc.image("public/logo-univ.png", 150, doc.y, { height: 50, width: 50 })
-      doc.image("public/logo-isg.jpg", 250, doc.y, { height: 50, width: 80 })
-      doc.image("public/logo-3e.png", 375, doc.y, { height: 51, width: 51 })
+      // Convertir base64 en Buffer
+      const logoUnivBuffer = Buffer.from(IMAGES_BASE64.logoUniv.split(',')[1], 'base64')
+      const logoIsgBuffer = Buffer.from(IMAGES_BASE64.logoIsg.split(',')[1], 'base64')
+      const logo3eBuffer = Buffer.from(IMAGES_BASE64.logo3e.split(',')[1], 'base64')
+     
+
+      doc.image(logoUnivBuffer, 150, doc.y, { height: 50, width: 50 })
+      doc.image(logoIsgBuffer, 250, doc.y, { height: 50, width: 80 })
+      doc.image(logo3eBuffer, 375, doc.y, { height: 50, width: 50 })
+      doc.moveDown(6)
     } catch (imgError) {
-      console.warn("Images non trouvées:", imgError)
+      console.warn("[Invitation] Erreur images:", imgError)
+      doc.moveDown(3)
     }
     
     doc.moveDown(5)
@@ -188,7 +198,8 @@ export async function GET(request: NextRequest) {
       .text("Les renseignements détaillés sur les frais sont fournis dans le tableau ci-dessous :")
       .moveDown(0.5)
     try {
-      doc.image("public/fees.png", 100, doc.y, { height: 95, width: 350, align:"center" })
+       const feesBuffer = Buffer.from(IMAGES_BASE64.fees.split(',')[1], 'base64')
+      doc.image(feesBuffer, 100, doc.y, { height: 95, width: 350, align:"center" })
       .moveDown(10)
     } catch (imgError) {
       console.warn("Image non trouvée:", imgError)
@@ -201,7 +212,8 @@ export async function GET(request: NextRequest) {
       .text("   •	Bon de commande au nom de l’Association Gabès action. Visa de création n° : 1308634/s\n   •	Par virement bancaire au compte")
       .moveDown(0.5)
     try {
-      doc.image("public/rib.png", 150, doc.y, { height: 55, width: 250, align:"center" })
+          const ribBuffer = Buffer.from(IMAGES_BASE64.rib.split(',')[1], 'base64')
+      doc.image(ribBuffer, 150, doc.y, { height: 55, width: 250, align:"center" })
       .moveDown(6)
     } catch (imgError) {
       console.warn("Image non trouvée:", imgError)
@@ -232,7 +244,8 @@ export async function GET(request: NextRequest) {
       .text("Signature", 350)
       .moveDown(0.5)
 try {
-      doc.image("public/cachet.png", 300, doc.page.height - 180, { height: 100, width: 150 })
+        const cachetBuffer = Buffer.from(IMAGES_BASE64.cachet.split(',')[1], 'base64')     
+      doc.image(cachetBuffer, 300, doc.page.height - 180, { height: 100, width: 150 })
     } catch (imgError) {
       console.warn("Images non trouvées:", imgError)
     }
@@ -257,7 +270,7 @@ try {
         { align: "center", width: doc.page.width - 40 }
       )
       .text(
-        'Email : colloque3eisgg@gmail.com | Site : www.colloque3e2026.vercel.app',
+        'Email : colloque3eisgg@gmail.com | Site : https://colloque3e2026.vercel.app',
         20,
         doc.page.height - 50,
         { align: "center", width: doc.page.width - 40 }
