@@ -106,7 +106,7 @@ export async function GET(request: NextRequest) {
       doc.image(logoUnivBuffer, 150, doc.y, { height: 50, width: 50 })
       doc.image(logoIsgBuffer, 250, doc.y, { height: 50, width: 80 })
       doc.image(logo3eBuffer, 375, doc.y, { height: 50, width: 50 })
-      doc.moveDown(6)
+      doc.moveDown(2)
     } catch (imgError) {
       console.warn("[Invitation] Erreur images:", imgError)
       doc.moveDown(3)
@@ -232,7 +232,7 @@ export async function GET(request: NextRequest) {
 
       try {
       const cachetBuffer = Buffer.from(IMAGES_BASE64.cachet.split(',')[1], 'base64')     
-      doc.image(cachetBuffer, 300, doc.page.height - 215, { height: 100, width: 150 })
+      doc.image(cachetBuffer, 300, doc.page.height - 190, { height: 100, width: 150 })
     } catch (imgError) {
       console.warn("Images non trouvées:", imgError)
     }
