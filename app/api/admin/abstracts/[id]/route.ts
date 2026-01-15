@@ -105,7 +105,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
           await transporter.sendMail({
             from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
             to: userData.email,
-            subject: `Décision concernant votre résumé`,
+            subject: `Notification d'acceptation`,
             html: `
               <!DOCTYPE html>
               <html>
@@ -116,12 +116,10 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
               <body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f3f4f6;">
                 <div style="max-width: 600px; margin: 40px auto; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden;">
                   
-                  <!-- Header Success -->
-                  <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 40px 30px; text-align: center;">
-                    <div style="font-size: 48px; margin-bottom: 10px;">🎉</div>
-                    <h1 style="color: white; margin: 0; font-size: 28px;">Félicitations !</h1>
-                    <p style="color: #d1fae5; margin: 10px 0 0 0; font-size: 16px;">Votre résumé a été accepté</p>
-                  </div>
+                  <h1 style="color: #10b981; font-size: 24px; margin-bottom: 20px;">
+              📄 Notification d'acceptation
+            </h1>
+            
                   
                   <!-- Content -->
                   <div style="padding: 40px 30px;">
@@ -195,7 +193,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
           await transporter.sendMail({
             from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
             to: userData.email,
-            subject: `Décision concernant votre résumé`,
+            subject: `Notification de refus`,
             html: `
               <!DOCTYPE html>
               <html>
@@ -206,11 +204,9 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
               <body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f3f4f6;">
                 <div style="max-width: 600px; margin: 40px auto; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden;">
                   
-                  <!-- Header -->
-                  <div style="background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%); padding: 40px 30px; text-align: center;">
-                    <h1 style="color: white; margin: 0; font-size: 28px;">Notification de décision</h1>
-                    <p style="color: #e5e7eb; margin: 10px 0 0 0; font-size: 16px;">concernant votre résumé</p>
-                  </div>
+                   <h1 style="color: #10b981; font-size: 24px; margin-bottom: 20px;">
+              📄 Notification de refus
+            </h1>
                   
                   <!-- Content -->
                   <div style="padding: 40px 30px;">

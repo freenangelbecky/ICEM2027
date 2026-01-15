@@ -8,6 +8,7 @@ const images = {
   cachet: 'public/cachet.png',
   rib: 'public/rib.png',
   fees: 'public/fees.png',
+  cachet1: 'public/cachet1.png',
 };
 
 let output = 'export const IMAGES_BASE64 = {\n';

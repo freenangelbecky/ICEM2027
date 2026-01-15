@@ -1,37 +1,40 @@
-export const dynamic = "force-dynamic"
-import { NextRequest, NextResponse } from "next/server"
-import PDFDocument from "pdfkit"
-import { supabaseAdmin } from "@/lib/supabase-admin"
-import path from "path"
-import fs from "fs/promises"
-import { AlignEndHorizontal } from "lucide-react"
-import { IMAGES_BASE64 } from "@/lib/images-base64"
+export const dynamic = "force-dynamic";
+import { NextRequest, NextResponse } from "next/server";
+import PDFDocument from "pdfkit";
+import { supabaseAdmin } from "@/lib/supabase-admin";
+import path from "path";
+import fs from "fs/promises";
+import { AlignEndHorizontal } from "lucide-react";
+import { IMAGES_BASE64 } from "@/lib/images-base64";
 
 const verifyUser = async (request: NextRequest) => {
-  const email = request.headers.get("X-User-Email")
-  if (!email) return null
+  const email = request.headers.get("X-User-Email");
+  if (!email) return null;
 
   const { data } = await supabaseAdmin
     .from("users")
     .select("id, email, prenom, nom, institution, pays")
     .eq("email", email)
-    .single()
+    .single();
 
-  return data ?? null
-}
+  return data ?? null;
+};
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await verifyUser(request)
+    const user = await verifyUser(request);
     if (!user) {
-      return NextResponse.json({ message: "Non autorisé" }, { status: 401 })
+      return NextResponse.json({ message: "Non autorisé" }, { status: 401 });
     }
 
-    const { searchParams } = new URL(request.url)
-    const paperId = searchParams.get("paper_id")
+    const { searchParams } = new URL(request.url);
+    const paperId = searchParams.get("paper_id");
 
     if (!paperId) {
-      return NextResponse.json({ message: "ID article manquant" }, { status: 400 })
+      return NextResponse.json(
+        { message: "ID article manquant" },
+        { status: 400 }
+      );
     }
 
     const { data: paper, error } = await supabaseAdmin
@@ -39,26 +42,39 @@ export async function GET(request: NextRequest) {
       .select("id, titre, status, updated_at, user_id, abstract_id")
       .eq("id", paperId)
       .eq("user_id", user.id)
-      .single()
+      .single();
 
     if (error || !paper) {
-      return NextResponse.json({ message: "Article introuvable" }, { status: 404 })
+      return NextResponse.json(
+        { message: "Article introuvable" },
+        { status: 404 }
+      );
     }
 
     if (paper.status !== "accepte") {
-      return NextResponse.json({ message: "Article non accepté" }, { status: 403 })
+      return NextResponse.json(
+        { message: "Article non accepté" },
+        { status: 403 }
+      );
     }
 
     // Charger les polices TTF
-    let fontRegularBuffer: Buffer
-    let fontBoldBuffer: Buffer
+    let fontRegularBuffer: Buffer;
+    let fontBoldBuffer: Buffer;
     try {
-      fontRegularBuffer = await fs.readFile(path.join(process.cwd(), "public/fonts/Helvetica.ttf"))
-      fontBoldBuffer = await fs.readFile(path.join(process.cwd(), "public/fonts/Helvetica-Bold.ttf"))
+      fontRegularBuffer = await fs.readFile(
+        path.join(process.cwd(), "public/fonts/Helvetica.ttf")
+      );
+      fontBoldBuffer = await fs.readFile(
+        path.join(process.cwd(), "public/fonts/Helvetica-Bold.ttf")
+      );
     } catch (fontError) {
-      console.warn("Fonts non trouvées, utilisation police par défaut:", fontError)
-      fontRegularBuffer = Buffer.from("")
-      fontBoldBuffer = Buffer.from("")
+      console.warn(
+        "Fonts non trouvées, utilisation police par défaut:",
+        fontError
+      );
+      fontRegularBuffer = Buffer.from("");
+      fontBoldBuffer = Buffer.from("");
     }
 
     // Créer le document PDF
@@ -67,67 +83,78 @@ export async function GET(request: NextRequest) {
       margins: { top: 40, bottom: 40, left: 80, right: 80 },
       info: {
         Title: `Lettre d'acceptation - ${user.prenom} ${user.nom}`,
-        Author: 'Colloque International 3E',
+        Author: "Colloque International 3E",
         Subject: `Acceptation pour article: ${paper.titre}`,
-        Creator: 'Colloque 3E - ISG Gabès',
-      }
-    })
+        Creator: "Colloque 3E - ISG Gabès",
+      },
+    });
 
     // Enregistrer les polices
     if (fontRegularBuffer.byteLength > 0) {
-      doc.registerFont("Regular", fontRegularBuffer)
-      doc.registerFont("Bold", fontBoldBuffer)
+      doc.registerFont("Regular", fontRegularBuffer);
+      doc.registerFont("Bold", fontBoldBuffer);
     }
 
     // Capturer les chunks
-    const chunks: Buffer[] = []
-    doc.on("data", (chunk: Buffer) => chunks.push(chunk))
+    const chunks: Buffer[] = [];
+    doc.on("data", (chunk: Buffer) => chunks.push(chunk));
 
     // Calculer la largeur du texte pour la justification
-    const textWidth = doc.page.width - doc.page.margins.left - doc.page.margins.right
+    const textWidth =
+      doc.page.width - doc.page.margins.left - doc.page.margins.right;
 
     // Fonction helper pour le texte justifié
     const justifiedText = (options = {}) => ({
-      align: 'justify' as const,
+      align: "justify" as const,
       lineGap: 4,
       width: textWidth,
-      wordSpacing: 0,  // Ajustez si nécessaire (0 = par défaut)
+      wordSpacing: 0, // Ajustez si nécessaire (0 = par défaut)
       characterSpacing: 0,
-      ...options
-    })
+      ...options,
+    });
 
     // En-tête avec logos
     try {
       // Convertir base64 en Buffer
-      const logoUnivBuffer = Buffer.from(IMAGES_BASE64.logoUniv.split(',')[1], 'base64')
-      const logoIsgBuffer = Buffer.from(IMAGES_BASE64.logoIsg.split(',')[1], 'base64')
-      const logo3eBuffer = Buffer.from(IMAGES_BASE64.logo3e.split(',')[1], 'base64')
-     
+      const logoUnivBuffer = Buffer.from(
+        IMAGES_BASE64.logoUniv.split(",")[1],
+        "base64"
+      );
+      const logoIsgBuffer = Buffer.from(
+        IMAGES_BASE64.logoIsg.split(",")[1],
+        "base64"
+      );
+      const logo3eBuffer = Buffer.from(
+        IMAGES_BASE64.logo3e.split(",")[1],
+        "base64"
+      );
 
-      doc.image(logoUnivBuffer, 150, doc.y, { height: 50, width: 50 })
-      doc.image(logoIsgBuffer, 250, doc.y, { height: 50, width: 80 })
-      doc.image(logo3eBuffer, 375, doc.y, { height: 50, width: 50 })
-      doc.moveDown(2)
+      doc.image(logoUnivBuffer, 150, doc.y, { height: 50, width: 50 });
+      doc.image(logoIsgBuffer, 250, doc.y, { height: 50, width: 80 });
+      doc.image(logo3eBuffer, 375, doc.y, { height: 50, width: 50 });
+      doc.moveDown(6);
     } catch (imgError) {
-      console.warn("[Invitation] Erreur images:", imgError)
-      doc.moveDown(3)
+      console.warn("[Invitation] Erreur images:", imgError);
+      doc.moveDown(6);
     }
-    
-    doc.moveDown(5)
+
+
 
     // Titre du colloque
     doc
       .fontSize(12)
       .fillColor("#1e40af")
       .font("Regular")
-      .text("Colloque International en Économie et Gestion", { align: "center" })
+      .text("Colloque International en Économie et Gestion", {
+        align: "center",
+      })
       .fontSize(11)
       .text("3ème Édition", { align: "center" })
       .text("10-11-12 Avril 2026 - Djerba, Tunisie", { align: "center" })
       .moveDown(0.5)
       .fontSize(10)
       .fillColor("#6b7280")
-      .moveDown(3)
+      .moveDown(3);
 
     // Date
     doc
@@ -135,22 +162,22 @@ export async function GET(request: NextRequest) {
       .fillColor("#374151")
       .font("Regular")
       .text(
-        `Gabès, le ${new Date().toLocaleDateString("fr-FR", { 
-          day: "numeric", 
-          month: "long", 
-          year: "numeric" 
-        })}`, 
+        `Gabès, le ${new Date().toLocaleDateString("fr-FR", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        })}`,
         { align: "right" }
       )
-      .moveDown(2)
+      .moveDown(2);
 
     // Titre de la lettre
     //doc
     //  .fontSize(14)
     //  .fillColor("#1e40af")
-     // .font("Bold")
-     // .text("LETTRE D'ACCEPTATION", { align: "center", underline: true })
-     // .moveDown(4)
+    // .font("Bold")
+    // .text("LETTRE D'ACCEPTATION", { align: "center", underline: true })
+    // .moveDown(4)
 
     // Destinataire
     doc
@@ -158,7 +185,7 @@ export async function GET(request: NextRequest) {
       .fillColor("#1f2937")
       .font("Bold")
       .text(`Mme/M. ${user.prenom} ${user.nom},`)
-      .moveDown(1.5)
+      .moveDown(1.5);
 
     // Corps de la lettre - Paragraphe 1
     doc
@@ -171,14 +198,14 @@ export async function GET(request: NextRequest) {
       )
       .font("Bold")
       .text(
-        '"Les modèles de développement durable à L\'épreuve des crises : L\'intelligence artificielle, un levier d\'adaptation et de transition"',
+        "\"Les modèles de développement durable à L'épreuve des crises : L'intelligence artificielle, un levier d'adaptation et de transition\"",
         { continued: true }
       )
       .font("Regular")
       .text(" qui se tiendra les ", justifiedText({ continued: true }))
       .font("Bold")
       .text("10, 11 et 12 Avril 2026 à Djerba.")
-      .moveDown(0.5)
+      .moveDown(0.5);
 
     // Corps de la lettre - Paragraphe 2
     doc
@@ -193,62 +220,80 @@ export async function GET(request: NextRequest) {
       .font("Regular")
       .text(" a été évaluée et acceptée par notre comité scientifique.")
       .moveDown(0.5)
-      .text("Afin de confirmer votre participation et de procéder à l’inscription, nous vous prions d’effectuer le paiement des frais d’inscription.")
+      .text(
+        "Afin de confirmer votre participation et de procéder à l’inscription, nous vous prions d’effectuer le paiement des frais d’inscription.",
+      { lineGap: 4 })
       .moveDown(0.5)
-      .text("Les renseignements détaillés sur les frais sont fournis dans le tableau ci-dessous :")
-      .moveDown(0.5)
+      .text(
+        "Les renseignements détaillés sur les frais sont fournis dans le tableau ci-dessous :"
+      )
+      .moveDown(0.5);
     try {
-       const feesBuffer = Buffer.from(IMAGES_BASE64.fees.split(',')[1], 'base64')
-      doc.image(feesBuffer, 100, doc.y, { height: 95, width: 350, align:"center" })
-      .moveDown(10)
+      const feesBuffer = Buffer.from(
+        IMAGES_BASE64.fees.split(",")[1],
+        "base64"
+      );
+      doc
+        .image(feesBuffer, 100, doc.y, {
+          height: 95,
+          width: 350,
+          align: "center",
+        })
+        .moveDown(10);
     } catch (imgError) {
-      console.warn("Image non trouvée:", imgError)
+      console.warn("Image non trouvée:", imgError);
     }
     doc
       .fontSize(11)
       .font("Bold")
       .text("Informations utiles :")
       .font("Regular")
-      .text("   •	Bon de commande au nom de l’Association Gabès action. Visa de création n° : 1308634/s\n   •	Par virement bancaire au compte")
-      .moveDown(0.5)
+      .text(
+        "   •	Bon de commande au nom de l’Association Gabès action. Visa de création n° : 1308634/s\n   •	Par virement bancaire au compte",
+      { lineGap: 4 })
+      .moveDown(0.5);
     try {
-          const ribBuffer = Buffer.from(IMAGES_BASE64.rib.split(',')[1], 'base64')
-      doc.image(ribBuffer, 150, doc.y, { height: 55, width: 250, align:"center" })
-      .moveDown(6)
-    } catch (imgError) {
-      console.warn("Image non trouvée:", imgError)
-    }
+      const ribBuffer = Buffer.from(IMAGES_BASE64.rib.split(",")[1], "base64");
       doc
+        .image(ribBuffer, 150, doc.y, {
+          height: 55,
+          width: 250,
+          align: "center",
+        })
+        .moveDown(6);
+    } catch (imgError) {
+      console.warn("Image non trouvée:", imgError);
+    }
+    doc
       .fontSize(11)
       .font("Regular")
       .text(
         "Nous restons à votre disposition pour toute information complémentaire.\nVeuillez agréer nos salutations les plus distinguées.",
         justifiedText({})
       )
-      .moveDown(0.5)
+      .moveDown(0.5);
 
-    // Formule de politesse
-   /* doc
-      .fontSize(11)
-      .font("Regular")
-      .text(
-        "Veuillez agréer nos salutations les plus distinguées.",
-        justifiedText({})
-      )
-      .moveDown(2)
-*/
+   
     // Signature
     doc
       .fontSize(11)
       .font("Bold")
       .text("Signature", 350)
       .moveDown(0.5)
-try {
-        const cachetBuffer = Buffer.from(IMAGES_BASE64.cachet.split(',')[1], 'base64')     
-      doc.image(cachetBuffer, 300, doc.page.height - 150, { height: 100, width: 150 })
+      
+    try {
+      const cachetBuffer = Buffer.from(
+        IMAGES_BASE64.cachet1.split(",")[1],
+        "base64"
+      );
+      doc.image(cachetBuffer, 300, doc.page.height - 130, {
+        height: 100,
+        width: 150,
+      });
     } catch (imgError) {
-      console.warn("Images non trouvées:", imgError)
+      console.warn("Images non trouvées:", imgError);
     }
+    /*
     doc
       .fontSize(9)
       .font("Bold")
@@ -257,34 +302,34 @@ try {
         300
       )
       .moveDown(3)
-
+*/
     // Footer
     doc
       .fontSize(9)
       .fillColor("#9ca3af")
       .font("Regular")
       .text(
-        'Unité de Recherche 3E - Institut Supérieur de Gestion de Gabès',
+        "Unité de Recherche 3E - Institut Supérieur de Gestion de Gabès",
         20,
         doc.page.height - 60,
         { align: "center", width: doc.page.width - 40 }
       )
       .text(
-        'Email : colloque3eisgg@gmail.com | Site : https://colloque3e2026.vercel.app',
+        "Email : colloque3eisgg@gmail.com | Site : https://colloque3e2026.vercel.app",
         20,
         doc.page.height - 50,
         { align: "center", width: doc.page.width - 40 }
-      )
+      );
 
     // Finaliser le document
-    doc.end()
+    doc.end();
 
     await new Promise((resolve, reject) => {
-      doc.on("end", resolve)
-      doc.on("error", reject)
-    })
+      doc.on("end", resolve);
+      doc.on("error", reject);
+    });
 
-    const pdfBuffer = Buffer.concat(chunks)
+    const pdfBuffer = Buffer.concat(chunks);
 
     return new NextResponse(pdfBuffer, {
       headers: {
@@ -292,18 +337,17 @@ try {
         "Content-Disposition": `attachment; filename="Lettre_Acceptation_${user.nom}_${user.prenom}.pdf"`,
         "Cache-Control": "no-store, no-cache, must-revalidate",
       },
-    })
-
+    });
   } catch (error: any) {
-    console.error("[Invitation Letter] Erreur complète:", error)
-    console.error("[Invitation Letter] Stack:", error.stack)
+    console.error("[Invitation Letter] Erreur complète:", error);
+    console.error("[Invitation Letter] Stack:", error.stack);
     return NextResponse.json(
       {
         message: "Erreur génération PDF",
         error: error.message,
-        details: error.toString()
+        details: error.toString(),
       },
       { status: 500 }
-    )
+    );
   }
 }
