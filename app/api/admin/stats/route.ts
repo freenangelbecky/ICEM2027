@@ -28,14 +28,61 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ message: "Accès non autorisé" }, { status: 403 })
     }
 
-    // Compter les participants
-    const { count: totalParticipants } = await supabaseAdmin
-      .from("users")
-      .select("*", { count: "exact", head: true })
-      .eq("role", "participant")
+    // 1) Tous les participants
+const { count: totalParticipants } = await supabaseAdmin
+  .from("users")
+  .select("*", { count: "exact", head: true })
+  .eq("role", "participant")
 
-    // Compter les résumés accepés
-    const { count: resumesAccepte } = await supabaseAdmin.from("abstracts").select("*", { count: "exact", head: true }).eq("status", "accepte")
+// 2) Tous les participants ayant soumis au moins un résumé
+const { data: participantsWithAbstracts } = await supabaseAdmin
+  .from("abstracts")
+  .select("user_id")
+
+// Obtenir les IDs uniques
+const uniqueAuthorsWithAbstracts = participantsWithAbstracts 
+  ? [...new Set(participantsWithAbstracts.map(a => a.user_id))].length 
+  : 0
+
+// 3) Tous les participants n'ayant soumis ni résumé ni article
+// D'abord, récupérer tous les participants ayant soumis un résumé OU un article
+const { data: abstractAuthors } = await supabaseAdmin
+  .from("abstracts")
+  .select("user_id")
+
+const { data: paperAuthors } = await supabaseAdmin
+  .from("full_papers")
+  .select("user_id")
+
+// Combiner et obtenir les IDs uniques ayant soumis quelque chose
+const totalAuteurs = new Set([
+  ...(abstractAuthors?.map(a => a.user_id) || []),
+  ...(paperAuthors?.map(p => p.user_id) || [])
+])
+
+// Participants sans soumission = Total - Ayant soumis
+const totalVisiteurs = (totalParticipants || 0) - totalAuteurs.size
+
+
+    
+
+      // Compter tous les résumés soumis
+    const { count: totalResumes } = await supabaseAdmin
+    .from("abstracts")
+    .select("*", { count: "exact", head: true })
+    
+
+    // Compter les résumés acceptés
+    const { count: resumesAccepte } = await supabaseAdmin
+    .from("abstracts")
+    .select("*", { count: "exact", head: true })
+    .eq("status", "accepte")
+
+    // Compter tous les articles soumis
+    const { count: totalarticles } = await supabaseAdmin
+      .from("full_papers")
+      .select("*", { count: "exact", head: true })
+      
 
     // Compter les articles acceptés
     const { count: articleAccepte } = await supabaseAdmin
@@ -43,7 +90,12 @@ export async function GET(request: NextRequest) {
       .select("*", { count: "exact", head: true })
       .eq("status","accepte")
       
-    // Compter les inscriptions validées
+      // Compter toutes les inscriptions 
+    const { count: totalInscriptions } = await supabaseAdmin
+      .from("registrations")
+      .select("*", { count: "exact", head: true })
+    
+      // Compter les inscriptions validées
     const { count: inscriptionsValidees } = await supabaseAdmin
       .from("registrations")
       .select("*", { count: "exact", head: true })
@@ -61,6 +113,11 @@ export async function GET(request: NextRequest) {
       articleAccepte: articleAccepte || 0,
       inscriptionsValidees: inscriptionsValidees || 0,
       inscriptionsEnAttente: inscriptionsEnAttentePayment || 0,
+      totalarticles: totalarticles || 0,
+      totalResumes: totalResumes || 0,
+      totalInscriptions: totalInscriptions || 0,
+      totalAuteurs: totalAuteurs.size || 0,
+      totalVisiteurs: totalVisiteurs || 0,
     }
 
     return NextResponse.json(stats)
