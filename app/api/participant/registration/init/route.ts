@@ -26,14 +26,32 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { typeParticipation, montant, nombreAccompagnateurs } = body
 
-    if (!typeParticipation || !montant) {
+    const {
+      typeParticipation,
+      montant,
+      
+      hasAccompanists,
+      numAccompanistsA,
+      numAccompanistsE,
+      roomType,
+    } = body
+
+    if (!typeParticipation || montant === undefined || montant === null) {
       return NextResponse.json({ message: "Type de participation et montant requis" }, { status: 400 })
     }
 
-    
+    // ✅ Contrainte: single => pas d'accompagnants
+    const effectiveRoomType: "double" | "single" = roomType === "single" ? "single" : "double"
+    const effectiveHasAccompanists = effectiveRoomType === "single" ? false : !!hasAccompanists
+    const effectiveNumA = effectiveRoomType === "single" ? 0 : Number(numAccompanistsA || 0)
+    const effectiveNumE = effectiveRoomType === "single" ? 0 : Number(numAccompanistsE || 0)
 
+    if (effectiveHasAccompanists && effectiveNumA === 0 && effectiveNumE === 0) {
+      return NextResponse.json({ message: "Veuillez spécifier le nombre d'accompagnants" }, { status: 400 })
+    }
+
+    // ✅ Supprimer inscription rejetée si existe
     const { data: rejectedRegistration } = await supabaseAdmin
       .from("registrations")
       .select("id")
@@ -45,7 +63,7 @@ export async function POST(request: NextRequest) {
       await supabaseAdmin.from("registrations").delete().eq("id", rejectedRegistration.id)
     }
 
-    // Vérifier si l'utilisateur n'a pas déjà une inscription en cours (autre que rejetée)
+    // ✅ Vérifier inscription déjà en cours (autre que rejetée)
     const { data: existingRegistration, error: existingError } = await supabaseAdmin
       .from("registrations")
       .select("id, statut")
@@ -61,7 +79,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Vous avez déjà une inscription en cours" }, { status: 400 })
     }
 
-    // Créer l'inscription
+    // ✅ Créer l'inscription
     const { data, error } = await supabaseAdmin
       .from("registrations")
       .insert([
@@ -69,9 +87,14 @@ export async function POST(request: NextRequest) {
           user_id: user.userId,
           type_participation: typeParticipation,
           montant,
-          nombre_accompagnateurs: body.numAccompanists,
           statut: "payment_pending",
           resume_accepte: true,
+
+          room_type: effectiveRoomType,
+
+          // ✅ Colonnes séparées adultes/enfants
+          nombre_accompagnateurs_adulte: effectiveHasAccompanists ? effectiveNumA : 0,
+          nombre_accompagnateurs_enf: effectiveHasAccompanists ? effectiveNumE : 0,
         },
       ])
       .select()

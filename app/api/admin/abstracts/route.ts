@@ -28,14 +28,39 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ message: "Accès non autorisé" }, { status: 403 })
     }
 
-    const { data, error } = await supabaseAdmin.from("abstracts").select("*")
+    const { data: abstracts, error } = await supabaseAdmin.from("abstracts").select("*").order("created_at", { ascending: false })
 
     if (error) {
       console.error("Erreur Supabase:", error)
       return NextResponse.json({ message: "Erreur lors de la récupération" }, { status: 400 })
     }
+const list = abstracts ?? []
 
-    return NextResponse.json(data || [])
+    // 2) Récupérer tous les users correspondants
+    const userIds = Array.from(new Set(list.map((a: any) => a.user_id).filter(Boolean)))
+    let usersById = new Map<string, any>()
+
+    if (userIds.length > 0) {
+      const { data: users, error: usersError } = await supabaseAdmin
+        .from("users")
+        .select("id, nom, prenom, email, institution, pays")
+        .in("id", userIds)
+
+      if (usersError) {
+        console.error("[ADMIN_ABSTRACTS] users error:", usersError)
+        // On ne casse pas la liste si users échoue
+      } else {
+        usersById = new Map((users ?? []).map((u: any) => [u.id, u]))
+      }
+    }
+
+    // 3) Merge : on ajoute `user` dans chaque abstract
+    const enriched = list.map((a: any) => ({
+      ...a,
+      user: a.user_id ? (usersById.get(a.user_id) ?? null) : null,
+    }))
+
+    return NextResponse.json(enriched)
   } catch (error) {
     console.error("Erreur serveur:", error)
     return NextResponse.json({ message: "Erreur serveur" }, { status: 500 })

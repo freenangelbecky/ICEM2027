@@ -23,7 +23,7 @@ export function AbstractDetailModal({ abstract, isOpen, onClose }: AbstractDetai
       
     }, [])
   if (!isOpen || !abstract) return null
-
+    
   return (
 <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
   <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white">
@@ -36,14 +36,17 @@ export function AbstractDetailModal({ abstract, isOpen, onClose }: AbstractDetai
                   <strong>Auteur(s):</strong> {abstract.auteurs}
                 </p>
                 <p>
-                  <strong>Institution:</strong> {user.institution}
+                  <strong>Institution:</strong> {abstract?.user?.institution ?? "Non spécifiée"}
                 </p>
                 <p>
-                  <strong>Pays:</strong> {user.pays}
+                  <strong>Pays:</strong> {abstract?.user?.pays ?? "Non spécifié"}
                 </p>
                 
                 <p>
-                  <strong>Co-auteurs:</strong> {abstract.coauthors.map((ca: any) => ca.name).join(", ")}
+                  <strong>Co-auteurs:</strong> {" "}
+  {Array.isArray(abstract?.coauthors) && abstract.coauthors.length > 0
+    ? abstract.coauthors.map((ca: any) => ca.name).join(", ")
+    : "Aucun"}
                 </p>
               </div>
             </CardDescription>

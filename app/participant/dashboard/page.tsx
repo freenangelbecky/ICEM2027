@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AbstractDetailModal } from "@/components/abstract-detail-modal";
+import { AbstractDetailModal } from "@/components/abstract-detail-modal-part";
 import { Navbar } from "@/components/navbar";
 import AuthGuard from "@/components/authguard";
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
@@ -49,6 +49,8 @@ export default function ParticipantDashboard({
     number | null
   >(null);
   const [downloadingInvitationResume, setDownloadingInvitationResume] =
+    useState<number | null>(null);
+  const [downloadingInvitationResumeEn, setDownloadingInvitationResumeEn] =
     useState<number | null>(null);
   const [loadingDelete, setLoadingDelete] = useState<string | null>(null)
 
@@ -281,6 +283,57 @@ console.log("📡 Status:", response.status)
       );
     } finally {
       setDownloadingInvitationResume(null);
+    }
+  };
+
+  const handleDownloadInvitationResumeEn = async (resumeId: number) => {
+    try {
+      setDownloadingInvitationResumeEn(resumeId);
+      const token = localStorage.getItem("token");
+      const userData = JSON.parse(localStorage.getItem("user") || "{}");
+
+      console.log("Téléchargement pour résumé ID:", resumeId);
+
+      // ✅ CHANGEMENT ICI : Utiliser un query parameter au lieu d'un path parameter
+      const response = await fetch(
+        `/api/participant/invit-letter-en?resume_id=${resumeId}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "X-User-Email": userData.email,
+          },
+        }
+      );
+
+      console.log("Response status:", response.status);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Erreur response:", errorText);
+        throw new Error(`Erreur ${response.status}: ${errorText}`);
+      }
+
+      const blob = await response.blob();
+      console.log("Blob reçu, taille:", blob.size, "type:", blob.type);
+
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Acceptance_Letter.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      console.log("Téléchargement réussi!");
+    } catch (error: any) {
+      console.error("Erreur complète:", error);
+      alert(
+        `Impossible de télécharger la lettre d'invitation: ${error.message}`
+      );
+    } finally {
+      setDownloadingInvitationResumeEn(null);
     }
   };
 
@@ -568,6 +621,31 @@ console.log("📡 Status:", response.status)
                                 )}
                               </Button>
                             )}
+                            {resume.status === "accepte" && (
+                              <Button
+                                size="sm"
+                                variant="default"
+                                className="bg-blue-600 hover:bg-blue-700"
+                                onClick={() =>
+                                  handleDownloadInvitationResumeEn(resume.id)
+                                }
+                                disabled={
+                                  downloadingInvitationResumeEn === resume.id
+                                }
+                              >
+                                {downloadingInvitationResumeEn === resume.id ? (
+                                  <>
+                                    <Download className="h-4 w-4 mr-1 animate-pulse" />
+                                    Téléchargement...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Download className="h-4 w-4 mr-1" />
+                                    Acceptance Letter
+                                  </>
+                                )}
+                              </Button>
+                            )}
                             {/* ✅ BOUTON CONDITIONNEL */}
     {resume.status === "en_attente" ? (
       <Button
@@ -742,9 +820,9 @@ console.log("📡 Status:", response.status)
                       <p className="text-gray-500 mb-4">
                         Vous n'êtes pas encore inscrit
                       </p>
-                      <Link href="/register-event">
+                     {/*  <Link href="/register-event">
                         <Button disabled>Commencer l'inscription</Button>
-                      </Link>
+                      </Link>*/}
                     </div>
                   ) : (
                     <div className="space-y-4">

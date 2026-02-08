@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import * as XLSX from "xlsx";
 import {
   Card,
   CardContent,
@@ -38,13 +39,14 @@ export default function AdminDashboard() {
     inscriptionsValidees: 0,
     inscriptionsEnAttente: 0,
   });
+  const [exportLoading, setExportLoading] = useState(false)
   const [resumes, setResumes] = useState([]);
   const [articles, setArticles] = useState([]);
   const [payments, setPayments] = useState([]);
   const [resumeFilter, setResumeFilter] = useState("en_attente");
   const [articleFilter, setArticleFilter] = useState("en_attente");
   const [paymentFilter, setPaymentFilter] = useState("en_attente");
-  const [selectedResume, setSelectedResume] = useState<any>(null);
+  //const [selectedResume, setSelectedResume] = useState<any>(null);
   const [selectedAbstract, setSelectedAbstract] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
@@ -305,6 +307,89 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
     (p: any) => p.statut === paymentFilter
   );
 
+  const exportData = async () => {
+    setExportLoading(true)
+    
+    try {
+      const token = localStorage.getItem("token")
+      
+      console.log("📥 Récupération des données...")
+      
+      const response = await fetch("/api/admin/export-data", {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.message || "Erreur lors de l'export")
+      }
+
+      const data = await response.json()
+      console.log("📦 Données reçues:", data.participants.length, "participants")
+
+      // Créer le fichier Excel
+      const worksheet = XLSX.utils.json_to_sheet(data.participants)
+      
+      // Définir la largeur des colonnes
+      const columnWidths = [
+        { wch: 30 }, // Nom
+        { wch: 30 }, // Prénom
+        { wch: 35 }, // Email
+        { wch: 40 }, // Institution
+        { wch: 30 }, // Mail co auteur
+        { wch: 40 }, // Affiliation co auteur
+        { wch: 15 }, // Resumé oui / non
+        { wch: 15 }, // art compl oui / non
+        { wch: 18 }, // inscri auteur oui / non
+        { wch: 18 }, // inscri co auteur oui / non
+        { wch: 20 }, // auteur present oui / non
+        { wch: 20 }, // co auteur present oui / non
+        { wch: 18 }, // nbr total présent
+        { wch: 18 }, // Chb single oui / non
+        { wch: 18 }, // Chb double oui / non
+        { wch: 12 }, // accomp ad
+        { wch: 12 }, // accomp enf
+        { wch: 10 }, // nb chb
+        { wch: 15 }, // Pays
+        { wch: 18 }, // en ligne oui / non
+        { wch: 20 }, // Mod pmt
+        { wch: 22 }, // Jusificatif envoyé oui / non
+        { wch: 30 }, // inscrit présent sans art oui / non
+        { wch: 50 }, // Remarque
+      ]
+      worksheet['!cols'] = columnWidths
+
+      const workbook = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Participants")
+
+      // Générer le fichier
+      const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' })
+      const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+      
+      // Télécharger
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `export_colloque_${new Date().toISOString().split('T')[0]}.xlsx`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+
+     
+
+    } catch (error: any) {
+      console.error("❌ Erreur export:", error)
+      alert(`Erreur lors de l'export: ${error.message}`)
+    } finally {
+      setExportLoading(false)
+    }
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar role="admin" />
@@ -423,6 +508,9 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
             <TabsTrigger value="articles">Gestion des articles</TabsTrigger>
             <TabsTrigger value="paiements">
               Validation des paiements
+            </TabsTrigger>
+            <TabsTrigger value="paiements" onClick={() => exportData()}>
+              Exporter les données
             </TabsTrigger>
           </TabsList>
 
@@ -686,6 +774,15 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
                     >
                       Validés
                     </Button>
+                    <Button
+                      size="sm"
+                      variant={
+                        paymentFilter === "rejetee" ? "default" : "outline"
+                      }
+                      onClick={() => setPaymentFilter("rejetee")}
+                    >
+                      Rejetés
+                    </Button>
                   </div>
                 </div>
               </CardHeader>
@@ -715,14 +812,20 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
                               {payment.registrations?.users?.institution}
                             </p>
                             <h5 className="font-semibold">
-                              Nombre d'accompagnateurs:
+                              Nombre d'accompagnants:
                             </h5>{" "}
                             <p className="text-sm text-gray-600">
-                              {payment.registrations?.nombre_accompagnateurs}
+                              {payment.registrations?.nombre_accompagnateurs_adulte} adulte(s) et {payment.registrations?.nombre_accompagnateurs_enf} enfant(s)
+                            </p>
+                            <h5 className="font-semibold">
+                              Montant à payer:
+                            </h5>{" "}
+                            <p className="text-sm text-gray-600">
+                              {payment.montant} 
                             </p>
                           </div>
 
-                          <Badge variant="outline">{payment.montant} </Badge>
+                          
                         </div>
 
                         <div className="grid md:grid-cols-2 gap-4 mb-3">

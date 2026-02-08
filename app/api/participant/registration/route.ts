@@ -32,7 +32,6 @@ export async function GET(request: NextRequest) {
       .maybeSingle()
 
     if (error && error.code !== "PGRST116") {
-      // PGRST116 = aucune ligne trouvée (c'est normal)
       console.error("Erreur Supabase:", error)
       return NextResponse.json({ message: "Erreur lors de la récupération" }, { status: 400 })
     }
@@ -52,14 +51,33 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { typeParticipation, montant } = body
+    const { typeParticipation, montant, hasAccompanists, numAccompanistsA, numAccompanistsE, roomType } = body
+
+    if (!typeParticipation || montant === undefined || montant === null) {
+      return NextResponse.json({ message: "Type de participation et montant requis" }, { status: 400 })
+    }
+
+    const effectiveRoomType: "double" | "single" = roomType === "single" ? "single" : "double"
+    const effectiveHasAccompanists = effectiveRoomType === "single" ? false : !!hasAccompanists
+    const effectiveNumA = effectiveRoomType === "single" ? 0 : Number(numAccompanistsA || 0)
+    const effectiveNumE = effectiveRoomType === "single" ? 0 : Number(numAccompanistsE || 0)
+
+    if (effectiveHasAccompanists && effectiveNumA === 0 && effectiveNumE === 0) {
+      return NextResponse.json({ message: "Veuillez spécifier le nombre d'accompagnants" }, { status: 400 })
+    }
 
     const { data, error } = await supabaseAdmin.from("registrations").insert([
       {
         user_id: user.userId,
         type_participation: typeParticipation,
         montant: montant,
-        statut: "en_attente",
+        statut: "payment_pending",
+        resume_accepte: true,
+
+        room_type: effectiveRoomType,
+
+        nombre_accompagnateurs_adulte: effectiveHasAccompanists ? effectiveNumA : 0,
+        nombre_accompagnateurs_enf: effectiveHasAccompanists ? effectiveNumE : 0,
       },
     ])
 

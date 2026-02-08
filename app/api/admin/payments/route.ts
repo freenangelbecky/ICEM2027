@@ -39,7 +39,8 @@ export async function GET(request: NextRequest) {
       registrations (
         id,
         type_participation,
-        nombre_accompagnateurs,
+        nombre_accompagnateurs_adulte,
+        nombre_accompagnateurs_enf,
         user_id,
         users (id, nom, prenom, email, institution)
       )
