@@ -494,13 +494,13 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
                 <CardContent className="space-y-3">
                   <div className="text-sm space-y-2">
                     <p>
-                      ✓ <strong>Étape 1:</strong> Choisir le type
+                      ✓ <strong>Étape 1:</strong> Choisir le type de participation
                     </p>
                     <p>
-                      → <strong>Étape 2:</strong> Uploader preuve paiement
+                      → <strong>Étape 2:</strong> Uploader la preuve du paiement
                     </p>
                     <p>
-                      → <strong>Étape 3:</strong> Validation par admin
+                      → <strong>Étape 3:</strong> Validation par l'admin
                     </p>
                   </div>
                 </CardContent>

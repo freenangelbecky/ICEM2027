@@ -144,7 +144,7 @@ export async function GET(request: NextRequest) {
       .fontSize(12)
       .fillColor("#1e40af")
       .font("Regular")
-      .text("Third International Conference in Economics and Managemen", {
+      .text("Third International Conference in Economics and Management", {
         align: "center",
       })
       .fontSize(11)
@@ -202,7 +202,7 @@ export async function GET(request: NextRequest) {
       .font("Regular")
       .text(" which will take place on ", justifiedText({ continued: true }))
       .font("Bold")
-      .text("April 11, 12, and 13, 2025, in Djerba, Tunisia.")
+      .text("April 11, 12 and 13, 2026, in Djerba, Tunisia.")
       .moveDown(1);
 
     // Corps de la lettre - Paragraphe 2
@@ -216,11 +216,11 @@ export async function GET(request: NextRequest) {
       .font("Bold")
       .text(`"${abstract.titre}"`, { continued: true })
       .font("Regular")
-      .text(" has been evaluated and accepted by the scientific committee of the conference.")
+      .text("  has been evaluated and accepted by the scientific committee of the conference.")
       .moveDown(1)
       .font("Regular")
       .text(
-        " We would like to remind you that the deadline for submitting the full paper is ",
+        "We would like to remind you that the deadline for submitting the full paper is ",
         justifiedText({ continued: true })
       )
       .font("Bold")
@@ -247,11 +247,11 @@ export async function GET(request: NextRequest) {
     
 
     //Signature
-    doc
+   /* doc
       .fontSize(11)
       .font("Bold")
       .text("Signature", 350)
-      .moveDown(2)
+      .moveDown(2)*/
 
 
     try {

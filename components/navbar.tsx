@@ -35,7 +35,7 @@ export function Navbar({ role }: NavbarProps) {
     { href: "/participant/dashboard", label: "Tableau de bord" },
     { href: "/call-for-papers", label: "Appel à communication" },
     { href: "/participant/submit-paper", label: "Soumission" },
-   // { href: "/register-event", label: "Inscription" },
+    { href: "/register-event", label: "Inscription" },
     { href: "/program", label: "Programme" },
     { href: "/location", label: "Localisation" },
     { href: "/participant/profile", label: "Mon profil" },

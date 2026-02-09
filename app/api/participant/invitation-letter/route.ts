@@ -198,7 +198,7 @@ export async function GET(request: NextRequest) {
       )
       .font("Bold")
       .text(
-        "\"Les modèles de développement durable à L'épreuve des crises : L'intelligence artificielle, un levier d'adaptation et de transition\"",
+        "\"Les modèles de développement durable à l'épreuve des crises : l'intelligence artificielle, un levier d'adaptation et de transition\"",
         { continued: true }
       )
       .font("Regular")
@@ -275,11 +275,11 @@ export async function GET(request: NextRequest) {
 
    
     // Signature
-    doc
+  /*  doc
       .fontSize(11)
       .font("Bold")
       .text("Signature", 350)
-      .moveDown(0.5)
+      .moveDown(0.5) */
       
     try {
       const cachetBuffer = Buffer.from(
