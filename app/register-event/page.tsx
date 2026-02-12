@@ -257,7 +257,7 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
             className="flex-1"
             onClick={() => setRoomType("double")}
           >
-            Chambre double (incluse)
+            Chambre double (partagée avec un(e) autre participant(e))
           </Button>
           <Button
             type="button"

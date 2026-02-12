@@ -144,6 +144,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
                     <div style="background: #dbeafe; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6; margin: 20px 0;">
                       <h3 style="color: #1e40af; margin: 0 0 15px 0; font-size: 16px;">📋 Prochaines étapes</h3>
                       <ol style="color: #1e3a8a; margin: 0; padding-left: 20px; line-height: 1.8;">
+                        <li>Connectez-vous à votre espace participant</li>
                         <li>Téléchargez votre lettre d'acceptation depuis votre espace</li>
                         <li>Finalisez votre inscription au colloque</li>
                         <li>Préparez votre présentation (15-20 minutes)</li>
@@ -173,7 +174,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
                     </p>
                     <p style="margin: 10px 0 0 0; font-size: 13px; color: #9ca3af;">
                       Unité de Recherche 3E - ISG Gabès<br>
-                      <a href="mailto:colloque3eisgg@gmail.com" style="color: #3b82f6; text-decoration: none;">colloque3eisgg@gmail.com</a>
+                      <a href="mailto:3e.colloque2025@gmail.com" style="color: #3b82f6; text-decoration: none;">colloque3eisgg@gmail.com</a>
                     </p>
                   </div>
                 </div>
@@ -263,7 +264,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
                     </p>
                     <p style="margin: 10px 0 0 0; font-size: 13px; color: #9ca3af;">
                       Unité de Recherche 3E - ISG Gabès<br>
-                      <a href="mailto:colloque3eisgg@gmail.com" style="color: #3b82f6; text-decoration: none;">colloque3eisgg@gmail.com</a>
+                      <a href="mailto:3e.colloque2025@gmail.com" style="color: #3b82f6; text-decoration: none;">colloque3eisgg@gmail.com</a>
                     </p>
                   </div>
                 </div>

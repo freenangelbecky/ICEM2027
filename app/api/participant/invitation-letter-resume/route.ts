@@ -290,7 +290,7 @@ export async function GET(request: NextRequest) {
         { align: "center", width: doc.page.width - 40 }
       )
       .text(
-        "Email : colloque3eisgg@gmail.com | Site : https://colloque3e2026.vercel.app",
+        "Email : 3e.colloque2025@gmail.com | Site : https://colloque3e2026.vercel.app",
         20,
         doc.page.height - 50,
         { align: "center", width: doc.page.width - 40 }
