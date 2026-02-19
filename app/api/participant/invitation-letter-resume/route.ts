@@ -38,15 +38,34 @@ export async function GET(request: NextRequest) {
 
     const { data: abstract, error } = await supabaseAdmin
       .from("abstracts")
-      .select("id, titre, status, updated_at, user_id")
+      .select("id, titre, status, updated_at, user_id, coauthors")
       .eq("id", abstractId)
-      .eq("user_id", user.id)
       .single();
 
     if (error || !abstract) {
       return NextResponse.json(
         { message: "Résumé introuvable" },
         { status: 404 }
+      );
+    }
+
+    // Vérifier si l'utilisateur est l'auteur principal OU dans la liste des coauthors
+    const isMainAuthor = abstract.user_id === user.id;
+    
+    let isCoauthor = false;
+    const coauthorsList = abstract.coauthors || [];
+    
+    if (Array.isArray(coauthorsList) && coauthorsList.length > 0) {
+      // Comparer par email (sensible à la casse)
+      isCoauthor = coauthorsList.some((author: any) => 
+        author?.email?.toLowerCase() === user.email?.toLowerCase()
+      );
+    }
+
+    if (!isMainAuthor && !isCoauthor) {
+      return NextResponse.json(
+        { message: "Non autorisé" },
+        { status: 403 }
       );
     }
 
@@ -203,7 +222,7 @@ export async function GET(request: NextRequest) {
       .font("Regular")
       .text(" qui se tiendra les ", justifiedText({ continued: true }))
       .font("Bold")
-      .text("10, 11 et 12 Avril 2026 à Djerba.")
+      .text("10, 11 et 12 Avril 2026 à Djerba, Tunisie.")
       .moveDown(1);
 
     // Corps de la lettre - Paragraphe 2
