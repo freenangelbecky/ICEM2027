@@ -100,7 +100,7 @@ export async function GET(request: NextRequest) {
       size: "A4",
       margins: { top: 40, bottom: 40, left: 80, right: 80 },
       info: {
-        Title: `Acceptance letter - ${user.prenom} ${user.nom}`,
+        Title: `Acceptance letter`,
         Author: "Colloque International 3E",
         Subject: `Acceptance for abstract: ${abstract.titre}`,
         Creator: "Colloque 3E - ISG Gabès",
@@ -186,7 +186,7 @@ export async function GET(request: NextRequest) {
         })}`,
         { align: "right" }
       )
-      .moveDown(2);
+      .moveDown(3);
 
     // Titre de la lettre
     doc
@@ -196,12 +196,25 @@ export async function GET(request: NextRequest) {
       .text("ACCEPTANCE LETTER", { align: "center", underline: true })
       .moveDown(3);
 
-    // Destinataire
+    // Destinataire - Inclure les co-auteurs si présents
+    let recipientText = `Ms/Mr. ${user.prenom} ${user.nom}`;
+    
+    if (Array.isArray(abstract.coauthors) && abstract.coauthors.length > 0) {
+      const coauthorNames = abstract.coauthors
+        .map((author: any) => author?.name || author?.email || "")
+        .filter((name: string) => name !== "")
+        .join(", ");
+      
+      if (coauthorNames) {
+        recipientText += `, ${coauthorNames}`;
+      }
+    }
+
     doc
       .fontSize(11)
       .fillColor("#1f2937")
       .font("Bold")
-      .text(`Ms/Mr. ${user.prenom} ${user.nom},`)
+      .text(`${recipientText},`)
       .moveDown(1.5);
 
     // Corps de la lettre - Paragraphe 1
@@ -233,9 +246,9 @@ export async function GET(request: NextRequest) {
         justifiedText({ continued: true })
       )
       .font("Bold")
-      .text(`"${abstract.titre}"`, { continued: true })
+      .text(`"${abstract.titre}" `, { continued: true })
       .font("Regular")
-      .text("  has been evaluated and accepted by the scientific committee of the conference.")
+      .text(" has been evaluated and accepted by the scientific committee of the conference.")
       .moveDown(1)
       .font("Regular")
       .text(

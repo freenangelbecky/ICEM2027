@@ -100,7 +100,7 @@ export async function GET(request: NextRequest) {
       size: "A4",
       margins: { top: 40, bottom: 40, left: 80, right: 80 },
       info: {
-        Title: `Lettre d'acceptation - ${user.prenom} ${user.nom}`,
+        Title: `Lettre d'acceptation`,
         Author: "Colloque International 3E",
         Subject: `Acceptation pour résumé: ${abstract.titre}`,
         Creator: "Colloque 3E - ISG Gabès",
@@ -187,7 +187,7 @@ export async function GET(request: NextRequest) {
         })}`,
         { align: "right" }
       )
-      .moveDown(2);
+      .moveDown(3);
 
     // Titre de la lettre
     doc
@@ -197,12 +197,25 @@ export async function GET(request: NextRequest) {
       .text("LETTRE D'ACCEPTATION", { align: "center", underline: true })
       .moveDown(3);
 
-    // Destinataire
+    // Destinataire - Inclure les co-auteurs si présents
+    let recipientText = `Mme/M. ${user.prenom} ${user.nom}`;
+    
+    if (Array.isArray(abstract.coauthors) && abstract.coauthors.length > 0) {
+      const coauthorNames = abstract.coauthors
+        .map((author: any) => author?.name || author?.email || "")
+        .filter((name: string) => name !== "")
+        .join(", ");
+      
+      if (coauthorNames) {
+        recipientText += `, ${coauthorNames}`;
+      }
+    }
+
     doc
       .fontSize(11)
       .fillColor("#1f2937")
       .font("Bold")
-      .text(`Mme/M. ${user.prenom} ${user.nom},`)
+      .text(`${recipientText},`)
       .moveDown(1.5);
 
     // Corps de la lettre - Paragraphe 1
@@ -226,11 +239,14 @@ export async function GET(request: NextRequest) {
       .moveDown(1);
 
     // Corps de la lettre - Paragraphe 2
+    const hasCoauthors = Array.isArray(abstract.coauthors) && abstract.coauthors.length > 0;
     doc
       .fontSize(11)
       .font("Regular")
       .text(
-        "Nous avons le plaisir de vous informer que votre proposition intitulée ",
+        hasCoauthors 
+          ? "Nous avons le plaisir de vous informer que votre proposition collective intitulée "
+          : "Nous avons le plaisir de vous informer que votre proposition intitulée ",
         justifiedText({ continued: true })
       )
       .font("Bold")
@@ -240,7 +256,7 @@ export async function GET(request: NextRequest) {
       .moveDown(1)
       .font("Regular")
       .text(
-        " Nous vous rappelons que la date limite d’envoi des communications est fixée au ",
+        "Nous vous rappelons que la date limite d’envoi des communications est fixée au ",
         justifiedText({ continued: true })
       )
       .font("Bold")

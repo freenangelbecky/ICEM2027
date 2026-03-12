@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
 
     const { data: paper, error } = await supabaseAdmin
       .from("full_papers")
-      .select("id, titre, status, updated_at, user_id, abstract_id")
+      .select("id, titre, status, updated_at, user_id, abstract_id, coauthors, auteur")
       .eq("id", paperId)
       .eq("user_id", user.id)
       .single();
@@ -179,12 +179,25 @@ export async function GET(request: NextRequest) {
     // .text("LETTRE D'ACCEPTATION", { align: "center", underline: true })
     // .moveDown(4)
 
-    // Destinataire
+    // Destinataire - Inclure les co-auteurs si présents
+    let recipientText = `Mme/M. ${user.prenom} ${user.nom}`;
+    
+    if (Array.isArray(paper.coauthors) && paper.coauthors.length > 0) {
+      const coauthorNames = paper.coauthors
+        .map((author: any) => author?.name || author?.email || "")
+        .filter((name: string) => name !== "")
+        .join(", ");
+      
+      if (coauthorNames) {
+        recipientText += `, ${coauthorNames}`;
+      }
+    }
+
     doc
       .fontSize(11)
       .fillColor("#1f2937")
       .font("Bold")
-      .text(`Mme/M. ${user.prenom} ${user.nom},`)
+      .text(`${recipientText},`)
       .moveDown(1.5);
 
     // Corps de la lettre - Paragraphe 1

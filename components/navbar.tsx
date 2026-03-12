@@ -23,8 +23,8 @@ export function Navbar({ role }: NavbarProps) {
   const linksAdmin = [
     { href: "/admin/dashboard", label: "Tableau de bord" },
     { href: "/admin/full-papers", label: "Articles Acceptés" },
-    { href: "/admin/authors", label: "Auteurs" },
-    { href: "/admin/participants-list", label: "Participants" },
+    { href: "/admin/authors", label: "Inscrits au site" },
+    { href: "/admin/participants-list", label: "Inscrits au colloque" },
    // { href: "/admin/call-for-papers", label: "Appel à Communications" },
     { href: "/admin/program", label: "Programme" },
     { href: "/admin/location", label: "Localisation" },

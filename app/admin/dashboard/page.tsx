@@ -400,7 +400,7 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Total participants
+                Total inscrits au site
               </CardTitle>
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
@@ -439,7 +439,7 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Total inscriptions
+                Total inscrits au colloque
               </CardTitle>
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
@@ -452,7 +452,7 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Auteurs
+                Total auteurs
               </CardTitle>
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
