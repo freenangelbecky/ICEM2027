@@ -263,7 +263,7 @@ export async function GET(request: NextRequest) {
         justifiedText({ continued: true })
       )
       .font("Bold")
-      .text(`"${paper.titre}"`, { continued: true })
+      .text(`"${paper.titre} "`, { continued: true })
       .font("Regular")
       .text(" a été évaluée et acceptée par notre comité scientifique.")
       .moveDown(0.5)
@@ -333,7 +333,7 @@ export async function GET(request: NextRequest) {
         IMAGES_BASE64.cachet1.split(",")[1],
         "base64"
       );
-      doc.image(cachetBuffer, 300, doc.page.height - 130, {
+      doc.image(cachetBuffer, 300, doc.page.height - 150, {
         height: 100,
         width: 150,
       });
