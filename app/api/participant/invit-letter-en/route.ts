@@ -76,6 +76,20 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // ✅ CORRECTION : Récupérer les données de l'auteur principal du résumé
+    const { data: mainAuthor, error: authorError } = await supabaseAdmin
+      .from("users")
+      .select("id, prenom, nom")
+      .eq("id", abstract.user_id)
+      .single();
+
+    if (authorError || !mainAuthor) {
+      return NextResponse.json(
+        { message: "Auteur principal introuvable" },
+        { status: 404 }
+      );
+    }
+
     // Charger les polices TTF
     let fontRegularBuffer: Buffer;
     let fontBoldBuffer: Buffer;
@@ -196,8 +210,9 @@ export async function GET(request: NextRequest) {
       .text("ACCEPTANCE LETTER", { align: "center", underline: true })
       .moveDown(3);
 
-    // Destinataire - Inclure les co-auteurs si présents
-    let recipientText = `Ms/Mr. ${user.prenom} ${user.nom}`;
+    // ✅ CORRECTION : Utiliser mainAuthor au lieu de user pour l'auteur principal
+    // Destinataire - Inclure l'auteur principal ET les co-auteurs
+    let recipientText = `Ms/Mr. ${mainAuthor.prenom} ${mainAuthor.nom}`;
     
     if (Array.isArray(abstract.coauthors) && abstract.coauthors.length > 0) {
       const coauthorNames = abstract.coauthors
@@ -238,11 +253,14 @@ export async function GET(request: NextRequest) {
       .moveDown(1);
 
     // Corps de la lettre - Paragraphe 2
+    const hasCoauthors = Array.isArray(abstract.coauthors) && abstract.coauthors.length > 0;
     doc
       .fontSize(11)
       .font("Regular")
       .text(
-        "We are pleased to inform you that your abstract titled ",
+        hasCoauthors
+          ? "We are pleased to inform you that your joint abstract titled "
+          : "We are pleased to inform you that your abstract titled ",
         justifiedText({ continued: true })
       )
       .font("Bold")
@@ -339,7 +357,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse(pdfBuffer, {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="Acceptance_Letter_${user.nom}_${user.prenom}.pdf"`,
+        "Content-Disposition": `attachment; filename="Acceptance_Letter_${mainAuthor.nom}_${mainAuthor.prenom}.pdf"`,
         "Cache-Control": "no-store, no-cache, must-revalidate",
       },
     });

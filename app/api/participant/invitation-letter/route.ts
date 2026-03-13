@@ -41,7 +41,6 @@ export async function GET(request: NextRequest) {
       .from("full_papers")
       .select("id, titre, status, updated_at, user_id, abstract_id, coauthors, auteur")
       .eq("id", paperId)
-      .eq("user_id", user.id)
       .single();
 
     if (error || !paper) {
@@ -51,10 +50,44 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // Vérifier si l'utilisateur est l'auteur principal OU dans la liste des coauthors
+    const isMainAuthor = paper.user_id === user.id;
+    
+    let isCoauthor = false;
+    const coauthorsList = paper.coauthors || [];
+    
+    if (Array.isArray(coauthorsList) && coauthorsList.length > 0) {
+      // Comparer par email (sensible à la casse)
+      isCoauthor = coauthorsList.some((author: any) => 
+        author?.email?.toLowerCase() === user.email?.toLowerCase()
+      );
+    }
+
+    if (!isMainAuthor && !isCoauthor) {
+      return NextResponse.json(
+        { message: "Non autorisé" },
+        { status: 403 }
+      );
+    }
+
     if (paper.status !== "accepte") {
       return NextResponse.json(
         { message: "Article non accepté" },
         { status: 403 }
+      );
+    }
+
+    // ✅ CORRECTION : Récupérer les données de l'auteur principal de l'article
+    const { data: mainAuthor, error: authorError } = await supabaseAdmin
+      .from("users")
+      .select("id, prenom, nom")
+      .eq("id", paper.user_id)
+      .single();
+
+    if (authorError || !mainAuthor) {
+      return NextResponse.json(
+        { message: "Auteur principal introuvable" },
+        { status: 404 }
       );
     }
 
@@ -82,7 +115,7 @@ export async function GET(request: NextRequest) {
       size: "A4",
       margins: { top: 40, bottom: 40, left: 80, right: 80 },
       info: {
-        Title: `Lettre d'acceptation - ${user.prenom} ${user.nom}`,
+        Title: `Lettre d'acceptation - ${mainAuthor.prenom} ${mainAuthor.nom}`,
         Author: "Colloque International 3E",
         Subject: `Acceptation pour article: ${paper.titre}`,
         Creator: "Colloque 3E - ISG Gabès",
@@ -179,8 +212,9 @@ export async function GET(request: NextRequest) {
     // .text("LETTRE D'ACCEPTATION", { align: "center", underline: true })
     // .moveDown(4)
 
-    // Destinataire - Inclure les co-auteurs si présents
-    let recipientText = `Mme/M. ${user.prenom} ${user.nom}`;
+    // ✅ CORRECTION : Utiliser mainAuthor au lieu de user pour l'auteur principal
+    // Destinataire - Inclure l'auteur principal ET les co-auteurs
+    let recipientText = `Mme/M. ${mainAuthor.prenom} ${mainAuthor.nom}`;
     
     if (Array.isArray(paper.coauthors) && paper.coauthors.length > 0) {
       const coauthorNames = paper.coauthors
@@ -234,7 +268,7 @@ export async function GET(request: NextRequest) {
       .text(" a été évaluée et acceptée par notre comité scientifique.")
       .moveDown(0.5)
       .text(
-        "Afin de confirmer votre participation et de procéder à l’inscription, nous vous prions d’effectuer le paiement des frais d’inscription.",
+        "Afin de confirmer votre participation et de procéder à l'inscription, nous vous prions d'effectuer le paiement des frais d'inscription.",
       { lineGap: 4 })
       .moveDown(0.5)
       .text(
@@ -262,7 +296,7 @@ export async function GET(request: NextRequest) {
       .text("Informations utiles :")
       .font("Regular")
       .text(
-        "   •	Bon de commande au nom de l’Association Gabès action. Visa de création n° : 1308634/s\n   •	Par virement bancaire au compte",
+        "   •	Bon de commande au nom de l'Association Gabès action. Visa de création n° : 1308634/s\n   •	Par virement bancaire au compte",
       { lineGap: 4 })
       .moveDown(0.5);
     try {
@@ -347,7 +381,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse(pdfBuffer, {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="Lettre_Acceptation_${user.nom}_${user.prenom}.pdf"`,
+        "Content-Disposition": `attachment; filename="Lettre_Acceptation_${mainAuthor.nom}_${mainAuthor.prenom}.pdf"`,
         "Cache-Control": "no-store, no-cache, must-revalidate",
       },
     });

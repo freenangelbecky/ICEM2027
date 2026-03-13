@@ -76,6 +76,20 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // ✅ CORRECTION : Récupérer les données de l'auteur principal du résumé
+    const { data: mainAuthor, error: authorError } = await supabaseAdmin
+      .from("users")
+      .select("id, prenom, nom")
+      .eq("id", abstract.user_id)
+      .single();
+
+    if (authorError || !mainAuthor) {
+      return NextResponse.json(
+        { message: "Auteur principal introuvable" },
+        { status: 404 }
+      );
+    }
+
     // Charger les polices TTF
     let fontRegularBuffer: Buffer;
     let fontBoldBuffer: Buffer;
@@ -197,8 +211,9 @@ export async function GET(request: NextRequest) {
       .text("LETTRE D'ACCEPTATION", { align: "center", underline: true })
       .moveDown(3);
 
-    // Destinataire - Inclure les co-auteurs si présents
-    let recipientText = `Mme/M. ${user.prenom} ${user.nom}`;
+    // ✅ CORRECTION : Utiliser mainAuthor au lieu de user pour l'auteur principal
+    // Destinataire - Inclure l'auteur principal ET les co-auteurs
+    let recipientText = `Mme/M. ${mainAuthor.prenom} ${mainAuthor.nom}`;
     
     if (Array.isArray(abstract.coauthors) && abstract.coauthors.length > 0) {
       const coauthorNames = abstract.coauthors
@@ -256,14 +271,14 @@ export async function GET(request: NextRequest) {
       .moveDown(1)
       .font("Regular")
       .text(
-        "Nous vous rappelons que la date limite d’envoi des communications est fixée au ",
+        "Nous vous rappelons que la date limite d'envoi des communications est fixée au ",
         justifiedText({ continued: true })
       )
       .font("Bold")
       .text("15 mars 2026", justifiedText({ continued: true }))
       .font("Regular")
       .text(
-        " et l’acceptation finale des communications est prévue pour le ",
+        " et l'acceptation finale des communications est prévue pour le ",
         justifiedText({ continued: true })
       )
       .font("Bold")
@@ -344,7 +359,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse(pdfBuffer, {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="Lettre_Acceptation_${user.nom}_${user.prenom}.pdf"`,
+        "Content-Disposition": `attachment; filename="Lettre_Acceptation_${mainAuthor.nom}_${mainAuthor.prenom}.pdf"`,
         "Cache-Control": "no-store, no-cache, must-revalidate",
       },
     });
