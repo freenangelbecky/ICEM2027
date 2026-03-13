@@ -263,7 +263,7 @@ export async function GET(request: NextRequest) {
         justifiedText({ continued: true })
       )
       .font("Bold")
-      .text(`"${paper.titre} "`, { continued: true })
+      .text(`"${paper.titre}" `, { continued: true })
       .font("Regular")
       .text(" a été évaluée et acceptée par notre comité scientifique.")
       .moveDown(0.5)
