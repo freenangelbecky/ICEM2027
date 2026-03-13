@@ -45,9 +45,8 @@ export default function ParticipantDashboard({
   const [payment, setPayment] = useState<any>(null);
   const [selectedAbstract, setSelectedAbstract] = useState<any>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [downloadingInvitation, setDownloadingInvitation] = useState<
-    number | null
-  >(null);
+  const [downloadingInvitation, setDownloadingInvitation] = useState<number | null>(null);
+  const [downloadingInvitationEn, setDownloadingInvitationEn] = useState<number | null>(null);
   const [downloadingInvitationResume, setDownloadingInvitationResume] =
     useState<number | null>(null);
   const [downloadingInvitationResumeEn, setDownloadingInvitationResumeEn] =
@@ -229,10 +228,60 @@ console.log("📡 Status:", response.status)
     } catch (error: any) {
       console.error("Erreur complète:", error);
       alert(
-        `Impossible de télécharger la lettre d'invitation: ${error.message}`
+        `Impossible de télécharger la lettre d'acceptation: ${error.message}`
       );
     } finally {
       setDownloadingInvitation(null);
+    }
+  };
+  const handleDownloadInvitationEn = async (paperId: number) => {
+    try {
+      setDownloadingInvitationEn(paperId);
+      const token = localStorage.getItem("token");
+      const userData = JSON.parse(localStorage.getItem("user") || "{}");
+
+      console.log("Téléchargement pour paper ID:", paperId);
+
+      // ✅ CHANGEMENT ICI : Utiliser un query parameter au lieu d'un path parameter
+      const response = await fetch(
+        `/api/participant/invit-letter-art-en?paper_id=${paperId}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "X-User-Email": userData.email,
+          },
+        }
+      );
+
+      console.log("Response status:", response.status);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Erreur response:", errorText);
+        throw new Error(`Erreur ${response.status}: ${errorText}`);
+      }
+
+      const blob = await response.blob();
+      console.log("Blob reçu, taille:", blob.size, "type:", blob.type);
+
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Acceptance_Letter.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      console.log("Téléchargement réussi!");
+    } catch (error: any) {
+      console.error("Erreur complète:", error);
+      alert(
+        `Impossible de télécharger la lettre d'acceptation: ${error.message}`
+      );
+    } finally {
+      setDownloadingInvitationEn(null);
     }
   };
   const handleDownloadInvitationResume = async (resumeId: number) => {
@@ -279,7 +328,7 @@ console.log("📡 Status:", response.status)
     } catch (error: any) {
       console.error("Erreur complète:", error);
       alert(
-        `Impossible de télécharger la lettre d'invitation: ${error.message}`
+        `Impossible de télécharger la lettre d'acceptation: ${error.message}`
       );
     } finally {
       setDownloadingInvitationResume(null);
@@ -330,7 +379,7 @@ console.log("📡 Status:", response.status)
     } catch (error: any) {
       console.error("Erreur complète:", error);
       alert(
-        `Impossible de télécharger la lettre d'invitation: ${error.message}`
+        `Impossible de télécharger la lettre d'acceptation: ${error.message}`
       );
     } finally {
       setDownloadingInvitationResumeEn(null);
@@ -636,7 +685,7 @@ console.log("📡 Status:", response.status)
                                 {downloadingInvitationResumeEn === resume.id ? (
                                   <>
                                     <Download className="h-4 w-4 mr-1 animate-pulse" />
-                                    Téléchargement...
+                                    Downloading...
                                   </>
                                 ) : (
                                   <>
@@ -792,6 +841,29 @@ console.log("📡 Status:", response.status)
                                   <>
                                     <Download className="h-4 w-4 mr-1" />
                                     Lettre d'acceptation
+                                  </>
+                                )}
+                              </Button>
+                            )}
+                            {paper.status === "accepte" && (
+                              <Button
+                                size="sm"
+                                variant="default"
+                                className="bg-blue-600 hover:bg-blue-700"
+                                onClick={() =>
+                                  handleDownloadInvitationEn(paper.id)
+                                }
+                                disabled={downloadingInvitationEn === paper.id}
+                              >
+                                {downloadingInvitationEn === paper.id ? (
+                                  <>
+                                    <Download className="h-4 w-4 mr-1 animate-pulse" />
+                                    Downloading...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Download className="h-4 w-4 mr-1" />
+                                    Acceptance Letter
                                   </>
                                 )}
                               </Button>

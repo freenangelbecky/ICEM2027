@@ -177,7 +177,7 @@ export async function GET(request: NextRequest) {
     doc
       .fontSize(12)
       .fillColor("#1e40af")
-      .font("Regular")
+      .font("Bold")
       .text("Colloque International en Économie et Gestion", {
         align: "center",
       })
@@ -251,7 +251,7 @@ export async function GET(request: NextRequest) {
       .font("Regular")
       .text(" qui se tiendra les ", justifiedText({ continued: true }))
       .font("Bold")
-      .text("10, 11 et 12 Avril 2026 à Djerba.")
+      .text("10, 11 et 12 Avril 2026 à Djerba, Tunisia.")
       .moveDown(0.5);
 
     // Corps de la lettre - Paragraphe 2
