@@ -261,8 +261,8 @@ export async function GET(request: NextRequest) {
       .font("Regular")
       .text(
         hasCoauthors
-          ? "We are pleased to inform you that your joint abstract titled "
-          : "We are pleased to inform you that your abstract titled ",
+          ? "We are pleased to inform you that your joint paper titled "
+          : "We are pleased to inform you that your paper titled ",
         justifiedText({ continued: true })
       )
       .font("Bold")
@@ -303,14 +303,14 @@ export async function GET(request: NextRequest) {
       { lineGap: 4 })
       .moveDown(0.5);
     try {
-      const ribBuffer = Buffer.from(IMAGES_BASE64.rib_en.split(",")[1], "base64");
+      const ribBuffer = Buffer.from(IMAGES_BASE64.ribb.split(",")[1], "base64");
       doc
         .image(ribBuffer, 150, doc.y, {
-          height: 55,
-          width: 250,
+          height: 70,
+          width: 280,
           align: "center",
         })
-        .moveDown(6);
+        .moveDown(7);
     } catch (imgError) {
       console.warn("Image non trouvée:", imgError);
     }

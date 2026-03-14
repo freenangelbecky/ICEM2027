@@ -85,6 +85,12 @@ export default function HomePage() {
       titre:
         "Directeur du Centre pour l'énergie durable et le développement économique (SEED), Université des sciences et technologies du Golfe, Koweït",
     },
+    {
+      photo: "/Mc_Hadj.png",
+      nom: "Mc. Hadj Nekka",
+      titre:
+        'Maitre de conférences HC échelon exceptionnel en sciences de gestion, université d\'Angers, France Rédacteur en chef de la Revue internationale des sciences de l\'organisation "RISO" ',
+    },
   ];
 
   const inviteH = [
@@ -616,11 +622,11 @@ export default function HomePage() {
           <h3 className="text-2xl font-bold text-center mb-8" id="invites">
             Keynote speakers
           </h3>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-4 gap-6">
             {invites.map((invite, index) => (
               <Card key={index}>
                 <CardHeader>
-                  <div className="w-32 h-32 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden">
+                  <div className="w-28 h-28 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden">
                     <img src={invite.photo} alt={invite.nom} />
                   </div>
                   <CardTitle className="text-center">{invite.nom}</CardTitle>

@@ -6,10 +6,9 @@ const images = {
   logoIsg: 'public/logo-isg.jpg',
   logo3e: 'public/logo-3e.png',
   cachet: 'public/cachet.png',
-  rib: 'public/rib.png',
+  ribb: 'public/ribb.png',
   fees: 'public/fees.png',
   cachet1: 'public/cachet1.png',
-  rib_en: 'public/rib-en.png',
   fees_en: 'public/fees-en.png',
 };
 
