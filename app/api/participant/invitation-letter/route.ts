@@ -214,12 +214,15 @@ export async function GET(request: NextRequest) {
     // .moveDown(4)
 
     // ✅ CORRECTION : Utiliser mainAuthor au lieu de user pour l'auteur principal
-    // Destinataire - Inclure l'auteur principal ET les co-auteurs
-    let recipientText = `Mme/M. ${mainAuthor.prenom} ${mainAuthor.nom}`;
+    // Destinataire - Inclure l'auteur principal ET les co-auteurs (NOMS EN MAJUSCULES)
+    let recipientText = `Mme/M. ${mainAuthor.prenom} ${mainAuthor.nom.toUpperCase()}`;
     
     if (Array.isArray(paper.coauthors) && paper.coauthors.length > 0) {
       const coauthorNames = paper.coauthors
-        .map((author: any) => author?.name || author?.email || "")
+        .map((author: any) => {
+          const name = author?.name || author?.email || "";
+          return name ? name.toUpperCase() : "";
+        })
         .filter((name: string) => name !== "")
         .join(", ");
       

@@ -35,6 +35,167 @@ function verifyAdminToken(request: NextRequest) {
   }
 }
 
+// ✅ Helper pour générer l'email d'acceptation avec le nom du destinataire
+function generateAcceptanceEmailHTML(recipientPrenom: string, recipientNom: string, paperBefore: any, userData: any, siteUrl: string) {
+  return `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f3f4f6;">
+      <div style="max-width: 600px; margin: 40px auto; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden;">
+        
+       <h1 style="color: #10b981; font-size: 24px; margin-bottom: 20px;">
+    📄 Notification d'acceptation
+  </h1>
+  
+        
+        <!-- Content -->
+        <div style="padding: 40px 30px;">
+          <p style="font-size: 16px; color: #1f2937; margin: 0 0 20px 0;">
+            Bonjour <strong>${recipientPrenom} ${recipientNom}</strong>,
+          </p>
+          
+          <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
+            Nous avons le plaisir de vous informer que votre communication a été <strong style="color: #10b981;">acceptée</strong> par notre comité scientifique !
+          </p>
+          
+          <!-- Info Box -->
+          <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; margin: 20px 0;">
+            <h3 style="color: #047857; margin: 0 0 15px 0; font-size: 16px;">📄 Détails de votre communication</h3>
+            <p style="margin: 5px 0; color: #065f46;"><strong>Titre :</strong> ${paperBefore.titre}</p>
+            <p style="margin: 5px 0; color: #065f46;"><strong>Auteur principal :</strong> ${userData.prenom} ${userData.nom}</p>
+            <p style="margin: 5px 0; color: #065f46;"><strong>Institution :</strong> ${userData.institution || 'Non spécifiée'}</p>
+            <p style="margin: 5px 0; color: #065f46;"><strong>Date d'acceptation :</strong> ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          </div>
+          
+          <!-- Next Steps -->
+          <div style="background: #dbeafe; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6; margin: 20px 0;">
+            <h3 style="color: #1e40af; margin: 0 0 15px 0; font-size: 16px;">📋 Prochaines étapes</h3>
+            <ol style="color: #1e3a8a; margin: 0; padding-left: 20px; line-height: 1.8;">
+              <li>Connectez-vous à votre espace participant</li>
+              <li>Téléchargez votre lettre d'acceptation depuis votre espace</li>
+              <li>Finalisez votre inscription au colloque</li>
+              <li>Préparez votre présentation (15-20 minutes)</li>
+              <li>Consultez le programme du colloque</li>
+            </ol>
+          </div>
+          
+          
+          <!-- CTA Button -->
+          <div style="text-align: center; margin: 40px 0;">
+            <a href="${siteUrl}/participant/dashboard" 
+               style="display: inline-block; background: #10b981; color: white; padding: 16px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);">
+              📥 Accéder à mon espace
+            </a>
+          </div>
+          
+          <p style="font-size: 14px; color: #6b7280; line-height: 1.6; margin: 30px 0 0 0;">
+            Nous vous remercions pour votre contribution et nous réjouissons de vous accueillir au colloque à Djerba.
+          </p>
+        </div>
+        
+        <!-- Footer -->
+        <div style="background: #f9fafb; padding: 30px; text-align: center; border-top: 1px solid #e5e7eb;">
+          <p style="margin: 0 0 10px 0; font-size: 14px; color: #6b7280;">
+            <strong>Colloque International en Économie et Gestion</strong><br>
+            3ème Édition - 10-12 Avril 2026, Djerba, Tunisie
+          </p>
+          <p style="margin: 10px 0 0 0; font-size: 13px; color: #9ca3af;">
+            Unité de Recherche 3E - ISG Gabès<br>
+            <a href="mailto:3e.colloque2025@gmail.com" style="color: #3b82f6; text-decoration: none;">colloque3eisgg@gmail.com</a>
+          </p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `
+}
+
+// ✅ Helper pour générer l'email de refus avec le nom du destinataire
+function generateRejectionEmailHTML(recipientPrenom: string, recipientNom: string, paperBefore: any, userData: any, siteUrl: string) {
+  return `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f3f4f6;">
+      <div style="max-width: 600px; margin: 40px auto; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden;">
+        
+        <h1 style="color: #10b981; font-size: 24px; margin-bottom: 20px;">
+    📄 Notification de refus
+  </h1>
+        
+        <!-- Content -->
+        <div style="padding: 40px 30px;">
+          <p style="font-size: 16px; color: #1f2937; margin: 0 0 20px 0;">
+            Bonjour <strong>${recipientPrenom} ${recipientNom}</strong>,
+          </p>
+          
+          <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
+            Nous vous remercions d'avoir soumis votre communication pour le Colloque International en Économie et Gestion - 3ème Édition.
+          </p>
+          
+          <!-- Info Box -->
+          <div style="background: #f9fafb; padding: 20px; border-radius: 8px; border-left: 4px solid #6b7280; margin: 20px 0;">
+            <h3 style="color: #374151; margin: 0 0 15px 0; font-size: 16px;">📄 Votre communication</h3>
+            <p style="margin: 5px 0; color: #4b5563;"><strong>Titre :</strong> ${paperBefore.titre}</p>
+            <p style="margin: 5px 0; color: #4b5563;"><strong>Auteur principal :</strong> ${userData.prenom} ${userData.nom}</p>
+            <p style="margin: 5px 0; color: #4b5563;"><strong>Institution :</strong> ${userData.institution || 'Non spécifiée'}</p>
+          </div>
+          
+          <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 20px 0;">
+            Après évaluation approfondie par notre comité scientifique, nous avons le regret de vous informer que votre communication <strong>n'a pas été retenue</strong> pour publication dans les actes du colloque.
+          </p>
+          
+          <div style="background: #fef3c7; padding: 20px; border-radius: 8px; border-left: 4px solid #f59e0b; margin: 20px 0;">
+            <p style="color: #92400e; margin: 0; font-size: 14px; line-height: 1.6;">
+              ℹ️ Cette décision ne reflète en rien la qualité de votre recherche. Le comité scientifique a dû faire des choix difficiles en raison du nombre élevé de soumissions et des exigences éditoriales des actes.
+            </p>
+          </div>
+          
+          <div style="background: #eff6ff; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6; margin: 20px 0;">
+            <h3 style="color: #1e40af; margin: 0 0 10px 0; font-size: 15px;">💡 Suggestions</h3>
+            <ul style="color: #1e3a8a; margin: 0; padding-left: 20px; line-height: 1.8;">
+              <li>Nous vous encourageons à participer aux futures éditions</li>
+              <li>Vous pouvez assister au colloque en tant qu'auditeur libre</li>
+            </ul>
+          </div>
+          
+          <!-- CTA Button -->
+          <div style="text-align: center; margin: 40px 0;">
+            <a href="${siteUrl}/participant/dashboard" 
+               style="display: inline-block; background: #3b82f6; color: white; padding: 16px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);">
+              Accéder à mon espace
+            </a>
+          </div>
+          
+          <p style="font-size: 14px; color: #6b7280; line-height: 1.6; margin: 30px 0 0 0;">
+            Nous vous remercions pour votre intérêt et vous souhaitons beaucoup de succès dans vos projets de recherche futurs.
+          </p>
+        </div>
+        
+        <!-- Footer -->
+        <div style="background: #f9fafb; padding: 30px; text-align: center; border-top: 1px solid #e5e7eb;">
+          <p style="margin: 0 0 10px 0; font-size: 14px; color: #6b7280;">
+            <strong>Colloque International en Économie et Gestion</strong><br>
+            3ème Édition - 10-12 Avril 2026, Djerba, Tunisie
+          </p>
+          <p style="margin: 10px 0 0 0; font-size: 13px; color: #9ca3af;">
+            Unité de Recherche 3E - ISG Gabès<br>
+            <a href="mailto:3e.colloque2025@gmail.com" style="color: #3b82f6; text-decoration: none;">colloque3eisgg@gmail.com</a>
+          </p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `
+}
+
 export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
   try {
     console.log("[v0] PATCH request received for paper update")
@@ -58,7 +219,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     // Récupérer les informations de l'article AVANT la mise à jour
     const { data: paperBefore, error: paperFetchError } = await supabaseAdmin
       .from("full_papers")
-      .select("titre, user_id, status")
+      .select("titre, user_id, status, coauthors")
       .eq("id", paperId)
       .single()
 
@@ -78,6 +239,31 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       console.error("[v0] User not found:", userError)
       return NextResponse.json({ message: "Utilisateur non trouvé" }, { status: 404 })
     }
+
+    // ✅ Construire la liste complète des destinataires avec leurs noms
+    const recipients: { email: string; prenom: string; nom: string }[] = [
+      {
+        email: userData.email,
+        prenom: userData.prenom,
+        nom: userData.nom,
+      },
+    ]
+
+    // Ajouter les co-auteurs
+    if (Array.isArray(paperBefore.coauthors) && paperBefore.coauthors.length > 0) {
+      const validCoauthors = paperBefore.coauthors.filter(
+        (author: any) => author?.email && author.email.trim() !== ""
+      )
+      validCoauthors.forEach((author: any) => {
+        recipients.push({
+          email: author.email,
+          prenom: author.prenom || author.name?.split(" ")[0] || "Collègue",
+          nom: author.nom || author.name?.split(" ").slice(1).join(" ") || "",
+        })
+      })
+    }
+
+    console.log("[v0] Recipients for email:", recipients.map((r) => r.email))
 
     // Mettre à jour le status de l'article
     const { data, error } = await supabaseAdmin
@@ -100,180 +286,50 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       try {
         const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
         
-        // Email pour ACCEPTATION
-        if (status === 'accepte') {
-          await transporter.sendMail({
-            from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
-            to: userData.email,
-            subject: `Notification d'acceptation`,
-            html: `
-              <!DOCTYPE html>
-              <html>
-              <head>
-                <meta charset="utf-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0">
-              </head>
-              <body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f3f4f6;">
-                <div style="max-width: 600px; margin: 40px auto; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden;">
-                  
-                 <h1 style="color: #10b981; font-size: 24px; margin-bottom: 20px;">
-              📄 Notification d'acceptation
-            </h1>
+        // ✅ Envoyer un email PERSONNALISÉ à chaque destinataire
+        for (const recipient of recipients) {
+          try {
+            if (status === 'accepte') {
+              const emailHTML = generateAcceptanceEmailHTML(
+                recipient.prenom,
+                recipient.nom,
+                paperBefore,
+                userData,
+                siteUrl
+              )
+              
+              await transporter.sendMail({
+                from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
+                to: recipient.email,
+                subject: `Notification d'acceptation`,
+                html: emailHTML,
+              })
+
+              console.log(`📧 [PAPER] ✅ Email d'acceptation envoyé à ${recipient.prenom} ${recipient.nom} (${recipient.email})`)
+            }
             
-                  
-                  <!-- Content -->
-                  <div style="padding: 40px 30px;">
-                    <p style="font-size: 16px; color: #1f2937; margin: 0 0 20px 0;">
-                      Bonjour <strong>${userData.prenom} ${userData.nom}</strong>,
-                    </p>
-                    
-                    <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
-                      Nous avons le plaisir de vous informer que votre communication a été <strong style="color: #10b981;">acceptée</strong> par notre comité scientifique !
-                    </p>
-                    
-                    <!-- Info Box -->
-                    <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; margin: 20px 0;">
-                      <h3 style="color: #047857; margin: 0 0 15px 0; font-size: 16px;">📄 Détails de votre communication</h3>
-                      <p style="margin: 5px 0; color: #065f46;"><strong>Titre :</strong> ${paperBefore.titre}</p>
-                      <p style="margin: 5px 0; color: #065f46;"><strong>Auteur :</strong> ${userData.prenom} ${userData.nom}</p>
-                      <p style="margin: 5px 0; color: #065f46;"><strong>Institution :</strong> ${userData.institution || 'Non spécifiée'}</p>
-                      <p style="margin: 5px 0; color: #065f46;"><strong>Date d'acceptation :</strong> ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                    </div>
-                    
-                    <!-- Next Steps -->
-                    <div style="background: #dbeafe; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6; margin: 20px 0;">
-                      <h3 style="color: #1e40af; margin: 0 0 15px 0; font-size: 16px;">📋 Prochaines étapes</h3>
-                      <ol style="color: #1e3a8a; margin: 0; padding-left: 20px; line-height: 1.8;">
-                        <li>Connectez-vous à votre espace participant</li>
-                        <li>Téléchargez votre lettre d'acceptation depuis votre espace</li>
-                        <li>Finalisez votre inscription au colloque</li>
-                        <li>Préparez votre présentation (15-20 minutes)</li>
-                        <li>Consultez le programme du colloque</li>
-                      </ol>
-                    </div>
-                    
-                    
-                    <!-- CTA Button -->
-                    <div style="text-align: center; margin: 40px 0;">
-                      <a href="${siteUrl}/participant/dashboard" 
-                         style="display: inline-block; background: #10b981; color: white; padding: 16px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);">
-                        📥 Accéder à mon espace
-                      </a>
-                    </div>
-                    
-                    <p style="font-size: 14px; color: #6b7280; line-height: 1.6; margin: 30px 0 0 0;">
-                      Nous vous remercions pour votre contribution et nous réjouissons de vous accueillir au colloque à Djerba.
-                    </p>
-                  </div>
-                  
-                  <!-- Footer -->
-                  <div style="background: #f9fafb; padding: 30px; text-align: center; border-top: 1px solid #e5e7eb;">
-                    <p style="margin: 0 0 10px 0; font-size: 14px; color: #6b7280;">
-                      <strong>Colloque International en Économie et Gestion</strong><br>
-                      3ème Édition - 10-12 Avril 2026, Djerba, Tunisie
-                    </p>
-                    <p style="margin: 10px 0 0 0; font-size: 13px; color: #9ca3af;">
-                      Unité de Recherche 3E - ISG Gabès<br>
-                      <a href="mailto:3e.colloque2025@gmail.com" style="color: #3b82f6; text-decoration: none;">colloque3eisgg@gmail.com</a>
-                    </p>
-                  </div>
-                </div>
-              </body>
-              </html>
-            `,
-          })
+            if (status === 'refuse') {
+              const emailHTML = generateRejectionEmailHTML(
+                recipient.prenom,
+                recipient.nom,
+                paperBefore,
+                userData,
+                siteUrl
+              )
+              
+              await transporter.sendMail({
+                from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
+                to: recipient.email,
+                subject: `Notification de refus`,
+                html: emailHTML,
+              })
 
-          console.log(`📧 [PAPER] ✅ Email d'acceptation envoyé à ${userData.email}`)
-        }
-        
-        // Email pour REFUS
-        if (status === 'refuse') {
-          await transporter.sendMail({
-            from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
-            to: userData.email,
-            subject: `Notification de refus`,
-            html: `
-              <!DOCTYPE html>
-              <html>
-              <head>
-                <meta charset="utf-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0">
-              </head>
-              <body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f3f4f6;">
-                <div style="max-width: 600px; margin: 40px auto; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden;">
-                  
-                  <h1 style="color: #10b981; font-size: 24px; margin-bottom: 20px;">
-              📄 Notification de refus
-            </h1>
-                  
-                  <!-- Content -->
-                  <div style="padding: 40px 30px;">
-                    <p style="font-size: 16px; color: #1f2937; margin: 0 0 20px 0;">
-                      Bonjour <strong>${userData.prenom} ${userData.nom}</strong>,
-                    </p>
-                    
-                    <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
-                      Nous vous remercions d'avoir soumis votre communication pour le Colloque International en Économie et Gestion - 3ème Édition.
-                    </p>
-                    
-                    <!-- Info Box -->
-                    <div style="background: #f9fafb; padding: 20px; border-radius: 8px; border-left: 4px solid #6b7280; margin: 20px 0;">
-                      <h3 style="color: #374151; margin: 0 0 15px 0; font-size: 16px;">📄 Votre communication</h3>
-                      <p style="margin: 5px 0; color: #4b5563;"><strong>Titre :</strong> ${paperBefore.titre}</p>
-                      <p style="margin: 5px 0; color: #4b5563;"><strong>Auteur :</strong> ${userData.prenom} ${userData.nom}</p>
-                      <p style="margin: 5px 0; color: #4b5563;"><strong>Institution :</strong> ${userData.institution || 'Non spécifiée'}</p>
-                    </div>
-                    
-                    <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 20px 0;">
-                      Après évaluation approfondie par notre comité scientifique, nous avons le regret de vous informer que votre communication <strong>n'a pas été retenue</strong> pour publication dans les actes du colloque.
-                    </p>
-                    
-                    <div style="background: #fef3c7; padding: 20px; border-radius: 8px; border-left: 4px solid #f59e0b; margin: 20px 0;">
-                      <p style="color: #92400e; margin: 0; font-size: 14px; line-height: 1.6;">
-                        ℹ️ Cette décision ne reflète en rien la qualité de votre recherche. Le comité scientifique a dû faire des choix difficiles en raison du nombre élevé de soumissions et des exigences éditoriales des actes.
-                      </p>
-                    </div>
-                    
-                    <div style="background: #eff6ff; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6; margin: 20px 0;">
-                      <h3 style="color: #1e40af; margin: 0 0 10px 0; font-size: 15px;">💡 Suggestions</h3>
-                      <ul style="color: #1e3a8a; margin: 0; padding-left: 20px; line-height: 1.8;">
-
-                        <li>Nous vous encourageons à participer aux futures éditions</li>
-                        <li>Vous pouvez assister au colloque en tant qu'auditeur libre</li>
-                      </ul>
-                    </div>
-                    
-                    <!-- CTA Button -->
-                    <div style="text-align: center; margin: 40px 0;">
-                      <a href="${siteUrl}/participant/dashboard" 
-                         style="display: inline-block; background: #3b82f6; color: white; padding: 16px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);">
-                        Accéder à mon espace
-                      </a>
-                    </div>
-                    
-                    <p style="font-size: 14px; color: #6b7280; line-height: 1.6; margin: 30px 0 0 0;">
-                      Nous vous remercions pour votre intérêt et vous souhaitons beaucoup de succès dans vos projets de recherche futurs.
-                    </p>
-                  </div>
-                  
-                  <!-- Footer -->
-                  <div style="background: #f9fafb; padding: 30px; text-align: center; border-top: 1px solid #e5e7eb;">
-                    <p style="margin: 0 0 10px 0; font-size: 14px; color: #6b7280;">
-                      <strong>Colloque International en Économie et Gestion</strong><br>
-                      3ème Édition - 10-12 Avril 2026, Djerba, Tunisie
-                    </p>
-                    <p style="margin: 10px 0 0 0; font-size: 13px; color: #9ca3af;">
-                      Unité de Recherche 3E - ISG Gabès<br>
-                      <a href="mailto:3e.colloque2025@gmail.com" style="color: #3b82f6; text-decoration: none;">colloque3eisgg@gmail.com</a>
-                    </p>
-                  </div>
-                </div>
-              </body>
-              </html>
-            `,
-          })
-
-          console.log(`📧 [PAPER] ✅ Email de refus envoyé à ${userData.email}`)
+              console.log(`📧 [PAPER] ✅ Email de refus envoyé à ${recipient.prenom} ${recipient.nom} (${recipient.email})`)
+            }
+          } catch (singleEmailError) {
+            console.error(`📧 [PAPER] ❌ Erreur email pour ${recipient.email}:`, (singleEmailError as Error).message)
+            // Continue avec le prochain destinataire même si l'email échoue
+          }
         }
 
       } catch (emailError) {
