@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import jwt from "jsonwebtoken"
 import { supabaseAdmin } from "@/lib/supabase-admin"
 
+
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key"
 
 function verifyToken(request: NextRequest) {
@@ -96,7 +97,13 @@ export async function GET(request: NextRequest) {
 
     console.log("[v0] Total abstracts returned:", enrichedData.length)
 
-    return NextResponse.json(enrichedData)
+    return NextResponse.json(enrichedData, {
+    headers: {
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0',
+    },
+  })
   } catch (error) {
     console.error("[v0] Server error:", error)
     return NextResponse.json({ message: "Erreur serveur" }, { status: 500 })

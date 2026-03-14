@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken"
 import nodemailer from "nodemailer"
 import { supabaseAdmin } from "@/lib/supabase-admin"
 
+
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key"
 
 // Nodemailer pour confirmation

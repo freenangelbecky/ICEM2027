@@ -233,7 +233,15 @@ export async function GET(request: NextRequest) {
       }
     })
 
-    return NextResponse.json(papersWithUrls)
+    return NextResponse.json(papersWithUrls,
+      {
+    headers: {
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0',
+    },
+  }
+    )
 
   } catch (error) {
     console.error(error)

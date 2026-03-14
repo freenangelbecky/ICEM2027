@@ -36,7 +36,13 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ message: "Erreur lors de la récupération" }, { status: 400 })
     }
 
-    return NextResponse.json(data || null)
+    return NextResponse.json(data || null, {
+    headers: {
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0',
+    },
+  })
   } catch (error) {
     console.error("Erreur serveur:", error)
     return NextResponse.json({ message: "Erreur serveur" }, { status: 500 })

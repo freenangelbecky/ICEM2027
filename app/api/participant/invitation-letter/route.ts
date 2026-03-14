@@ -7,6 +7,7 @@ import fs from "fs/promises";
 import { AlignEndHorizontal } from "lucide-react";
 import { IMAGES_BASE64 } from "@/lib/images-base64";
 
+
 const verifyUser = async (request: NextRequest) => {
   const email = request.headers.get("X-User-Email");
   if (!email) return null;
