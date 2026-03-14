@@ -87,9 +87,9 @@ export default function HomePage() {
     },
     {
       photo: "/Mc_Hadj.png",
-      nom: "Mc. Hadj Nekka",
+      nom: "Pr. Hadj Nekka",
       titre:
-        'Maitre de conférences HC échelon exceptionnel en sciences de gestion, université d\'Angers, France Rédacteur en chef de la Revue internationale des sciences de l\'organisation "RISO" ',
+        'Rédacteur en chef de la Revue internationale des sciences de l\'organisation "RISO" ',
     },
   ];
 
