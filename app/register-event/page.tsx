@@ -15,7 +15,7 @@ interface ParticipantDashboardProps {
   children: ReactNode
 }
 
-type TypeKey = "Enseignant-chercheur" | "Doctorant" | "Professionnel"
+type TypeKey = "Enseignant-Chercheur" | "Doctorant" | "Professionnel"
 
 type Tarif = {
   description: string
@@ -24,8 +24,8 @@ type Tarif = {
 }
 
 const tarifs: Record<TypeKey, Tarif> = {
-  "Enseignant-chercheur": {
-    description: "Enseignant-chercheur",
+  "Enseignant-Chercheur": {
+    description: "Enseignant-Chercheur",
     prixResident: 650,
     prixNonResident: 300,
   },
