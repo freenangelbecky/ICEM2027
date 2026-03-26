@@ -74,11 +74,11 @@ const totalReservations = totalParticipants + totalAccompagnateurs
                 </CardTitle>
                 <CardDescription>Participants avec paiement validé</CardDescription>
               </div>
-              <Badge variant="outline" className="text-lg px-3 py-1">
+              {/*<Badge variant="outline" className="text-lg px-3 py-1">
                 {totalParticipants} Total participants
-              </Badge>
+              </Badge>*/}
               <Badge variant="outline" className="text-lg px-3 py-1">
-                {totalReservations} Total réservations
+                 Total réservations : {totalReservations}
               </Badge>
             </div>
             <div className="mt-4">
