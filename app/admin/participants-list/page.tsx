@@ -110,6 +110,9 @@ const totalReservations = totalParticipants + totalAccompagnateurs
                         <h4 className="font-semibold text-lg">
                           {user.prenom} {user.nom} : {user.titre} 
                         </h4>
+                        <h6 className="font-semibold text-sm text-gray-700">
+                         Statut : {participant.statut} - Inscrit le {new Date(participant.date_inscription).toLocaleDateString()}
+                        </h6>
                         <div className="flex flex-col gap-1 mt-2">
                           <div className="flex items-center gap-2 text-sm text-gray-600">
                             <Mail className="h-4 w-4" />

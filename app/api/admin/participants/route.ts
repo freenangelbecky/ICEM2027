@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     const { data: registrations, error: regError } = await supabase
       .from("registrations")
       .select("*")
-      .eq("statut", "validated")
+      //.eq("statut", "validated")
       .order("date_inscription", { ascending: false })
 
     if (regError) {
