@@ -1,0 +1,309 @@
+"use client"
+
+import type React from "react"
+import { useState, useEffect } from "react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
+import { Upload, FileCheck, AlertCircle, CheckCircle, Info, X } from "lucide-react"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { useRouter } from "next/navigation"
+
+interface PaymentModalProps {
+  isOpen: boolean
+  registrationId: string
+  onClose?: () => void
+  onSuccess?: () => void
+}
+
+export function PaymentModal({
+  isOpen,
+  registrationId,
+  onClose,
+  onSuccess,
+}: PaymentModalProps) {
+  const [file, setFile] = useState<File | null>(null)
+  const [typePreuve, setTypePreuve] = useState<"bon_commande" | "recu_virement" | "especes" | "">("")
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
+  const [success, setSuccess] = useState(false)
+  const [registrationInfo, setRegistrationInfo] = useState<any>(null)
+const router = useRouter()
+  // Charger les infos d'inscription quand la modale s'ouvre
+  useEffect(() => {
+    if (isOpen && registrationId) {
+      fetchRegistrationInfo()
+    }
+  }, [isOpen, registrationId])
+
+  const fetchRegistrationInfo = async () => {
+    try {
+      const response = await fetch(`/api/participant/registration?id=${registrationId}`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          "X-User-Email": JSON.parse(localStorage.getItem("user") || "{}").email,
+        },
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setRegistrationInfo(data)
+      }
+    } catch (error) {
+      console.error("Erreur chargement inscription:", error)
+      setError("Impossible de charger les informations d'inscription")
+    }
+  }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const selectedFile = e.target.files[0]
+      if (selectedFile.size > 10 * 1024 * 1024) {
+        setError("Le fichier ne doit pas dépasser 10 MB")
+        return
+      }
+      setFile(selectedFile)
+      setError("")
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError("")
+
+    // Validation obligatoire du mode de paiement
+    if (!typePreuve) {
+      setError("Veuillez sélectionner un mode de paiement")
+      setLoading(false)
+      return
+    }
+
+    if (!registrationId) {
+      setError("ID d'inscription manquant")
+      setLoading(false)
+      return
+    }
+
+    try {
+      const formData = new FormData()
+      formData.append("registrationId", registrationId)
+      formData.append("typePreuve", typePreuve)
+
+      if (file) {
+        formData.append("file", file)
+      }
+
+      // Appel à votre endpoint existant
+      const response = await fetch("/api/participant/payment/upload", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          "X-User-Email": JSON.parse(localStorage.getItem("user") || "{}").email,
+        },
+        body: formData,
+      })
+
+      const data = await response.json()
+
+      if (response.ok) {
+        setSuccess(true)
+        
+      } else {
+        setError(data.message || "Erreur lors de la confirmation")
+      }
+    } catch (err) {
+      console.error("Erreur:", err)
+      setError("Erreur de connexion au serveur")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // La modale ne peut pas être fermée avec le X ou en cliquant dehors tant que le paiement n'est pas confirmé
+  const canClose = false
+
+  return (
+    <Dialog
+  open={isOpen}
+  onOpenChange={(open) => {
+    if (!canClose) return
+    onClose?.()
+  }}
+>
+      <DialogContent 
+  className="max-w-2xl"
+  onPointerDownOutside={(e) => {
+    if (!canClose) e.preventDefault()
+  }}
+  onInteractOutside={(e) => {
+    if (!canClose) e.preventDefault()
+  }}
+  onEscapeKeyDown={(e) => {
+    if (!canClose) e.preventDefault()
+  }}
+>
+        <DialogHeader className="flex flex-row items-center justify-between">
+          <DialogTitle className="flex items-center gap-2">
+            <Upload className="h-6 w-6" />
+            Confirmer votre paiement
+          </DialogTitle>
+          {/* Le bouton X est désactivé tant que le paiement n'est pas confirmé */}
+         
+        </DialogHeader>
+
+        <div className="space-y-6">
+          {/* Info inscription */}
+          {registrationInfo && (
+            <Alert className="border-blue-200 bg-blue-50">
+              <Info className="h-4 w-4 text-blue-600" />
+              <AlertDescription className="text-blue-800">
+                <strong>Type de participation :</strong> {registrationInfo.type_participation}
+                <br />
+                <strong>Montant :</strong> {registrationInfo.montant}
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {success ? (
+  <div className="space-y-4">
+    <Alert className="border-green-200 bg-green-50">
+      <CheckCircle className="h-4 w-4 text-green-600" />
+      <AlertDescription className="text-green-800">
+        ✅ Paiement confirmé avec succès ! Votre inscription a été finalisée.
+        Veuillez attendre la validation par l'administrateur.
+      </AlertDescription>
+    </Alert>
+
+    <div className="flex justify-end">
+      <Button
+        type="button"
+        onClick={() => {
+          onClose?.()
+          router.push("/participant/dashboard") 
+        }}
+      >
+        Aller au tableau de bord
+      </Button>
+    </div>
+  </div>
+) : (
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {error && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+
+              {/* Type de preuve */}
+              <div className="space-y-3">
+                <h3 className="font-semibold text-lg">Sélectionnez votre mode de paiement *</h3>
+
+                <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                  <input
+                    type="radio"
+                    value="bon_commande"
+                    checked={typePreuve === "bon_commande"}
+                    onChange={(e) => setTypePreuve(e.target.value as "bon_commande")}
+                    className="h-4 w-4 text-blue-600"
+                    required
+                  />
+                  <div className="flex-1">
+                    <span className="font-medium">Bon de commande</span>
+                  </div>
+                </label>
+
+                <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                  <input
+                    type="radio"
+                    value="recu_virement"
+                    checked={typePreuve === "recu_virement"}
+                    onChange={(e) => setTypePreuve(e.target.value as "recu_virement")}
+                    className="h-4 w-4 text-blue-600"
+                    required
+                  />
+                  <div className="flex-1">
+                    <span className="font-medium">Virement bancaire</span>
+                  </div>
+                </label>
+
+                <label className="flex items-center gap-3 p-4 border-2 border-dashed rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-green-500 has-[:checked]:bg-green-50">
+                  <input
+                    type="radio"
+                    value="especes"
+                    checked={typePreuve === "especes"}
+                    onChange={(e) => setTypePreuve(e.target.value as "especes")}
+                    className="h-4 w-4 text-green-600"
+                    required
+                  />
+                  <div className="flex-1">
+                    <span className="font-medium">Paiement en espèces (sur place)</span>
+                  </div>
+                </label>
+              </div>
+
+              {/* Upload fichier */}
+              <div className="space-y-4">
+                <h3 className="font-semibold text-lg">
+                  Preuve de paiement <span className="text-sm font-normal text-gray-500">(optionnel)</span>
+                </h3>
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-400 transition-colors">
+                  <Upload className="h-12 w-12 text-gray-400 mx-auto mb-3" />
+                  <label className="cursor-pointer block">
+                    <span className="text-blue-600 hover:underline font-medium">
+                      {file
+                        ? "✓ Fichier sélectionné - Cliquer pour changer"
+                        : "Cliquez pour sélectionner un fichier (optionnel)"}
+                    </span>
+                    <input
+                      type="file"
+                      className="hidden"
+                      onChange={handleFileChange}
+                      accept=".pdf,.jpg,.jpeg,.png"
+                    />
+                  </label>
+                  <p className="text-sm text-gray-500 mt-2">PDF, JPG, PNG (Max 10 MB)</p>
+                </div>
+
+                {file && (
+                  <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <div>
+                      <p className="font-medium text-blue-900">{file.name}</p>
+                      <p className="text-sm text-blue-700">{(file.size / 1024).toFixed(1)} KB</p>
+                    </div>
+                    <Badge className="bg-blue-600">
+                      <FileCheck className="h-3 w-3 mr-1" />
+                      Prêt
+                    </Badge>
+                  </div>
+                )}
+              </div>
+
+              {!typePreuve && (
+                <Alert className="border-amber-200 bg-amber-50">
+                  <AlertCircle className="h-4 w-4 text-amber-600" />
+                  <AlertDescription className="text-amber-800">
+                    <strong>Important :</strong> Vous devez sélectionner un mode de paiement pour continuer.
+                    Cette fenêtre ne peut pas être fermée tant que vous n'avez pas confirmé votre paiement.
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              <div className="flex gap-4">
+                <Button 
+                  type="submit" 
+                  className="flex-1" 
+                  disabled={loading || !typePreuve}
+                >
+                  {loading ? "Confirmation..." : "Finaliser l'inscription"}
+                </Button>
+              </div>
+            </form>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
