@@ -10,6 +10,17 @@ import Image from "next/image";
 interface NavbarProps {
   role: "admin" | "participant"
 }
+interface NavLink {
+  href: string;
+  label: string;
+  isNew?: boolean;  // ← Nouvelle propriété
+}
+
+const Badge = () => (
+  <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-500 text-white text-xs font-semibold rounded-full animate-pulse">
+    new
+  </span>
+);
 
 export function Navbar({ role }: NavbarProps) {
   const router = useRouter()
@@ -20,7 +31,7 @@ export function Navbar({ role }: NavbarProps) {
     router.push("/");
   };
 
-  const linksAdmin = [
+  const linksAdmin: NavLink[] = [
     { href: "/admin/dashboard", label: "Tableau de bord" },
     { href: "/admin/full-papers", label: "Articles Acceptés" },
     { href: "/admin/authors", label: "Inscrits au site" },
@@ -31,17 +42,17 @@ export function Navbar({ role }: NavbarProps) {
     { href: "/admin/profile", label: "Mon profil" },
   ];
 
-  const linksParticipant = [
+  const linksParticipant: NavLink[] = [
     { href: "/participant/dashboard", label: "Tableau de bord" },
     { href: "/call-for-papers", label: "Appel à communication" },
     { href: "/participant/submit-paper", label: "Soumission" },
-   // { href: "/register-event", label: "Inscription" },
+    { href: "/register-event", label: "Inscription", isNew: true },
     { href: "/program", label: "Programme" },
     { href: "/location", label: "Localisation" },
     { href: "/participant/profile", label: "Mon profil" },
   ];
 
-  const links = role === "admin" ? linksAdmin : linksParticipant;
+  const links: NavLink[] = role === "admin" ? linksAdmin : linksParticipant;
 
   return (
     <nav className="bg-white shadow-sm border-b sticky top-0 z-50">
@@ -73,6 +84,7 @@ export function Navbar({ role }: NavbarProps) {
                 className="text-gray-600 hover:text-gray-900 transition-colors text-xs lg:text-sm px-1.5 lg:px-2 py-1 whitespace-nowrap hover:px-2.5"
               >
                 {link.label}
+                {link.isNew && <Badge />}
               </Link>
             ))}
           </div>
