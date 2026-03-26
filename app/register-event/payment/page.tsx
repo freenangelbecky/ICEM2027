@@ -19,7 +19,7 @@ export default function PaymentUploadPage({
   children,
 }: ParticipantDashboardProps) {
   const [file, setFile] = useState<File | null>(null)
-  const [typePreuve, setTypePreuve] = useState<"bon_commande" | "recu_virement" | "sans_fichier">("bon_commande")
+  const [typePreuve, setTypePreuve] = useState<"bon_commande" | "recu_virement" | "especes">("bon_commande")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
   const [success, setSuccess] = useState(false)
@@ -84,7 +84,7 @@ export default function PaymentUploadPage({
       formData.append("typePreuve", typePreuve)
       
       // Fichier optionnel
-      if (file && typePreuve !== "sans_fichier") {
+      if (file) {
         formData.append("file", file)
       }
 
@@ -114,8 +114,6 @@ export default function PaymentUploadPage({
       setLoading(false)
     }
   }
-
-  const isFileRequired = typePreuve !== "sans_fichier"
 
   // Si pas de registration_id, afficher erreur
   if (!registrationId) {
@@ -220,9 +218,9 @@ export default function PaymentUploadPage({
                   <label className="flex items-center gap-3 p-4 border-2 border-dashed rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-green-500 has-[:checked]:bg-green-50">
                     <input
                       type="radio"
-                      value="sans_fichier"
-                      checked={typePreuve === "sans_fichier"}
-                      onChange={(e) => setTypePreuve(e.target.value as "sans_fichier")}
+                      value="especes"
+                      checked={typePreuve === "especes"}
+                      onChange={(e) => setTypePreuve(e.target.value as "especes")}
                       className="h-4 w-4 text-green-600"
                     />
                     <div className="flex-1">
@@ -233,7 +231,7 @@ export default function PaymentUploadPage({
                 </div>
 
                 {/* Upload fichier */}
-                {isFileRequired && (
+                {(
                   <div className="space-y-4">
                     <h3 className="font-semibold text-lg">
                       Preuve de paiement <span className="text-sm font-normal text-gray-500">(optionnel)</span>
