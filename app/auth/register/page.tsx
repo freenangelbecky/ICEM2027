@@ -229,12 +229,12 @@ export default function RegisterPage() {
                     <SelectValue placeholder="Sélectionnez votre titre" />
                   </SelectTrigger>
                   <SelectContent className="bg-white">
-                    <SelectItem value="professeur">
+                    <SelectItem value="Enseignant-Chercheur">
                       Enseignant-Chercheur
                     </SelectItem>
-                    <SelectItem value="doctorant">Doctorant</SelectItem>
-                    <SelectItem value="etudiant">Étudiant</SelectItem>
-                    <SelectItem value="praticien">Professionnel</SelectItem>
+                    <SelectItem value="Doctorant">Doctorant</SelectItem>
+                    <SelectItem value="Étudiant">Étudiant</SelectItem>
+                    <SelectItem value="Professionnel">Professionnel</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
