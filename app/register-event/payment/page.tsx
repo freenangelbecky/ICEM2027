@@ -273,13 +273,13 @@ export default function PaymentUploadPage({
                   <Button type="submit" className="flex-1" disabled={loading}>
                     {loading ? "Confirmation..." : "Confirmer le paiement"}
                   </Button>
-                  <Button 
+                  {/*<Button 
                     type="button" 
                     variant="outline" 
                     onClick={() => router.push("/participant/dashboard")}
                   >
                     Annuler
-                  </Button>
+                  </Button>*/}
                 </div>
               </form>
             )}
