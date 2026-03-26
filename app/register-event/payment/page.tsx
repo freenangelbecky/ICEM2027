@@ -67,6 +67,34 @@ export default function PaymentUploadPage({
     }
   }
 
+  // Empêcher la navigation vers l'arrière (back button) et la fermeture sans avoir choisi le paiement
+  useEffect(() => {
+    const handlePopState = (e: PopStateEvent) => {
+      e.preventDefault()
+      // Rediriger vers la page de paiement si l'utilisateur essaie de revenir
+      window.history.pushState(null, "", window.location.href)
+      setError("Veuillez compléter le choix du mode de paiement avant de quitter")
+    }
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      // Afficher une confirmation si l'utilisateur essaie de quitter sans avoir choisi le paiement
+      if (!typePreuve && !success) {
+        e.preventDefault()
+        e.returnValue = ""
+      }
+    }
+
+    window.addEventListener("popstate", handlePopState)
+    window.addEventListener("beforeunload", handleBeforeUnload)
+    // Empêcher le retour initial
+    window.history.pushState(null, "", window.location.href)
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState)
+      window.removeEventListener("beforeunload", handleBeforeUnload)
+    }
+  }, [typePreuve, success])
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -268,17 +296,20 @@ export default function PaymentUploadPage({
                 )}
 
                 <div className="flex gap-4">
-                  <Button type="submit" className="flex-1" disabled={loading}>
+                  <Button type="submit" className="flex-1" disabled={loading || !typePreuve}>
                     {loading ? "Confirmation..." : "Confirmer le paiement"}
                   </Button>
-                  {/*<Button 
-                    type="button" 
-                    variant="outline" 
-                    onClick={() => router.push("/participant/dashboard")}
-                  >
-                    Annuler
-                  </Button>*/}
+                  {/* Bouton Annuler désactivé jusqu'à ce qu'un mode de paiement soit choisi */}
                 </div>
+                
+                {!typePreuve && (
+                  <Alert className="mt-4 border-amber-200 bg-amber-50">
+                    <AlertCircle className="h-4 w-4 text-amber-600" />
+                    <AlertDescription className="text-amber-800">
+                      Vous devez choisir un mode de paiement pour continuer. Veuillez ne pas utiliser le bouton retour du navigateur.
+                    </AlertDescription>
+                  </Alert>
+                )}
               </form>
             )}
           </CardContent>

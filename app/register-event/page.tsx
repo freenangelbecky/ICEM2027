@@ -10,6 +10,7 @@ import { CreditCard, Calendar, AlertCircle, Loader } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Navbar } from "@/components/navbar"
 import AuthGuard from "@/components/authguard"
+import { PaymentModal } from "@/components/payment-modal"
 
 interface ParticipantDashboardProps {
   children: ReactNode
@@ -66,6 +67,11 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [registrationRejected, setRegistrationRejected] = useState(false)
+  
+  // Modal de paiement
+  const [showPaymentModal, setShowPaymentModal] = useState(false)
+  const [registrationId, setRegistrationId] = useState("")
+  
   const router = useRouter()
 
   useEffect(() => {
@@ -177,7 +183,8 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
 
       if (response.ok) {
         const registrationId = data.registration.id
-        router.push(`/register-event/payment?registration_id=${registrationId}`)
+        setRegistrationId(registrationId)
+        setShowPaymentModal(true)
       } else {
         setError(data.message || "Erreur lors de l'inscription")
         setLoading(false)
@@ -425,6 +432,18 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
     <AuthGuard>
       <div className="min-h-screen bg-gray-50">
         <Navbar role="participant" />
+        
+        {/* Modal de paiement */}
+        <PaymentModal
+          isOpen={showPaymentModal}
+          registrationId={registrationId}
+          onClose={() => setShowPaymentModal(false)}
+          onSuccess={() => {
+            setShowPaymentModal(false)
+            router.push("/participant/dashboard")
+          }}
+        />
+        
         <div className="container mx-auto px-4 py-8">
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
