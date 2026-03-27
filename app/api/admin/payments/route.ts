@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
         user_id,
         users (id, nom, prenom, email, institution)
       )
-    `)
+    `).order("created_at", { ascending: false })
 
     if (error) {
       console.error("Erreur Supabase:", error)
