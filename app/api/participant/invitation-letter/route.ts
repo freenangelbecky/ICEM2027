@@ -349,7 +349,7 @@ export async function GET(request: NextRequest) {
       .fontSize(9)
       .font("Bold")
       .text(
-        "          Pr. Malek El Weriemmi\n     Président du Colloque 3E 2006\nPrésident de l'Unité de Recherche (3E)",
+        "          Pr. Malek El Weriemmi\n     Président du Colloque 3E 2026\nPrésident de l'Unité de Recherche (3E)",
         300
       )
       .moveDown(3)
