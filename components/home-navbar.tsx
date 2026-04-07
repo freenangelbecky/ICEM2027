@@ -45,6 +45,11 @@ export function HomeNavbar() {
               ]}
             />
             <li>
+              <a href="/program-public" className="hover:text-blue-900 text-red-600">
+                Programme
+              </a>
+            </li>
+            <li>
               <a href="/destination#gallerie" className="hover:text-blue-900">
                 Destination Djerba
               </a>
