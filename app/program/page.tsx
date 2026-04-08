@@ -124,7 +124,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         ]
       },
       {
-        time: "11h00 - 13h00",
+        time: "10h30 - 12h30",
         title: "Session 6: Changement Climatiques et Sécurité Alimentaire",
         type: "parallel" as const,
         speakers: ["Discutants: Pr. Zouhaier Hadhek & Dr. Ahlem Boubaker"],
@@ -137,7 +137,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         ]
       },
       {
-        time: "11h00 - 13h00",
+        time: "10h30 - 12h30",
         title: "Session 7: Digitalisation, inclusion financière et comptabilité carbone",
         type: "parallel" as const,
         speakers: ["Discutants: Pr. Zied Ftiti & Pr.Tijani Amara"],
@@ -159,7 +159,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         type: "meal" as const
       },
       {
-        time: "14h30 - 16h00",
+        time: "14h30 - 16h",
         title: "Session 8: Gouvernance, Politiques Monétaires et Efficacité Institutionnelle",
         type: "parallel" as const,
         speakers: ["Discutants: Pr. Foued Gabsi & Dr. Arafet Hamida"],
@@ -264,7 +264,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         ]
       },
       {
-        time: "11h00 - 13h00",
+        time: "10h15 - 13h00",
         title: "Session Plénière - Clôture du colloque",
         type: "plenary" as const,
         speakers: ["Modérateurs (Clôture): Pr. Nathalie Hilmi, Mme. Agustina Lo Bianco, M. Christoph Ebell"],

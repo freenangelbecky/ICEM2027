@@ -69,7 +69,7 @@ function CollapsibleSection({
 export default function ProgramPage({ children }: ParticipantDashboardProps) {
   const [activeDay, setActiveDay] = useState(1)
 
-  // Programme détaillé basé sur le PDF complet mis à jour
+  // Programme détaillé basé sur le PDF mis à jour avec les corrections des pages 3, 4 et 7
   const programData = {
     day1: [
       {
@@ -111,7 +111,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
           "Cherif Mohamed Riadh : High ESG, Hidden Vulnerabilities: Detecting Supply Chain and Digital Dependency Risks with Generative AI",
           "Kanzari Emna, Fricano Stefano, Gioacchino Fazio et Jing Yu : Can Chinese FDI reduce energy poverty in Africa? The mediating role of socio-economic and technological development",
           "Samet Hend : L'économie circulaire: fondements conceptuels, cadre théorique et état des lieux en Tunisie",
-          "Mahmoudi Abdennasser et El Weriemmi Malek : سياسة دعم الوفرة على محك الأزمات دراسة تحليلية من منظور التطور التاريخي لدعم المحروقات في ليبيا وتأثيره على الميزانية العامة (1951-2025)",
+          "Mahmoudi Abdennasser et El Weriemmi Malek : سياسة دعم الوفرة على محك الأزمات دراسة تحليلية من منظور التطور التاريخي لدعم المحروقات في ليبيا وتأثيره على الميزانية العامة (1591-0209)",
           "Bouguila Sihem : Les mécanismes de finance durable au service de l'économie circulaire territoriale: opportunités, limites et leviers d'action",
           "Kilani Hadda, Hadrich Emna et Chakroun Faten : Exploring the nexus between Artificial Intelligence and CO2 Emissions in African Countries: A Dynamic Panel Analysis"
         ]
@@ -161,7 +161,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         time: "8h30 - 10h30",
         title: "Session 5: Intelligence Artificielle et Transformation Digitale au service du Développement Durable",
         type: "parallel" as const,
-        speakers: ["Discutants: Pr. Younes Ben Zayed & Dr. Khaled Nasri"],
+        speakers: ["Discutants: Pr.Younes Ben Zayed & Dr. Khaled Nasri"],
         room: "Salle 2",
         topics: [
           "Amara Soumaya et Zouari Ghazi : Modèle conceptuel du lien entre RSE et performance environnementale : le rôle médiateur de l'innovation verte dans le contexte tunisien",
@@ -171,7 +171,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         ]
       },
       {
-        time: "11h00 - 13h00",
+        time: "10h30 - 12h30",
         title: "Session 6: Changement Climatiques et Sécurité Alimentaire",
         type: "parallel" as const,
         speakers: ["Discutants: Pr. Zouhaier Hadhek & Dr. Ahlem Boubaker"],
@@ -184,7 +184,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         ]
       },
       {
-        time: "11h00 - 13h00",
+        time: "10h30 - 12h30",
         title: "Session 7: Digitalisation, inclusion financière et comptabilité carbone",
         type: "parallel" as const,
         speakers: ["Discutants: Pr. Zied Ftiti & Pr.Tijani Amara"],
@@ -206,7 +206,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         type: "meal" as const
       },
       {
-        time: "14h30 - 16h00",
+        time: "14h30 - 16h",
         title: "Session 8: Gouvernance, Politiques Monétaires et Efficacité Institutionnelle",
         type: "parallel" as const,
         speakers: ["Discutants: Pr. Foued Gabsi & Dr. Arafet Hamida"],
@@ -221,7 +221,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         ]
       },
       {
-        time: "14h30 - 16h00",
+        time: "14h30 - 16h",
         title: "Session 9: Entrepreneuriat, innovation et intelligence artificielle",
         type: "parallel" as const,
         speakers: ["Discutants: Pr. Hadj Nekka & Pr. Foued Khlifi"],
@@ -311,7 +311,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         ]
       },
       {
-        time: "11h00 - 13h00",
+        time: "10h15 - 13h00",
         title: "Session Plénière - Clôture du colloque",
         type: "plenary" as const,
         room: "Salle des Conférences",
