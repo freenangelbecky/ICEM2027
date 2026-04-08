@@ -16,7 +16,7 @@ interface Session {
   type?: "plenary" | "parallel" | "roundtable" | "break" | "meal" | "ceremony"
   speakers?: string[]
   room?: string
-  topics?: string[]
+  topics?: (string | ReactNode)[]
 }
 
 export default function ProgramPage({ children }: ParticipantDashboardProps) {
@@ -270,9 +270,15 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         speakers: ["Modérateurs (Clôture): Pr. Nathalie Hilmi, Mme. Agustina Lo Bianco, M. Christoph Ebell"],
         room: "Salle des Conférences",
         topics: [
-          "Panel de discussion: l'université du futur: entre durabilité et intelligence artificielle (Modérateur : Pr. Zouhaier Hadhek)",
-          "Conclusions de la Table ronde: Economie régénérative",
-          "Clôture des travaux et recommandations stratégiques: Fondements de la note de politique publique: Orientation pour l'élaboration du Policy Brief"
+          <div key="topic-1" className="space-y-2">
+            <div>Panel de discussion: l'université du futur: entre durabilité et intelligence artificielle</div>
+            <div className="ml-5 text-gray-600 text-sm italic">Modérateur : Pr. Zouhaier Hadhek</div>
+          </div>,
+          <div key="topic-2" className="space-y-2">
+            <div>Conclusions de la Table ronde: Economie régénérative</div>
+            <div className="ml-5 text-gray-600 text-sm">Clôture des travaux et recommandations stratégiques: Fondements de la note de politique publique: Orientation pour l'élaboration du Policy Brief</div>
+            <div className="ml-5 text-gray-600 text-sm italic">(Modérateurs : Pr. Nathalie Hilmi, Mme. Agustina Lo Bianco, M. Christoph Ebell)</div>
+          </div>
         ]
       },
       {
@@ -442,7 +448,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
                                   className="flex items-start gap-2 text-sm text-gray-700 bg-white/60 p-3 rounded-lg"
                                 >
                                   <div className="w-2 h-2 bg-teal-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                                  <span>{topic}</span>
+                                  {typeof topic === "string" ? <span>{topic}</span> : topic}
                                 </div>
                               ))}
                             </div>
