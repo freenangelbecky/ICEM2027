@@ -43,7 +43,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         room: "Salle des Conférences"
       },
       {
-        time: "15h00 - 17h00",
+        time: "15h30 - 17h00",
         title: "Session plénière",
         type: "plenary" as const,
         speakers: [
@@ -64,7 +64,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
           "Cherif Mohamed Riadh : High ESG, Hidden Vulnerabilities: Detecting Supply Chain and Digital Dependency Risks with Generative AI",
           "Kanzari Emna, Fricano Stefano, Gioacchino Fazio et Jing Yu : Can Chinese FDI reduce energy poverty in Africa? The mediating role of socio-economic and technological development",
           "Samet Hend : L'économie circulaire: fondements conceptuels, cadre théorique et état des lieux en Tunisie",
-          "Mahmoudi Abdennasser et El Weriemmi Malek : سياسة دعم الوفرة على محك الأزمات دراسة تحليلية من منظور التطور التاريخي لدعم المحروقات في ليبيا وتأثيره على الميزانية العامة (1951-2025)",
+          "Mahmoudi Abdennasser et El Weriemmi Malek : سياسة دعم الوفرة على محك الأزمات دراسة تحليلية من منظور التطور التاريخي لدعم المحروقات في ليبيا وتأثيره على الميزانية العامة (1591-0209)",
           "Bouguila Sihem : Les mécanismes de finance durable au service de l'économie circulaire territoriale: opportunités, limites et leviers d'action",
           "Kilani Hadda, Hadrich Emna et Chakroun Faten : Exploring the nexus between Artificial Intelligence and CO2 Emissions in African Countries: A Dynamic Panel Analysis"
         ]
@@ -84,7 +84,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         ]
       },
       {
-        time: "17h00 - 18h00",
+        time: "17h00 - 18h30",
         title: "Session 3: table ronde: Economie régénérative (session 1)",
         type: "roundtable" as const,
         speakers: ["Coordinateurs: Pr. Nathalie Hilmi, Mme. Agustina Lo Bianco, M. Christoph Ebell"],
@@ -114,12 +114,12 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         time: "8h30 - 10h30",
         title: "Session 5: Intelligence Artificielle et Transformation Digitale au service du Développement Durable",
         type: "parallel" as const,
-        speakers: ["Discutants: Pr. Younes Ben Zayed & Dr. Khaled Nasri"],
+        speakers: ["Discutants: Pr.Younes Ben Zayed & Dr. Khaled Nasri"],
         room: "Salle 2",
         topics: [
           "Amara Soumaya et Zouari Ghazi : Modèle conceptuel du lien entre RSE et performance environnementale : le rôle médiateur de l'innovation verte dans le contexte tunisien",
           "Issaoui Amel : The Impact of Managerial Overconfidence on Corporate Social Responsibility: The Moderating Role of Corporate Governance Mechanisms",
-          "Guesmi amal : Intelligence artificielle et modèles de développement durable: vers une approche intégrée de la résilience économique, sociale et environnementale",
+          "Guesmi Amal : Intelligence artificielle et modèles de développement durable: vers une approche intégrée de la résilience économique, sociale et environnementale",
           "Trifa Sonia : Optimization-Based Decision Support for Sustainable Municipal Waste Collection Systems: A Hybrid Arc-Node Routing Approach"
         ]
       },
@@ -174,7 +174,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         ]
       },
       {
-        time: "14h30 - 16h00",
+        time: "14h30 - 16h",
         title: "Session 9: Entrepreneuriat, innovation et intelligence artificielle",
         type: "parallel" as const,
         speakers: ["Discutants: Pr. Hadj Nekka & Pr. Foued Khlifi"],
@@ -221,12 +221,12 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
           "Khairallah Marwa : Understanding Trust in Generative AI Travel Recommendations: An Affordance and Credibility Perspective",
           "Rhouma Amina, Mahdhi Menyar et Massoudi Laila : A Hybrid Imprecise DEA and Hierarchical Clustering Approach for Sustainable Supplier Segmentation: Evidence from the Petrochemical Sector",
           "Adsi Sirine : L'optimisation de la logistique urbaine à l'ère des technologies émergentes: une analyse bibliométrique",
-          "Miled Amina, Tlig Houcine et Fehi Amri : Logistics, Technological Innovation, and Sustainable Territories"
+          "Miled Amina, Tlig Houcine et Fehi Amri : Optimization and resolution of the vehicle routing problem : case of the National Petroleum Distribution Company",
         ]
       },
       {
         time: "16h30 - 18h00",
-        title: "Session 13: table ronde: Economie régénérative (session 2)",
+        title: "Session 12: table ronde: Economie régénérative (session 2)",
         type: "roundtable" as const,
         speakers: ["Coordinateurs: Pr. Nathalie Hilmi, Mme. Agustina Lo Bianco, M. Christoph Ebell"],
         room: "Salle 3",
@@ -239,7 +239,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
     day3: [
       {
         time: "8h30 - 10h30",
-        title: "Session 14: Croissance Inclusive, Microfinance et Lutte contre la Pauvreté",
+        title: "Session 13: Croissance Inclusive, Microfinance et Lutte contre la Pauvreté",
         type: "parallel" as const,
         speakers: ["Discutants: Pr. Alain safa & Pr. Naceur Mahdhi"],
         room: "Salle 1",
@@ -252,7 +252,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
       },
       {
         time: "8h30 - 10h30",
-        title: "Session 15: intelligence artificielle, Management et marketing",
+        title: "Session 14: intelligence artificielle, Management et marketing",
         type: "parallel" as const,
         speakers: ["Discutants: Pr. Hadj Nekka & Dr. Hajer Najeh"],
         room: "Salle 2",
@@ -264,10 +264,9 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         ]
       },
       {
-        time: "10h15 - 13h00",
+        time: "10h45 - 13h00",
         title: "Session Plénière - Clôture du colloque",
         type: "plenary" as const,
-        speakers: ["Modérateurs (Clôture): Pr. Nathalie Hilmi, Mme. Agustina Lo Bianco, M. Christoph Ebell"],
         room: "Salle des Conférences",
         topics: [
           <div key="topic-1" className="space-y-2">
@@ -278,6 +277,9 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
             <div>Conclusions de la Table ronde: Economie régénérative</div>
             <div className="ml-5 text-gray-600 text-sm">Clôture des travaux et recommandations stratégiques: Fondements de la note de politique publique: Orientation pour l'élaboration du Policy Brief</div>
             <div className="ml-5 text-gray-600 text-sm italic">(Modérateurs : Pr. Nathalie Hilmi, Mme. Agustina Lo Bianco, M. Christoph Ebell)</div>
+          </div>,
+          <div key="topic-3" className="space-y-2">
+            <div>Allocution de clôture</div>
           </div>
         ]
       },
