@@ -124,7 +124,12 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         ]
       },
       {
-        time: "10h30 - 12h30",
+        time: "10h30 - 11h00",
+        title: "Pause-café",
+        type: "break" as const
+      },
+      {
+        time: "11h00 - 13h00",
         title: "Session 6: Changement Climatiques et Sécurité Alimentaire",
         type: "parallel" as const,
         speakers: ["Discutants: Pr. Zouhaier Hadhek & Dr. Ahlem Boubaker"],
@@ -137,7 +142,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         ]
       },
       {
-        time: "10h30 - 12h30",
+        time: "11h00 - 13h00",
         title: "Session 7: Digitalisation, inclusion financière et comptabilité carbone",
         type: "parallel" as const,
         speakers: ["Discutants: Pr. Zied Ftiti & Pr.Tijani Amara"],
