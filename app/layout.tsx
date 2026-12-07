@@ -1,13 +1,16 @@
 import './globals.css'
 import type { Metadata } from 'next'
-import { Bricolage_Grotesque, Public_Sans } from 'next/font/google'
+import localFont from 'next/font/local'
+import { Public_Sans } from 'next/font/google'
 import React from 'react'
 import "leaflet/dist/leaflet.css";
 
 // Titres : Bricolage Grotesque (caractère affirmé, lisible en grand)
 // Texte courant : Public Sans (sobre, très lisible, accents français complets)
-const display = Bricolage_Grotesque({
-  subsets: ['latin', 'latin-ext'],
+const display = localFont({
+  src: '../public/fonts/BricolageGrotesque.ttf',
+  weight: '200 800',
+  style: 'normal',
   variable: '--font-display',
   display: 'swap',
 })
