@@ -1,18 +1,35 @@
 import './globals.css'
-import { GeistSans } from 'geist/font/sans'
+import type { Metadata } from 'next'
+import { Bricolage_Grotesque, Public_Sans } from 'next/font/google'
 import React from 'react'
 import "leaflet/dist/leaflet.css";
 
-// ⚠️ On n'applique pas GeistSans directement sur <html> pour éviter l'erreur
+// Titres : Bricolage Grotesque (caractère affirmé, lisible en grand)
+// Texte courant : Public Sans (sobre, très lisible, accents français complets)
+const display = Bricolage_Grotesque({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-display',
+  display: 'swap',
+})
+const body = Public_Sans({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-body',
+  display: 'swap',
+})
+
+export const metadata: Metadata = {
+  title:
+    '3ème Colloque International en Économie et Gestion — Changement climatique et modèles durables',
+  description:
+    'Colloque International en Économie et Gestion, 3ème édition. Thème : changement climatique et modèles durables.',
+}
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="fr">
       <head />
-      <body>
-        {/* On applique la police à un div englobant le contenu */}
-        <div className={GeistSans.className}>
-          {children}
-        </div>
+      <body className={`${display.variable} ${body.variable} font-sans antialiased`}>
+        {children}
       </body>
     </html>
   )

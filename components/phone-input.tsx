@@ -268,7 +268,7 @@ export function PhoneInput({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Rechercher (Tunisie, FR...)"
-                className="pl-10 pr-4 py-2 text-xs h-9 w-full bg-gray-50 border-gray-200 focus:border-blue-500"
+                className="pl-10 pr-4 py-2 text-xs h-9 w-full bg-gray-50 border-gray-200 focus:border-brand-500"
               />
             </div>
           </div>

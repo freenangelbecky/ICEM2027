@@ -186,6 +186,7 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
             {photos.map((_, index) => (
               <button
                 key={index}
+                aria-label={`Photo ${index + 1}`}
                 className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
                   index === currentIndex
                     ? "w-4 h-4 bg-white shadow-md"

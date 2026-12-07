@@ -242,7 +242,7 @@ export function CountrySelector({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Rechercher (Tunisie, France...)"
-              className="pl-10 pr-4 py-2 text-sm h-9 w-full bg-gray-50 border border-gray-200 focus:border-blue-500 focus:bg-white"
+              className="pl-10 pr-4 py-2 text-sm h-9 w-full bg-gray-50 border border-gray-200 focus:border-brand-500 focus:bg-white"
             />
           </div>
         </div>

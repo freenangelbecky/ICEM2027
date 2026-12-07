@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
       .select("*")
       .eq("email", email.toLowerCase().trim())
       .maybeSingle()
-
+console.log("LOGIN DEBUG:", { error, found: !!user }) 
     if (error || !user) {
       return NextResponse.json({ message: "Email ou mot de passe incorrect" }, { status: 401 })
     }

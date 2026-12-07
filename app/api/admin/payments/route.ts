@@ -1,30 +1,23 @@
 export const dynamic = 'force-dynamic';
-import { headers } from 'next/headers';
 import { type NextRequest, NextResponse } from "next/server"
-import jwt from "jsonwebtoken"
 import { supabaseAdmin } from "@/lib/supabase-admin"
-
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key"
-
-function verifyAdminToken(request: NextRequest) {
-  const authHeader = request.headers.get("authorization")
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return null
-  }
-
-  const token = authHeader.substring(7)
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET) as any
-    return decoded.role === "admin" ? decoded : null
-  } catch {
-    return null
-  }
-}
+import { getRequestUser } from "@/lib/auth"
+import { createSignedStorageUrl } from "@/lib/storage"
 
 export async function GET(request: NextRequest) {
   try {
-    const user = verifyAdminToken(request)
-    if (!user) {
+    const tokenUser = getRequestUser(request)
+    if (!tokenUser) {
+      return NextResponse.json({ message: "Accès non autorisé" }, { status: 403 })
+    }
+
+    const { data: user, error: userError } = await supabaseAdmin
+      .from("users")
+      .select("role")
+      .eq("id", tokenUser.userId)
+      .single()
+
+    if (userError || user?.role !== "admin") {
       return NextResponse.json({ message: "Accès non autorisé" }, { status: 403 })
     }
 
@@ -51,7 +44,23 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ message: "Erreur lors de la récupération des paiements" }, { status: 400 })
     }
 
-    return NextResponse.json(data || [])
+    const paymentsWithSignedUrls = await Promise.all(
+      (data || []).map(async (payment) => {
+        if (!payment.preuve_paiement_url) {
+          return payment
+        }
+
+        const signedUrl = await createSignedStorageUrl(
+          "payment-proofs",
+          payment.preuve_paiement_url,
+        )
+        return { ...payment, preuve_paiement_url: signedUrl }
+      }),
+    )
+
+    return NextResponse.json(paymentsWithSignedUrls, {
+      headers: { "Cache-Control": "no-store" },
+    })
   } catch (error) {
     console.error("Erreur serveur:", error)
     return NextResponse.json({ message: "Erreur serveur" }, { status: 500 })

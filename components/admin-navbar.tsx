@@ -18,7 +18,7 @@ export function AdminNavbar() {
   }
 
   return (
-    <nav className="bg-white shadow-sm border-b sticky top-0 z-50">
+    <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur">
       <div className="flex px-4 py-4">
         <div className="flex justify-between items-center">
           {/* Logo/Title */}
@@ -28,44 +28,44 @@ export function AdminNavbar() {
                             width={70}
                             height={70}
                             className="object-contain h-15 w-auto md:h-20 md:w-20"/>
-          <Link href="/participant/dashboard" className="text-sm font-bold text-blue-900">
+          <Link href="/participant/dashboard" className="font-display text-sm font-bold text-brand-900">
             3ème Edition du Colloque International <br/>en Economie et Gestion <br/>Djerba, Tunisie 2026
           </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex gap-6 items-center">
-            <Link href="/admin/dashboard" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
+            <Link href="/admin/dashboard" className="text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm">
               Accueil
             </Link>
-            <Link href="/admin/full-papers" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
+            <Link href="/admin/full-papers" className="text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm">
               Articles Acceptés
             </Link>
-            <Link href="/admin/authors" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
+            <Link href="/admin/authors" className="text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm">
               Auteurs
             </Link>
-            <Link href="/admin/participants-list" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
+            <Link href="/admin/participants-list" className="text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm">
               Participants
             </Link>
-            <Link href="/admin/call-for-papers" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
+            <Link href="/admin/call-for-papers" className="text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm">
               Appel à Communications
             </Link>
-            <Link href="/admin/program" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
+            <Link href="/admin/program" className="text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm">
               Programme
             </Link>
-            <Link href="/admin/modalites" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
+            <Link href="/admin/modalites" className="text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm">
               Modalités
             </Link>
-            <Link href="/admin/location" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
+            <Link href="/admin/location" className="text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm">
               Localisation
             </Link>
-            <Link href="/admin/profile" className="text-gray-600 hover:text-gray-900 transition-colors text-sm">
+            <Link href="/admin/profile" className="text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm">
               Mon profil
             </Link>
             <Button
               variant="outline"
               size="sm"
               onClick={handleLogout}
-              className="flex items-center gap-2 bg-transparent"
+              className="flex items-center gap-2 border-brand-700 bg-white text-brand-800 hover:bg-brand-50"
             >
               <LogOut className="h-4 w-4" />
               Se déconnecter
@@ -73,73 +73,73 @@ export function AdminNavbar() {
           </div>
 
           {/* Mobile Menu Button */}
-          <button className="md:hidden" onClick={() => setIsOpen(!isOpen)}>
+          <button data-plain aria-label="Menu" className="bg-transparent text-brand-800 md:hidden" onClick={() => setIsOpen(!isOpen)}>
             {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <div className="md:hidden mt-4 space-y-3 border-t pt-4">
+          <div className="md:hidden mt-4 space-y-3 border-t border-brand-100 pt-4">
             <Link
               href="/admin/dashboard"
-              className="block text-gray-600 hover:text-gray-900 transition-colors text-sm"
+              className="block text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm"
               onClick={() => setIsOpen(false)}
             >
               Dashboard
             </Link>
             <Link
               href="/admin/full-papers"
-              className="block text-gray-600 hover:text-gray-900 transition-colors text-sm"
+              className="block text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm"
               onClick={() => setIsOpen(false)}
             >
               Articles Acceptés
             </Link>
             <Link
               href="/admin/authors"
-              className="block text-gray-600 hover:text-gray-900 transition-colors text-sm"
+              className="block text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm"
               onClick={() => setIsOpen(false)}
             >
               Auteurs
             </Link>
             <Link
               href="/admin/participants-list"
-              className="block text-gray-600 hover:text-gray-900 transition-colors text-sm"
+              className="block text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm"
               onClick={() => setIsOpen(false)}
             >
               Participants
             </Link>
             <Link
               href="/admin/call-for-papers"
-              className="block text-gray-600 hover:text-gray-900 transition-colors text-sm"
+              className="block text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm"
               onClick={() => setIsOpen(false)}
             >
               Appel à Communications
             </Link>
             <Link
               href="/admin/program"
-              className="block text-gray-600 hover:text-gray-900 transition-colors text-sm"
+              className="block text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm"
               onClick={() => setIsOpen(false)}
             >
               Programme
             </Link>
             <Link
               href="/admin/modalites"
-              className="block text-gray-600 hover:text-gray-900 transition-colors text-sm"
+              className="block text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm"
               onClick={() => setIsOpen(false)}
             >
               Modalités
             </Link>
             <Link
               href="/admin/location"
-              className="block text-gray-600 hover:text-gray-900 transition-colors text-sm"
+              className="block text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm"
               onClick={() => setIsOpen(false)}
             >
               Localisation
             </Link>
             <Link
               href="/admin/profile"
-              className="block text-gray-600 hover:text-gray-900 transition-colors text-sm"
+              className="block text-brand-800 hover:text-brand-950 hover:underline hover:decoration-sun hover:decoration-2 hover:underline-offset-4 transition-colors text-sm"
               onClick={() => setIsOpen(false)}
             >
               Mon profil
@@ -156,6 +156,7 @@ export function AdminNavbar() {
           </div>
         )}
       </div>
+      <div aria-hidden className="h-0.5 bg-transition-strip" />
     </nav>
   )
 }

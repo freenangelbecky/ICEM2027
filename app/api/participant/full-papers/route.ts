@@ -1,11 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
 import nodemailer from "nodemailer"
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
+import { randomUUID } from "node:crypto"
+import { getRequestUser } from "@/lib/auth"
+import { supabaseAdmin } from "@/lib/supabase-admin"
+import { createSignedStorageUrl } from "@/lib/storage"
 
 // ✅ Configuration transporter
 const transporter = nodemailer.createTransport({
@@ -22,14 +20,14 @@ const transporter = nodemailer.createTransport({
 /* -----------------------------------
    Vérification utilisateur
 ----------------------------------- */
-async function verifyUser(request: NextRequest) {
-  const email = request.headers.get("X-User-Email")
-  if (!email) return null
+async function getCurrentUser(request: NextRequest) {
+  const authUser = getRequestUser(request)
+  if (!authUser) return null
 
-  const { data } = await supabase
+  const { data } = await supabaseAdmin
     .from("users")
-    .select("id, email, prenom, nom")
-    .eq("email", email)
+    .select("id, email, prenom, nom, role")
+    .eq("id", authUser.userId)
     .single()
 
   return data ?? null
@@ -40,7 +38,7 @@ async function verifyUser(request: NextRequest) {
 ----------------------------------- */
 export async function POST(request: NextRequest) {
   try {
-    const user = await verifyUser(request)
+    const user = await getCurrentUser(request)
     if (!user) {
       return NextResponse.json({ message: "Non autorisé" }, { status: 401 })
     }
@@ -49,9 +47,9 @@ export async function POST(request: NextRequest) {
 
     const abstractId = formData.get("abstract_id") as string
     const titre = formData.get("titre") as string
-    const file = formData.get("file") as File
+    const file = formData.get("file")
 
-    if (!abstractId || !titre || !file) {
+    if (!abstractId || !titre || !(file instanceof File)) {
       return NextResponse.json(
         { message: "Champs manquants" },
         { status: 400 }
@@ -64,11 +62,17 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       )
     }
+    if (file.size > 10 * 1024 * 1024) {
+      return NextResponse.json(
+        { message: "Le fichier ne doit pas dépasser 10 MB" },
+        { status: 400 }
+      )
+    }
 
     /* 🔹 Vérifier le résumé */
-    const { data: abstract } = await supabase
+    const { data: abstract } = await supabaseAdmin
       .from("abstracts")
-      .select("id, titre, coauthors")
+      .select("id, titre, coauthors, user_id")
       .eq("id", abstractId)
       .single()
 
@@ -79,11 +83,25 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    if (user.role !== "admin" && abstract.user_id !== user.id) {
+      return NextResponse.json({ message: "Non autorisé" }, { status: 403 })
+    }
+
+    const { data: owner, error: ownerError } = await supabaseAdmin
+      .from("users")
+      .select("id, email, prenom, nom")
+      .eq("id", abstract.user_id)
+      .single()
+
+    if (ownerError || !owner) {
+      return NextResponse.json({ message: "Auteur introuvable" }, { status: 404 })
+    }
+
     /* 🔹 Upload vers Supabase Storage */
     const buffer = Buffer.from(await file.arrayBuffer())
-    const filePath = `${user.id}/${abstractId}_${Date.now()}.pdf`
+    const filePath = `${owner.id}/${abstractId}_${randomUUID()}.pdf`
 
-    const { error: uploadError } = await supabase.storage
+    const { error: uploadError } = await supabaseAdmin.storage
       .from("full-papers")
       .upload(filePath, buffer, {
         contentType: "application/pdf",
@@ -98,23 +116,23 @@ export async function POST(request: NextRequest) {
     }
 
     /* 🔹 Insertion en base (ON STOCKE LE PATH) */
-    const { data: paper, error: insertError } = await supabase
+    const { data: paper, error: insertError } = await supabaseAdmin
       .from("full_papers")
       .insert({
-        user_id: user.id,
+        user_id: owner.id,
         abstract_id: abstractId,
         titre,
         fichier_url: filePath,
         status: "en_attente",
         coauthors: abstract.coauthors ?? [],
         date_soumission: new Date().toISOString(),
-        auteur: user.prenom+' '+user.nom,
+        auteur: `${owner.prenom} ${owner.nom}`,
       })
       .select()
       .single()
 
     if (insertError) {
-      await supabase.storage.from("full-papers").remove([filePath])
+      await supabaseAdmin.storage.from("full-papers").remove([filePath])
       return NextResponse.json(
         { message: "Erreur enregistrement article" },
         { status: 500 }
@@ -125,7 +143,7 @@ export async function POST(request: NextRequest) {
     try {
       await transporter.sendMail({
         from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
-        to: user.email,
+        to: owner.email,
         subject: `✅ Confirmation de réception de votre article complet "${titre}"`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px; line-height: 1.6;">
@@ -136,8 +154,8 @@ export async function POST(request: NextRequest) {
             <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; margin: 20px 0;">
               <h2 style="color: #047857; margin-top: 0;">Votre article complet a été bien reçu !</h2>
               <p><strong>Titre de l'article :</strong> ${titre}</p>
-              <p><strong>Auteur principal :</strong> ${user.prenom} ${user.nom}</p>
-              <p><strong>Email :</strong> ${user.email}</p>
+              <p><strong>Auteur principal :</strong> ${owner.prenom} ${owner.nom}</p>
+              <p><strong>Email :</strong> ${owner.email}</p>
               <p><strong>Fichier :</strong> ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)</p>
               <p><strong>Date réception :</strong> ${new Date().toLocaleString('fr-FR')}</p>
             </div>
@@ -173,7 +191,7 @@ export async function POST(request: NextRequest) {
         `,
       })
 
-      console.log(`📧 [FULL-PAPER] ✅ Email envoyé à ${user.email}`)
+      console.log(`📧 [FULL-PAPER] ✅ Email envoyé à ${owner.email}`)
     } catch (emailError) {
       console.error(`📧 [FULL-PAPER] ❌ Erreur email:`, (emailError as Error).message)
       // Ne bloque PAS la soumission même si email échoue
@@ -196,42 +214,37 @@ export async function POST(request: NextRequest) {
 
 /* -----------------------------------
    GET – Récupérer les articles
-   + GÉNÉRATION URL PUBLIQUE ICI ✅
 ----------------------------------- */
 export async function GET(request: NextRequest) {
   try {
-    const user = await verifyUser(request)
+    const user = await getCurrentUser(request)
     if (!user) {
       return NextResponse.json({ message: "Non autorisé" }, { status: 401 })
     }
 
-    const { data: papers, error } = await supabase
+    let query = supabaseAdmin
       .from("full_papers")
       .select("*")
       .order("date_soumission", { ascending: false })
 
-    if (error || !papers) {
-      return NextResponse.json([], { status: 500 })
+    if (user.role !== "admin") {
+      query = query.eq("user_id", user.id)
     }
 
-    /* 🔹 Filtrer (auteur principal ou co-auteur) */
-    const filtered = papers.filter((paper: any) =>
-      paper.user_id === user.id ||
-      (Array.isArray(paper.coauthors) &&
-        paper.coauthors.some((c: any) => c.email === user.email))
+    const { data: papers, error } = await query
+    if (error) {
+      throw error
+    }
+
+    const papersWithUrls = await Promise.all(
+      (papers || []).map(async (paper) => {
+        const signedUrl = await createSignedStorageUrl(
+          "full-papers",
+          paper.fichier_url,
+        )
+        return { ...paper, fichier_url: signedUrl }
+      }),
     )
-
-    /* 🔹 ICI ON TRANSFORME LE PATH → URL PUBLIQUE */
-    const papersWithUrls = filtered.map((paper: any) => {
-      const { data } = supabase.storage
-        .from("full-papers")
-        .getPublicUrl(paper.fichier_url)
-
-      return {
-        ...paper,
-        fichier_url: data.publicUrl,
-      }
-    })
 
     return NextResponse.json(papersWithUrls,
       {
@@ -245,6 +258,6 @@ export async function GET(request: NextRequest) {
 
   } catch (error) {
     console.error(error)
-    return NextResponse.json([], { status: 500 })
+    return NextResponse.json({ message: "Erreur lors de la récupération des articles" }, { status: 500 })
   }
 }

@@ -28,10 +28,10 @@ function CollapsibleSection({
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="border rounded mb-4">
+    <div className="mb-4 overflow-hidden rounded-md border border-brand-100">
       <button
         type="button"
-        className="w-full flex items-center justify-between px-4 py-2 text-left font-semibold text-blue-900"
+        className="flex w-full items-center justify-between bg-white px-4 py-3 text-left font-display text-lg font-semibold text-brand-900 transition-colors hover:bg-brand-50"
         onClick={() => setOpen((o) => !o)}
       >
         <span>{title}</span>
@@ -73,7 +73,7 @@ export default function CallForPapersPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-mist flex items-center justify-center">
         <Loader className="h-8 w-8 animate-spin" />
       </div>
     );
@@ -116,7 +116,7 @@ export default function CallForPapersPage() {
   return (
     <>
       <Navbar role="participant" />
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-mist">
         <div className="container mx-auto px-4 py-8">
           <div className="grid md:grid-cols-3 gap-6 mb-8">
             <Card>
@@ -546,7 +546,7 @@ export default function CallForPapersPage() {
                     defaultOpen={false}
                   >
                     <h4
-                      className="font-semibold text-blue-900 mb-2"
+                      className="font-semibold text-brand-900 mb-2"
                       id="procedure"
                     >
                       Procédure de soumission :
@@ -567,7 +567,7 @@ export default function CallForPapersPage() {
                       Les résumés et les communications intégrales (en français,
                       en anglais ou en arabe) doivent être soumis sur le site
                       web du colloque :{" "}
-                      <span className="font-semibold text-blue-900 mb-2">
+                      <span className="font-semibold text-brand-900 mb-2">
                         https://colloque3e2026.vercel.app
                       </span>
                     </ul>
@@ -578,7 +578,7 @@ export default function CallForPapersPage() {
                     title="Publication des actes"
                     defaultOpen={false}
                   >
-                    <h4 className="font-semibold text-blue-900 mb-2">
+                    <h4 className="font-semibold text-brand-900 mb-2">
                       Publication des actes :
                     </h4>
                     <p className="text-gray-600 mb-2">
@@ -588,7 +588,7 @@ export default function CallForPapersPage() {
                       <li>
                         •{" "}
                         <a href="https://www.mdpi.com/journal/sustainability">
-                          <span className="italic text-blue-900">
+                          <span className="italic text-brand-900">
                             Sustainability
                           </span>
                         </a>{" "}
@@ -597,7 +597,7 @@ export default function CallForPapersPage() {
                       <li>
                         •{" "}
                         <a href="https://www.tandfonline.com/toc/tsfi20/current">
-                          <span className="italic text-blue-900">
+                          <span className="italic text-brand-900">
                             Journal of Sustainable Finance & Investment
                           </span>
                         </a>{" "}
@@ -606,7 +606,7 @@ export default function CallForPapersPage() {
                       <li>
                         •{" "}
                         <a href="https://link.springer.com/journal/10018">
-                          <span className="italic text-blue-900">
+                          <span className="italic text-brand-900">
                             Environmental Economics and Policy Studies
                           </span>
                         </a>{" "}
@@ -616,7 +616,7 @@ export default function CallForPapersPage() {
                       <li>
                         •{" "}
                         <a href="https://www.journaleska.com/index.php/bmi/index">
-                          <span className="italic text-blue-900">
+                          <span className="italic text-brand-900">
                             Bankers, Markets and Investors
                           </span>
                         </a>{" "}
@@ -624,7 +624,7 @@ export default function CallForPapersPage() {
                       </li>
                       <li>
                         •{" "}
-                        <span className="italic text-blue-900">
+                        <span className="italic text-brand-900">
                           Ouvrage collectif
                         </span>
                       </li>
@@ -636,7 +636,7 @@ export default function CallForPapersPage() {
           </section>
           <a
             href="#call"
-            className="fixed bottom-6 right-6 bg-green-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition-colors z-50"
+            className="fixed bottom-6 right-6 bg-brand-600 text-white p-3 rounded-full shadow-lg hover:bg-brand-700 transition-colors z-50"
           >
             ↑
           </a>

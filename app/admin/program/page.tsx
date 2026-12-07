@@ -29,7 +29,7 @@ export default function ProgramPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-mist flex items-center justify-center">
         <Loader className="h-8 w-8 animate-spin" />
       </div>
     )
@@ -53,7 +53,7 @@ export default function ProgramPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-mist">
          <Navbar role="admin" />
           
             <div className="container mx-auto px-4 py-8">
@@ -69,7 +69,7 @@ export default function ProgramPage() {
                       <h3 className="text-xl font-semibold mb-4">10 Avril 2026 - Jour 1</h3>
                       <div className="space-y-3">
                         {(displayContent.day1 || []).map((session: any, idx: number) => (
-                          <div key={idx} className="border-l-4 border-blue-600 pl-4 py-2">
+                          <div key={idx} className="border-l-4 border-brand-600 pl-4 py-2">
                             <p className="font-medium">{session.time}</p>
                             <p className="text-gray-600">{session.title}</p>
                           </div>
@@ -81,7 +81,7 @@ export default function ProgramPage() {
                       <h3 className="text-xl font-semibold mb-4">11 Avril 2026 - Jour 2</h3>
                       <div className="space-y-3">
                         {(displayContent.day2 || []).map((session: any, idx: number) => (
-                          <div key={idx} className="border-l-4 border-blue-600 pl-4 py-2">
+                          <div key={idx} className="border-l-4 border-brand-600 pl-4 py-2">
                             <p className="font-medium">{session.time}</p>
                             <p className="text-gray-600">{session.title}</p>
                           </div>
@@ -92,7 +92,7 @@ export default function ProgramPage() {
                       <h3 className="text-xl font-semibold mb-4">12 Avril 2026 - Jour 3</h3>
                       <div className="space-y-3">
                         {(displayContent.day1 || []).map((session: any, idx: number) => (
-                          <div key={idx} className="border-l-4 border-blue-600 pl-4 py-2">
+                          <div key={idx} className="border-l-4 border-brand-600 pl-4 py-2">
                             <p className="font-medium">{session.time}</p>
                             <p className="text-gray-600">{session.title}</p>
                           </div>

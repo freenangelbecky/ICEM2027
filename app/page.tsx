@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Calendar, MapPin, FileText, Clock } from "lucide-react";
+import { FileText, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { HomeHeader } from "@/components/header";
 import { HomeNavbar } from "@/components/home-navbar";
@@ -32,22 +32,30 @@ function CollapsibleSection({
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="border rounded mb-4">
+    <div className="mb-3 overflow-hidden rounded-md border border-brand-100 bg-white">
       <button
         type="button"
-        className="w-full flex items-center justify-between px-4 py-2 text-left font-semibold text-blue-900"
+        data-plain
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-4 bg-white px-4 py-3 text-left font-display text-lg font-semibold text-brand-900 transition-colors hover:bg-brand-50"
         onClick={() => setOpen((o) => !o)}
       >
         <span>{title}</span>
-        <span className="text-sm text-gray-500">{open ? "▲" : "▼"}</span>
+        <ChevronDown
+          aria-hidden
+          className={`h-5 w-5 shrink-0 text-brand-600 transition-transform duration-300 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
       </button>
 
       <div
-        className={`transition-[max-height] duration-300 overflow-hidden ${
+        aria-hidden={!open}
+        className={`overflow-hidden transition-[max-height] duration-300 ${
           open ? "max-h-[4000px]" : "max-h-0"
         }`}
       >
-        <div className="px-4 py-3">{children}</div>
+        <div className="border-t border-brand-100 px-4 py-4">{children}</div>
       </div>
     </div>
   );
@@ -102,15 +110,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div
-      className="min-h-screen bg-cover bg-center"
-      style={{
-        backgroundImage: "url('/banner3.png')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      }}
-    >
+    <div className="min-h-screen bg-mist">
       {/* Header */}
       <HomeHeader />
 
@@ -121,12 +121,12 @@ export default function HomePage() {
       <HomeNavbar />
 
       {/* Appel à Communication */}
-      <section className="py-6 px-4 bg-white">
-        <div className="container mx-auto">
-          <Card className="mb-4" id="appel">
+      <section className="bg-mist px-4 py-10 sm:py-14">
+        <div className="mx-auto max-w-5xl">
+          <Card className="mb-4 border-brand-100 bg-white shadow-none" id="appel">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="h-6 w-6" />
+              <CardTitle className="flex items-center gap-3 font-display text-2xl font-bold text-brand-900 sm:text-3xl">
+                <FileText className="h-6 w-6 text-river" aria-hidden />
                 Appel à Communications
               </CardTitle>
             </CardHeader>
@@ -477,7 +477,7 @@ export default function HomePage() {
                 title="Procédure de soumission"
                 defaultOpen={false}
               >
-                <h4 className="font-semibold text-blue-900 mb-2" id="procedure">
+                <h4 className="font-semibold text-brand-900 mb-2" id="procedure">
                   Procédure de soumission :
                 </h4>
                 <p className="text-gray-600 mb-2">
@@ -496,7 +496,7 @@ export default function HomePage() {
                   Les résumés et les communications intégrales (en français, en
                   anglais ou en arabe) doivent être soumis sur le site web du
                   colloque :{" "}
-                  <span className="font-semibold text-blue-900 mb-2">
+                  <span className="font-semibold text-brand-900 mb-2">
                     https://colloque3e2026.vercel.app
                   </span>
                 </ul>
@@ -507,7 +507,7 @@ export default function HomePage() {
                 title="Publication des actes"
                 defaultOpen={false}
               >
-                <h4 className="font-semibold text-blue-900 mb-2">
+                <h4 className="font-semibold text-brand-900 mb-2">
                   Publication des actes :
                 </h4>
                 <p className="text-gray-600 mb-2">
@@ -517,7 +517,7 @@ export default function HomePage() {
                   <li>
                     •{" "}
                     <a href="https://www.mdpi.com/journal/sustainability">
-                      <span className="italic text-blue-900">
+                      <span className="italic text-brand-900">
                         Sustainability
                       </span>
                     </a>{" "}
@@ -526,7 +526,7 @@ export default function HomePage() {
                   <li>
                     •{" "}
                     <a href="https://www.tandfonline.com/toc/tsfi20/current">
-                      <span className="italic text-blue-900">
+                      <span className="italic text-brand-900">
                         Journal of Sustainable Finance & Investment
                       </span>
                     </a>{" "}
@@ -535,7 +535,7 @@ export default function HomePage() {
                   <li>
                     •{" "}
                     <a href="https://link.springer.com/journal/10018">
-                      <span className="italic text-blue-900">
+                      <span className="italic text-brand-900">
                         Environmental Economics and Policy Studies
                       </span>
                     </a>{" "}
@@ -545,7 +545,7 @@ export default function HomePage() {
                   <li>
                     •{" "}
                     <a href="https://www.journaleska.com/index.php/bmi/index">
-                      <span className="italic text-blue-900">
+                      <span className="italic text-brand-900">
                         Bankers, Markets and Investors
                       </span>
                     </a>{" "}
@@ -553,7 +553,7 @@ export default function HomePage() {
                   </li>
                   <li>
                     •{" "}
-                    <span className="italic text-blue-900">
+                    <span className="italic text-brand-900">
                       Ouvrage collectif
                     </span>
                   </li>
@@ -565,27 +565,35 @@ export default function HomePage() {
       </section>
 
       {/* Dates Importantes */}
-      <section className="py-6 sm:py-12 px-4 bg-gray-50">
-        <div className="container mx-auto">
+      <section className="bg-white px-4 py-12 sm:py-16">
+        <div className="mx-auto max-w-5xl">
           <h3
-            className="text-xl sm:text-2xl font-bold text-center mb-6 sm:mb-8"
+            className="mb-8 font-display text-3xl font-bold text-brand-900"
             id="dates"
           >
-            Dates Importantes
+            Dates importantes
           </h3>
-          <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ol className="relative pl-8 sm:pl-10">
+            <span
+              aria-hidden
+              className="absolute bottom-3 left-[7px] top-3 w-0.5 bg-gradient-to-b from-sun via-river to-brand-500"
+            />
             {importantDates.map((item, index) => (
-              <Card key={index} className="text-center">
-                <CardHeader className="pb-2">
-                  <Clock className="h-8 w-8 mx-auto text-blue-600 mb-2" />
-                  <CardTitle className="text-lg">{item.date}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600">{item.event}</p>
-                </CardContent>
-              </Card>
+              <li
+                key={index}
+                className="relative grid gap-1 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6"
+              >
+                <span
+                  aria-hidden
+                  className="absolute -left-8 top-[22px] h-4 w-4 rounded-full border-2 border-brand-600 bg-white sm:-left-10"
+                />
+                <time className="font-display text-xl font-bold text-brand-900">
+                  {item.date}
+                </time>
+                <p className="text-slate-700 sm:pt-0.5">{item.event}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
@@ -593,48 +601,63 @@ export default function HomePage() {
       <ScrollToTop />
 
       {/* Invité d'honneur */}
-      <section className="py-12 px-4 bg-white">
-        <div className="container mx-auto">
-          <h3 className="text-2xl font-bold text-center mb-8" id="invite">
+      <section className="bg-mist px-4 py-12 sm:py-16">
+        <div className="mx-auto max-w-5xl">
+          <h3
+            className="mb-8 font-display text-3xl font-bold text-brand-900"
+            id="invite"
+          >
             Invité d'honneur
           </h3>
-          <div className="justify-center">
-            {inviteH.map((i, idx) => (
-              <Card key={idx} className="max-w-sm mx-auto">
-                <CardHeader>
-                  <div className="w-32 h-32 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden">
-                    <img src={i.photo} alt={i.nom} />
-                  </div>
-                  <CardTitle className="text-center">{i.nom}</CardTitle>
-                  <CardDescription className="text-center whitespace-pre-line">
-                    {i.titre}
-                  </CardDescription>
-                </CardHeader>
-              </Card>
-            ))}
-          </div>
+          {inviteH.map((i, idx) => (
+            <div
+              key={idx}
+              className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left"
+            >
+              <div className="h-32 w-32 shrink-0 overflow-hidden rounded-full bg-brand-100 shadow-md ring-4 ring-white">
+                <img
+                  src={i.photo}
+                  alt={i.nom}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div>
+                <p className="font-display text-2xl font-bold text-brand-900">
+                  {i.nom}
+                </p>
+                <p className="mt-1 max-w-xl text-slate-600">{i.titre}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
       {/* Keynote speakers */}
-      <section className="py-12 px-4 bg-white">
-        <div className="container mx-auto">
-          <h3 className="text-2xl font-bold text-center mb-8" id="invites">
+      <section className="bg-white px-4 py-12 sm:py-16">
+        <div className="mx-auto max-w-5xl">
+          <h3
+            className="mb-10 font-display text-3xl font-bold text-brand-900"
+            id="invites"
+          >
             Keynote speakers
           </h3>
-          <div className="grid md:grid-cols-4 gap-6">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {invites.map((invite, index) => (
-              <Card key={index}>
-                <CardHeader>
-                  <div className="w-28 h-28 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden">
-                    <img src={invite.photo} alt={invite.nom} />
-                  </div>
-                  <CardTitle className="text-center">{invite.nom}</CardTitle>
-                  <CardDescription className="text-center whitespace-pre-line">
-                    {invite.titre}
-                  </CardDescription>
-                </CardHeader>
-              </Card>
+              <div key={index} className="text-center">
+                <div className="mx-auto mb-4 h-28 w-28 overflow-hidden rounded-full bg-brand-100 shadow-md ring-4 ring-brand-50">
+                  <img
+                    src={invite.photo}
+                    alt={invite.nom}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <p className="font-display text-lg font-bold text-brand-900">
+                  {invite.nom}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                  {invite.titre}
+                </p>
+              </div>
             ))}
           </div>
         </div>

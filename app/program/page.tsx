@@ -6,10 +6,6 @@ import { Calendar, MapPin, Clock, Users, Presentation, Coffee, UtensilsCrossed, 
 import { Navbar } from "@/components/navbar"
 import AuthGuard from "@/components/authguard"
 
-interface ParticipantDashboardProps {
-  children: ReactNode
-}
-
 interface Session {
   time: string
   title: string
@@ -19,7 +15,7 @@ interface Session {
   topics?: (string | ReactNode)[]
 }
 
-export default function ProgramPage({ children }: ParticipantDashboardProps) {
+export default function ProgramPage() {
   const [activeDay, setActiveDay] = useState(1)
 
   // Programme détaillé basé sur le PDF complet mis à jour
@@ -321,9 +317,9 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
   const getSessionColor = (type?: string) => {
     switch (type) {
       case "plenary":
-        return "border-emerald-500 bg-emerald-50/50"
+        return "border-brand-500 bg-brand-50/50"
       case "parallel":
-        return "border-blue-500 bg-blue-50/50"
+        return "border-brand-500 bg-brand-50/50"
       case "roundtable":
         return "border-purple-500 bg-purple-50/50"
       case "break":
@@ -358,7 +354,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+      <div className="min-h-screen bg-mist">
         <Navbar role="participant" />
 
        
@@ -366,15 +362,15 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
         <div className="container mx-auto px-4 py-12">
           {/* Day Selector */}
           <div className="flex justify-center mb-12">
-            <div className="inline-flex bg-white rounded-xl shadow-lg p-2 gap-2">
+            <div className="inline-flex gap-2 rounded-xl border border-brand-100 bg-white p-2 shadow-sm">
               {days.map((day) => (
                 <button
                   key={day.number}
                   onClick={() => setActiveDay(day.number)}
                   className={`px-6 py-3 rounded-lg font-semibold transition-all duration-300 ${
                     activeDay === day.number
-                      ? `bg-gradient-to-r from-${day.color}-500 to-${day.color}-600 text-amber-400 shadow-md scale-105`
-                      : "text-gray-600 hover:bg-gray-100"
+                      ? "bg-brand-700 text-white shadow-md"
+                      : "bg-transparent text-brand-800 hover:bg-brand-50"
                   }`}
                 >
                   <div className="text-xs opacity-80">{day.label}</div>
@@ -387,7 +383,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
           {/* Program Content */}
           <div className="max-w-6xl mx-auto">
             <Card className="shadow-2xl border-0 overflow-hidden bg-white/80 backdrop-blur-sm">
-              <CardHeader className="bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-cyan-500/10 border-b">
+              <CardHeader className="bg-gradient-to-r from-brand-500/10 via-brand-500/10 to-river/10 border-b">
                 <CardTitle className="text-3xl text-gray-800">
                   {days.find(d => d.number === activeDay)?.date}
                 </CardTitle>
@@ -440,7 +436,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
                                   key={sidx}
                                   className="flex items-start gap-2 text-sm text-gray-700 bg-white/60 p-3 rounded-lg"
                                 >
-                                  <div className="w-2 h-2 bg-emerald-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                                  <div className="w-2 h-2 bg-brand-500 rounded-full mt-1.5 flex-shrink-0"></div>
                                   <span>{speaker}</span>
                                 </div>
                               ))}
@@ -454,7 +450,7 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
                                   key={tidx}
                                   className="flex items-start gap-2 text-sm text-gray-700 bg-white/60 p-3 rounded-lg"
                                 >
-                                  <div className="w-2 h-2 bg-teal-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                                  <div className="w-2 h-2 bg-brand-500 rounded-full mt-1.5 flex-shrink-0"></div>
                                   {typeof topic === "string" ? <span>{topic}</span> : topic}
                                 </div>
                               ))}
@@ -470,10 +466,10 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
 
             {/* Info Box */}
             <div className="mt-8 grid md:grid-cols-3 gap-6">
-              <div className="bg-white rounded-xl shadow-lg p-6 border-t-4 border-emerald-500">
+              <div className="bg-white rounded-xl shadow-lg p-6 border-t-4 border-brand-500">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="p-2 bg-emerald-100 rounded-lg">
-                    <Presentation className="w-6 h-6 text-emerald-600" />
+                  <div className="p-2 bg-brand-100 rounded-lg">
+                    <Presentation className="w-6 h-6 text-brand-600" />
                   </div>
                   <h4 className="font-semibold text-gray-800">Sessions Plénières</h4>
                 </div>
@@ -482,10 +478,10 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
                 </p>
               </div>
               
-              <div className="bg-white rounded-xl shadow-lg p-6 border-t-4 border-teal-500">
+              <div className="bg-white rounded-xl shadow-lg p-6 border-t-4 border-brand-500">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="p-2 bg-teal-100 rounded-lg">
-                    <Users className="w-6 h-6 text-teal-600" />
+                  <div className="p-2 bg-brand-100 rounded-lg">
+                    <Users className="w-6 h-6 text-brand-600" />
                   </div>
                   <h4 className="font-semibold text-gray-800">Sessions Parallèles</h4>
                 </div>
@@ -494,10 +490,10 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
                 </p>
               </div>
               
-              <div className="bg-white rounded-xl shadow-lg p-6 border-t-4 border-cyan-500">
+              <div className="bg-white rounded-xl shadow-lg p-6 border-t-4 border-river">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="p-2 bg-cyan-100 rounded-lg">
-                    <Coffee className="w-6 h-6 text-cyan-600" />
+                  <div className="p-2 bg-river-soft rounded-lg">
+                    <Coffee className="w-6 h-6 text-river" />
                   </div>
                   <h4 className="font-semibold text-gray-800">Réseautage</h4>
                 </div>
@@ -509,7 +505,6 @@ export default function ProgramPage({ children }: ParticipantDashboardProps) {
           </div>
         </div>
       </div>
-      {children}
     </AuthGuard>
   )
 }

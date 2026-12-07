@@ -80,7 +80,7 @@ export default function ModalitesPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-mist flex items-center justify-center">
         <p>Chargement...</p>
       </div>
     )
@@ -89,7 +89,7 @@ export default function ModalitesPage() {
   return (
     <>
       <AdminNavbar />
-      <div className="min-h-screen bg-gray-50 py-8 px-4">
+      <div className="min-h-screen bg-mist py-8 px-4">
         <div className="container mx-auto max-w-4xl">
           <Card>
             <CardHeader>

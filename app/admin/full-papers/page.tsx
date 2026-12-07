@@ -5,23 +5,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { FileText, ExternalLink, Download } from "lucide-react"
-import { supabase } from "@/lib/supabase-client"
 import { Navbar } from "@/components/navbar"
 
 export default function AdminFullPapersPage() {
   const [papers, setPapers] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
-    const [downloadingId, setDownloadingId] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [downloadingId, setDownloadingId] = useState<string | null>(null)
 
   useEffect(() => {
     fetchPapers()
   }, [])
-const downloadArticle = async (paperId: string, fileUrl: string, titre: string) => {
-  if (!fileUrl) {
-    alert("Aucun fichier disponible pour cet article.");
-    return;
-  }
-
+const downloadArticle = async (paperId: string, titre: string) => {
   setDownloadingId(paperId)
 
   try {
@@ -37,7 +32,7 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
     console.log("🔑 Token présent:", token.substring(0, 20) + "...")
     console.log("📥 Téléchargement article:", paperId)
     
-    const apiUrl = `/api/admin/download?paper_id=${paperId}&file_url=${encodeURIComponent(fileUrl)}`
+    const apiUrl = `/api/admin/download?paper_id=${paperId}`
     
     const response = await fetch(apiUrl, {
       method: "GET",
@@ -105,32 +100,31 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
   const fetchPapers = async () => {
     try {
       setLoading(true)
-      const { data, error } = await supabase
-        .from("full_papers")
-        .select(`
-          *,
-          users:user_id(*),
-          abstracts:abstract_id(*)
-        `)
-        .eq("status", "accepte")
-        .order("updated_at", { ascending: false })
-
-      if (error) {
-        console.error("Erreur Supabase:", error)
-        setPapers([])
-      } else {
-        setPapers(data || [])
+      setLoadError(null)
+      const token = localStorage.getItem("token")
+      if (!token) {
+        window.location.href = "/auth/login"
+        return
       }
-    } catch (err) {
-      console.error("Erreur:", err)
-      setPapers([])
+
+      const response = await fetch("/api/admin/full-papers", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!response.ok) {
+        throw new Error("Impossible de récupérer les articles")
+      }
+
+      setPapers(await response.json())
+    } catch (error) {
+      console.error("Erreur récupération articles:", error)
+      setLoadError("Impossible de charger les articles. Veuillez réessayer.")
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-mist">
       <Navbar role="admin" />
 
       <div className="container mx-auto px-4 py-8">
@@ -145,6 +139,8 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
           <CardContent>
             {loading ? (
               <div className="text-center py-8 text-gray-500">Chargement...</div>
+            ) : loadError ? (
+              <div role="alert" className="text-center py-8 text-red-600">{loadError}</div>
             ) : papers.length === 0 ? (
               <div className="text-center py-8 text-gray-500">Aucun article accepté pour le moment</div>
             ) : (
@@ -175,7 +171,7 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
                         <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => downloadArticle(paper.id, paper.fichier_url, paper.titre)}
+                    onClick={() => downloadArticle(paper.id, paper.titre)}
                   >
                     <Download className="h-4 w-4 mr-1" />
                     Télécharger

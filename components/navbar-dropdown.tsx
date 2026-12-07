@@ -26,7 +26,7 @@ export function NavbarDropdown({ label, href, items }: NavbarDropdownProps) {
         {/* ✅ Style identique aux autres liens */}
         <a
           href={href}
-          className="inline-flex items-center gap-1 text-green-600 hover:text-blue-900 text-sm md:text-base font-medium transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1 text-brand-800 hover:text-brand-950 text-sm md:text-base font-medium transition-colors cursor-pointer"
         >
           {label}
           <ChevronDown className="h-3 w-3 transition-transform group-data-[state=open]:rotate-180" />
@@ -36,13 +36,13 @@ export function NavbarDropdown({ label, href, items }: NavbarDropdownProps) {
       <DropdownMenuContent
         align="start"
         sideOffset={4}
-        className="bg-white border border-gray-200 shadow-lg rounded-lg min-w-[220px] py-1 mt-1"
+        className="bg-white border border-brand-100 shadow-lg rounded-lg min-w-[220px] py-1 mt-1"
       >
         {items.map((item) => (
           <DropdownMenuItem key={item.href} asChild>
             <Link
               href={item.href}
-              className="w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 rounded-md font-medium"
+              className="w-full px-4 py-2 text-sm text-brand-900 hover:bg-brand-50 hover:text-brand-950 rounded-md font-medium"
             >
               {item.label}
             </Link>

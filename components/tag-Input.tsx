@@ -28,16 +28,16 @@ const ReactTagInput: React.FC<ReactTagInputProps> = ({ tags, onChange, placehold
   };
 
   return (
-    <div className="border rounded-md p-2 flex flex-wrap gap-2 min-h-[45px] focus-within:ring-2 focus-within:ring-blue-400">
+    <div className="border rounded-md p-2 flex flex-wrap gap-2 min-h-[45px] focus-within:ring-2 focus-within:ring-brand-400">
       {tags.map((tag, index) => (
         <div
           key={index}
-          className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full flex items-center gap-1"
+          className="bg-brand-100 text-brand-800 px-2 py-1 rounded-full flex items-center gap-1"
         >
           <span>{tag}</span>
           <button
             type="button"
-            className="text-blue-500 hover:text-blue-800"
+            className="bg-transparent text-brand-500 hover:text-brand-800"
             onClick={() => removeTag(index)}
           >
             ✕

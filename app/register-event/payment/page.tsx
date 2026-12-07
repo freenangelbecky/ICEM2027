@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect, ReactNode } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -11,13 +11,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { Navbar } from "@/components/navbar"
 import AuthGuard from "@/components/authguard";
 
-interface ParticipantDashboardProps {
-  children: ReactNode;
-}
-
-export default function PaymentUploadPage({
-  children,
-}: ParticipantDashboardProps) {
+export default function PaymentUploadPage() {
   const [file, setFile] = useState<File | null>(null)
   const [typePreuve, setTypePreuve] = useState<"bon_commande" | "recu_virement" | "especes">("bon_commande")
   const [loading, setLoading] = useState(false)
@@ -41,7 +35,6 @@ export default function PaymentUploadPage({
       const response = await fetch("/api/participant/registration", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
-          "X-User-Email": JSON.parse(localStorage.getItem("user") || "{}").email,
         },
       })
 
@@ -120,7 +113,6 @@ export default function PaymentUploadPage({
         method: "POST",
         headers: {
   Authorization: `Bearer ${localStorage.getItem("token")}`,
-  "X-User-Email": JSON.parse(localStorage.getItem("user") || "{}").email,
 },
 
         body: formData,
@@ -147,7 +139,7 @@ export default function PaymentUploadPage({
   if (!registrationId) {
     return (
       <AuthGuard>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-mist">
         <Navbar role="participant" />
         <div className="container mx-auto px-4 py-8 max-w-2xl">
           <Alert variant="destructive">
@@ -163,14 +155,13 @@ export default function PaymentUploadPage({
           </div>
         </div>
       </div>
-      {children}
       </AuthGuard>
     )
   }
 
   return (
     <AuthGuard>
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-mist">
       <Navbar role="participant" />
       <div className="container mx-auto px-4 py-8 max-w-2xl">
         <Card>
@@ -186,9 +177,9 @@ export default function PaymentUploadPage({
           <CardContent>
             {/* Info inscription */}
             {registrationInfo && (
-              <Alert className="mb-6 border-blue-200 bg-blue-50">
-                <Info className="h-4 w-4 text-blue-600" />
-                <AlertDescription className="text-blue-800">
+              <Alert className="mb-6 border-brand-200 bg-brand-50">
+                <Info className="h-4 w-4 text-brand-600" />
+                <AlertDescription className="text-brand-800">
                   <strong>Type de participation :</strong> {registrationInfo.type_participation}<br />
                   <strong>Montant :</strong> {registrationInfo.montant} 
                 </AlertDescription>
@@ -197,7 +188,7 @@ export default function PaymentUploadPage({
 
             {success ? (
               <Alert className="border-green-200 bg-green-50">
-                <CheckCircle className="h-4 w-4 text-green-600" />
+                <CheckCircle className="h-4 w-4 text-brand-600" />
                 <AlertDescription className="text-green-800">
                   ✅ Paiement confirmé avec succès ! Veuillez attendre la validation par l'administrateur.
                   Redirection vers votre tableau de bord...
@@ -216,13 +207,13 @@ export default function PaymentUploadPage({
                 <div className="space-y-3">
                   <h3 className="font-semibold text-lg">Mode de paiement</h3>
                   
-                  <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                  <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
                     <input
                       type="radio"
                       value="bon_commande"
                       checked={typePreuve === "bon_commande"}
                       onChange={(e) => setTypePreuve(e.target.value as "bon_commande")}
-                      className="h-4 w-4 text-blue-600"
+                      className="h-4 w-4 text-brand-600"
                     />
                     <div className="flex-1">
                       <span className="font-medium">Bon de commande</span>
@@ -230,13 +221,13 @@ export default function PaymentUploadPage({
                     </div>
                   </label>
                   
-                  <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                  <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
                     <input
                       type="radio"
                       value="recu_virement"
                       checked={typePreuve === "recu_virement"}
                       onChange={(e) => setTypePreuve(e.target.value as "recu_virement")}
-                      className="h-4 w-4 text-blue-600"
+                      className="h-4 w-4 text-brand-600"
                     />
                     <div className="flex-1">
                       <span className="font-medium">Virement bancaire</span>
@@ -249,7 +240,7 @@ export default function PaymentUploadPage({
                       value="especes"
                       checked={typePreuve === "especes"}
                       onChange={(e) => setTypePreuve(e.target.value as "especes")}
-                      className="h-4 w-4 text-green-600"
+                      className="h-4 w-4 text-brand-600"
                     />
                     <div className="flex-1">
                       <span className="font-medium">Paiement en espèces</span>
@@ -264,10 +255,10 @@ export default function PaymentUploadPage({
                     <h3 className="font-semibold text-lg">
                       Preuve de paiement <span className="text-sm font-normal text-gray-500">(optionnel)</span>
                     </h3>
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-400 transition-colors">
+                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-brand-400 transition-colors">
                       <Upload className="h-12 w-12 text-gray-400 mx-auto mb-3" />
                       <label className="cursor-pointer block">
-                        <span className="text-blue-600 hover:underline font-medium">
+                        <span className="text-brand-600 hover:underline font-medium">
                           {file ? "✓ Fichier sélectionné - Cliquer pour changer" : "Cliquez pour sélectionner un fichier (optionnel)"}
                         </span>
                         <input
@@ -281,12 +272,12 @@ export default function PaymentUploadPage({
                     </div>
 
                     {file && (
-                      <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
+                      <div className="flex items-center justify-between p-4 bg-brand-50 rounded-lg border border-brand-200">
                         <div>
-                          <p className="font-medium text-blue-900">{file.name}</p>
-                          <p className="text-sm text-blue-700">{(file.size / 1024).toFixed(1)} KB</p>
+                          <p className="font-medium text-brand-900">{file.name}</p>
+                          <p className="text-sm text-brand-700">{(file.size / 1024).toFixed(1)} KB</p>
                         </div>
-                        <Badge className="bg-blue-600">
+                        <Badge className="bg-brand-600">
                           <FileCheck className="h-3 w-3 mr-1" />
                           Prêt
                         </Badge>
@@ -316,7 +307,6 @@ export default function PaymentUploadPage({
         </Card>
       </div>
     </div>
-    {children}
     </AuthGuard>
   )
 }

@@ -33,7 +33,7 @@ export default function LocationPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-mist flex items-center justify-center">
         <Loader className="h-8 w-8 animate-spin" />
       </div>
     )
@@ -41,7 +41,7 @@ export default function LocationPage() {
 
   if (!location) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-mist flex items-center justify-center">
         <p>Impossible de charger les informations de localisation</p>
       </div>
     )
@@ -50,11 +50,11 @@ export default function LocationPage() {
   return (
     <>
           <Navbar role="participant" />
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-mist">
       <header className="bg-white shadow-sm border-b">
         <div className="container mx-auto px-4 py-4">
           
-          <h1 className="text-2xl font-bold text-gray-900">Localisation du Colloque</h1>
+          <h1 className="text-2xl font-bold text-brand-900">Localisation du Colloque</h1>
         </div>
       </header>
 
@@ -80,10 +80,10 @@ B.P. 125 4116 Midoun, Aghīr - Djerba - Tunisia</p>
 
                 {location.phone && (
                   <div className="flex items-start gap-3">
-                    <Phone className="h-5 w-5 text-blue-600 mt-1" />
+                    <Phone className="h-5 w-5 text-brand-600 mt-1" />
                     <div>
                       <p className="font-semibold">Téléphone</p>
-                      <a href={`tel:${+21675751000}`} className="text-blue-600 hover:underline">
+                      <a href={`tel:${+21675751000}`} className="text-brand-600 hover:underline">
                         +216 75 751 000
                       </a>
                     </div>
@@ -92,10 +92,10 @@ B.P. 125 4116 Midoun, Aghīr - Djerba - Tunisia</p>
 
                 {location.email && (
                   <div className="flex items-start gap-3">
-                    <Mail className="h-5 w-5 text-blue-600 mt-1" />
+                    <Mail className="h-5 w-5 text-brand-600 mt-1" />
                     <div>
                       <p className="font-semibold">Email</p>
-                      <a href={`mailto:${'contact@royalkarthago.com'}`} className="text-blue-600 hover:underline">
+                      <a href={`mailto:${'contact@royalkarthago.com'}`} className="text-brand-600 hover:underline">
                         contact@royalkarthago.com
                       </a>
                     </div>
@@ -104,14 +104,14 @@ B.P. 125 4116 Midoun, Aghīr - Djerba - Tunisia</p>
 
                 {location.website && (
                   <div className="flex items-start gap-3">
-                    <Globe className="h-5 w-5 text-blue-600 mt-1" />
+                    <Globe className="h-5 w-5 text-brand-600 mt-1" />
                     <div>
                       <p className="font-semibold">Site web</p>
                       <a
                         href={'https://www.royalkarthago.com/fr'}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-600 hover:underline"
+                        className="text-brand-600 hover:underline"
                       >
                         Visiter le site
                       </a>

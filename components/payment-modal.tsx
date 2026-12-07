@@ -156,9 +156,9 @@ const router = useRouter()
         <div className="space-y-6">
           {/* Info inscription */}
           {registrationInfo && (
-            <Alert className="border-blue-200 bg-blue-50">
-              <Info className="h-4 w-4 text-blue-600" />
-              <AlertDescription className="text-blue-800">
+            <Alert className="border-brand-200 bg-brand-50">
+              <Info className="h-4 w-4 text-brand-600" />
+              <AlertDescription className="text-brand-800">
                 <strong>Type de participation :</strong> {registrationInfo.type_participation}
                 <br />
                 <strong>Montant :</strong> {registrationInfo.montant}
@@ -169,7 +169,7 @@ const router = useRouter()
           {success ? (
   <div className="space-y-4">
     <Alert className="border-green-200 bg-green-50">
-      <CheckCircle className="h-4 w-4 text-green-600" />
+      <CheckCircle className="h-4 w-4 text-brand-600" />
       <AlertDescription className="text-green-800">
         ✅ Paiement confirmé avec succès ! Votre inscription a été finalisée.
         Veuillez attendre la validation par l'administrateur.
@@ -201,13 +201,13 @@ const router = useRouter()
               <div className="space-y-3">
                 <h3 className="font-semibold text-lg">Sélectionnez votre mode de paiement *</h3>
 
-                <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
                   <input
                     type="radio"
                     value="bon_commande"
                     checked={typePreuve === "bon_commande"}
                     onChange={(e) => setTypePreuve(e.target.value as "bon_commande")}
-                    className="h-4 w-4 text-blue-600"
+                    className="h-4 w-4 text-brand-600"
                     required
                   />
                   <div className="flex-1">
@@ -215,13 +215,13 @@ const router = useRouter()
                   </div>
                 </label>
 
-                <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
                   <input
                     type="radio"
                     value="recu_virement"
                     checked={typePreuve === "recu_virement"}
                     onChange={(e) => setTypePreuve(e.target.value as "recu_virement")}
-                    className="h-4 w-4 text-blue-600"
+                    className="h-4 w-4 text-brand-600"
                     required
                   />
                   <div className="flex-1">
@@ -235,7 +235,7 @@ const router = useRouter()
                     value="especes"
                     checked={typePreuve === "especes"}
                     onChange={(e) => setTypePreuve(e.target.value as "especes")}
-                    className="h-4 w-4 text-green-600"
+                    className="h-4 w-4 text-brand-600"
                     required
                   />
                   <div className="flex-1">
@@ -249,10 +249,10 @@ const router = useRouter()
                 <h3 className="font-semibold text-lg">
                   Preuve de paiement <span className="text-sm font-normal text-gray-500">(optionnel)</span>
                 </h3>
-                <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-400 transition-colors">
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-brand-400 transition-colors">
                   <Upload className="h-12 w-12 text-gray-400 mx-auto mb-3" />
                   <label className="cursor-pointer block">
-                    <span className="text-blue-600 hover:underline font-medium">
+                    <span className="text-brand-600 hover:underline font-medium">
                       {file
                         ? "✓ Fichier sélectionné - Cliquer pour changer"
                         : "Cliquez pour sélectionner un fichier (optionnel)"}
@@ -268,12 +268,12 @@ const router = useRouter()
                 </div>
 
                 {file && (
-                  <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
+                  <div className="flex items-center justify-between p-4 bg-brand-50 rounded-lg border border-brand-200">
                     <div>
-                      <p className="font-medium text-blue-900">{file.name}</p>
-                      <p className="text-sm text-blue-700">{(file.size / 1024).toFixed(1)} KB</p>
+                      <p className="font-medium text-brand-900">{file.name}</p>
+                      <p className="text-sm text-brand-700">{(file.size / 1024).toFixed(1)} KB</p>
                     </div>
-                    <Badge className="bg-blue-600">
+                    <Badge className="bg-brand-600">
                       <FileCheck className="h-3 w-3 mr-1" />
                       Prêt
                     </Badge>

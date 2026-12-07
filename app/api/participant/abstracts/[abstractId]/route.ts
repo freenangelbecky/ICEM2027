@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase-admin"
+import { getRequestUser } from "@/lib/auth"
 
 export async function DELETE(
   request: NextRequest,
@@ -14,21 +15,9 @@ export async function DELETE(
       return NextResponse.json({ message: "ID manquant" }, { status: 400 })
     }
 
-    const email = request.headers.get("X-User-Email")
-    
-    if (!email) {
-      return NextResponse.json({ message: "Email requis" }, { status: 401 })
-    }
-
-    // Récup user
-    const { data: user } = await supabaseAdmin
-      .from("users")
-      .select("id")
-      .eq("email", email)
-      .single()
-
+    const user = getRequestUser(request)
     if (!user) {
-      return NextResponse.json({ message: "Utilisateur non trouvé" }, { status: 404 })
+      return NextResponse.json({ message: "Token invalide" }, { status: 401 })
     }
 
     // Chercher l'abstract
@@ -45,7 +34,7 @@ export async function DELETE(
     }
 
     // Vérifier propriétaire
-    if (abstract.user_id !== user.id) {
+    if (abstract.user_id !== user.userId) {
       return NextResponse.json({ 
         message: "Non autorisé" 
       }, { status: 403 })

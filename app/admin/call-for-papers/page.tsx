@@ -28,10 +28,10 @@ function CollapsibleSection({
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="border rounded mb-4">
+    <div className="mb-4 overflow-hidden rounded-md border border-brand-100">
       <button
         type="button"
-        className="w-full flex items-center justify-between px-4 py-2 text-left font-semibold text-blue-900"
+        className="flex w-full items-center justify-between bg-white px-4 py-3 text-left font-display text-lg font-semibold text-brand-900 transition-colors hover:bg-brand-50"
         onClick={() => setOpen((o) => !o)}
       >
         <span>{title}</span>
@@ -73,7 +73,7 @@ export default function CallForPapersPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-mist flex items-center justify-center">
         <Loader className="h-8 w-8 animate-spin" />
       </div>
     );
@@ -116,7 +116,7 @@ export default function CallForPapersPage() {
   return (
     <>
       <AdminNavbar />
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-mist">
         <div className="container mx-auto px-4 py-8">
           <div className="grid md:grid-cols-3 gap-6 mb-8">
             <Card>
@@ -512,7 +512,7 @@ export default function CallForPapersPage() {
                           title="Procédure de soumission"
                           defaultOpen={false}
                         >
-                          <h4 className="font-semibold text-blue-900 mb-2" id="procedure">
+                          <h4 className="font-semibold text-brand-900 mb-2" id="procedure">
                             Procédure de soumission :
                           </h4>
                           <p className="text-gray-600 mb-2">
@@ -544,7 +544,7 @@ export default function CallForPapersPage() {
                               • Les résumés et les communications intégrales (en français
                               ou en anglais ou en arabe) sont à adresser (sous format
                               Word) à :{" "}
-                              <span className="font-semibold text-blue-900 mb-2">
+                              <span className="font-semibold text-brand-900 mb-2">
                                 3E.colloque2025@gmail.com
                               </span>
                             </li>
@@ -556,7 +556,7 @@ export default function CallForPapersPage() {
                           title="Publication des actes"
                           defaultOpen={false}
                         >
-                          <h4 className="font-semibold text-blue-900 mb-2">
+                          <h4 className="font-semibold text-brand-900 mb-2">
                             Publication des actes :
                           </h4>
                           <p className="text-gray-600 mb-2">
@@ -567,19 +567,19 @@ export default function CallForPapersPage() {
                           <ul className="space-y-1 text-gray-600">
                             <li>
                               •{" "}
-                              <span className="italic text-blue-900">
+                              <span className="italic text-brand-900">
                                 Bankers, Markets and Investors
                               </span>{" "}
                                classée au rang 4 dans le classement FNEGE.
                             </li>
                             <li>
                               •{" "}
-                              <span className="italic text-blue-900">Sustainability</span>{" "}
+                              <span className="italic text-brand-900">Sustainability</span>{" "}
                                classée Q1 dans Scopus.
                             </li>
                             <li>
                               •{" "}
-                              <span className="italic text-blue-900">
+                              <span className="italic text-brand-900">
                                 Environmental Economics and Policy Studies
                               </span>{" "}
                               classée Q2 dans Scopus.
@@ -592,7 +592,7 @@ export default function CallForPapersPage() {
                 </section>
           <a
             href="#call"
-            className="fixed bottom-6 right-6 bg-green-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition-colors z-50"
+            className="fixed bottom-6 right-6 bg-brand-600 text-white p-3 rounded-full shadow-lg hover:bg-brand-700 transition-colors z-50"
           >
             ↑
           </a>

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { AuthShell } from "@/components/auth-shell"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -83,7 +84,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-8">
+    <AuthShell width="max-w-md">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Connexion</CardTitle>
@@ -150,13 +151,13 @@ export default function LoginPage() {
           <div className="text-center pt-4">
             <Link
               href="/auth/register"
-              className="text-sm text-blue-600 hover:underline"
+              className="text-sm text-brand-600 hover:underline"
             >
               Pas de compte ? S'inscrire
             </Link>
           </div>
         </CardContent>
       </Card>
-    </div>
+    </AuthShell>
   )
 }

@@ -7,60 +7,69 @@ import Image from "next/image"
 
 export function HomeHeader() {
   return (
-    <header id="header" className="bg-white shadow-sm border-b">
-      <div className="mx-2 px-4 py-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <header id="header" className="bg-white">
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:py-4 md:flex-row md:items-center md:justify-between">
         {/* Bloc logos + titre */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="flex flex-wrap items-center gap-2 justify-center sm:justify-start">
-            {/* Logos */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
             <Image
               src="/logo-univ.png"
               alt="Logo Univ Gabès"
               width={90}
               height={45}
-              className="object-contain h-10 w-auto sm:h-14"
+              className="h-10 w-auto object-contain sm:h-14"
             />
             <Image
               src="/logo-isg.jpg"
               alt="Logo ISG Gabès"
               width={90}
               height={45}
-              className="object-contain h-10 w-auto sm:h-14"
+              className="h-10 w-auto object-contain sm:h-14"
             />
             <Image
               src="/logo-3e.png"
               alt="Logo 3E"
               width={70}
               height={70}
-              className="object-contain h-10 w-auto sm:h-16"
+              className="h-10 w-auto object-contain sm:h-16"
             />
           </div>
 
-          <div className="sm:border-l sm:pl-4">
-            <h1 className="text-base sm:text-lg md:text-2xl font-bold text-blue-900 text-center sm:text-left">
-              Colloque International en Economie et Gestion
+          <div className="text-center sm:border-l sm:border-brand-100 sm:pl-5 sm:text-left">
+            <h1 className="font-display text-base font-bold leading-tight text-brand-900 sm:text-lg md:text-2xl">
+              Colloque International en Économie et Gestion
             </h1>
-            <h3 className="text-sm sm:text-medium md:text-lg font-bold text-blue-900 text-center sm:text-left">
-              3ème Edition
-            </h3>
-            <p className="text-xs sm:text-sm text-gray-600 text-center sm:text-left">
+            <p className="font-display text-sm font-semibold text-brand-600 md:text-lg">
+              3ème édition
+            </p>
+            <p className="text-xs text-slate-600 sm:text-sm">
               Unité de Recherche 3E - ISG Gabès
             </p>
           </div>
         </div>
 
         {/* Boutons */}
-        <div className="flex justify-center sm:justify-end gap-2">
-          <Link href="/auth/login">
-            <Button variant="outline" className="text-xs sm:text-sm">
-              Connexion
-            </Button>
-          </Link>
-          <Link href="/auth/register">
-            <Button className="text-xs sm:text-sm">S&apos;inscrire</Button>
-          </Link>
+        <div className="flex justify-center gap-2 sm:justify-end">
+          <Button
+            asChild
+            data-plain
+            variant="outline"
+            className="border border-brand-700 bg-white text-xs text-brand-800 hover:bg-brand-50 sm:text-sm"
+          >
+            <Link href="/auth/login">Connexion</Link>
+          </Button>
+          <Button
+            asChild
+            data-plain
+            className="bg-brand-700 text-xs text-white hover:bg-brand-800 sm:text-sm"
+          >
+            <Link href="/auth/register">S&apos;inscrire</Link>
+          </Button>
         </div>
       </div>
+
+      {/* Filet : de la terre craquelée à la rivière et à la canopée */}
+      <div aria-hidden className="h-1 bg-transition-strip" />
     </header>
   )
 }

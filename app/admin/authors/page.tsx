@@ -75,7 +75,7 @@ export default function AdminAuthorsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-mist">
       <Navbar role="admin" />
 
       <div className="container mx-auto px-4 py-8">
@@ -155,10 +155,10 @@ export default function AdminAuthorsPage() {
 
                     <div className="grid md:grid-cols-2 gap-4 mt-4">
                       {/* Résumés */}
-                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                      <div className="bg-brand-50 border border-brand-200 rounded-lg p-3">
                         <div className="flex items-center gap-2 mb-2">
-                          <FileText className="h-4 w-4 text-blue-600" />
-                          <p className="font-medium text-blue-900">
+                          <FileText className="h-4 w-4 text-brand-600" />
+                          <p className="font-medium text-brand-900">
                             Résumés ({author.abstracts?.length || 0})
                           </p>
                         </div>
@@ -168,7 +168,7 @@ export default function AdminAuthorsPage() {
                               <li key={abstract.id} className="text-sm">
                                 <a
                                   onClick={() => setSelectedAbstract(abstract)}
-                                  className="text-blue-600 hover:underline flex items-center gap-1"
+                                  className="text-brand-600 hover:underline flex items-center gap-1"
                                 >
                                   <LinkIcon className="h-3 w-3" />
                                   {abstract.titre}
@@ -184,7 +184,7 @@ export default function AdminAuthorsPage() {
                       {/* Articles complets */}
                       <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                         <div className="flex items-center gap-2 mb-2">
-                          <FileText className="h-4 w-4 text-green-600" />
+                          <FileText className="h-4 w-4 text-brand-600" />
                           <p className="font-medium text-green-900">
                             Articles ({author.full_papers?.length || 0})
                           </p>
@@ -198,7 +198,7 @@ export default function AdminAuthorsPage() {
                                     href={paper.fichier_url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-green-600 hover:underline flex items-center gap-1"
+                                    className="text-brand-600 hover:underline flex items-center gap-1"
                                   >
                                     <LinkIcon className="h-3 w-3" />
                                     {paper.titre}

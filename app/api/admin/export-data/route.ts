@@ -2,26 +2,25 @@ export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 
 import { type NextRequest, NextResponse } from "next/server"
-import jwt from "jsonwebtoken"
 import { supabaseAdmin } from "@/lib/supabase-admin"
+import { getRequestUser } from "@/lib/auth"
 
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key"
+async function verifyAdminToken(request: NextRequest) {
+  const tokenUser = getRequestUser(request)
+  if (!tokenUser) return null
 
-function verifyAdminToken(request: NextRequest) {
-  const authHeader = request.headers.get("authorization")
-  if (!authHeader?.startsWith("Bearer ")) return null
+  const { data: user, error } = await supabaseAdmin
+    .from("users")
+    .select("role")
+    .eq("id", tokenUser.userId)
+    .single()
 
-  try {
-    const decoded = jwt.verify(authHeader.substring(7), JWT_SECRET) as any
-    return decoded.role === "admin" ? decoded : null
-  } catch {
-    return null
-  }
+  return !error && user?.role === "admin" ? tokenUser : null
 }
 
 export async function GET(request: NextRequest) {
   try {
-    const user = verifyAdminToken(request)
+    const user = await verifyAdminToken(request)
     if (!user) {
       return NextResponse.json({ message: "Accès non autorisé" }, { status: 403 })
     }

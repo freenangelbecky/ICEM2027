@@ -2,7 +2,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect, ReactNode } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,19 +17,13 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import AuthGuard from "@/components/authguard";
 
 
-interface ParticipantDashboardProps {
-  children: ReactNode;
-}
-
 interface CoAuthor {
   name: string
   email: string
   affiliation: string
 }
 
-export default function SubmitPaperPage({
-  children,
-}: ParticipantDashboardProps) {
+export default function SubmitPaperPage() {
   const [acceptedAbstracts, setAcceptedAbstracts] = useState<any[]>([])
   const [selectedAbstract, setSelectedAbstract] = useState("")
   const [titre, setTitre] = useState("")
@@ -71,12 +65,10 @@ export default function SubmitPaperPage({
   const fetchAcceptedAbstracts = async () => {
     try {
       const token = localStorage.getItem("token")
-      const userData = JSON.parse(localStorage.getItem("user") || "{}")
 
       const response = await fetch("/api/participant/abstracts", {
         headers: {
           'Authorization': `Bearer ${token}`,
-          'X-User-Email': userData.email,
         },
       })
 
@@ -154,13 +146,11 @@ export default function SubmitPaperPage({
       formData.append("file", file)
 
       const token = localStorage.getItem("token")
-      const userData = JSON.parse(localStorage.getItem("user") || "{}")
 
       const response = await fetch("/api/participant/full-papers", {
         method: "POST",
         headers: {
           'Authorization': `Bearer ${token}`,
-          'X-User-Email': userData.email,
         },
         body: formData
       })
@@ -197,15 +187,15 @@ export default function SubmitPaperPage({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader className="h-8 w-8 animate-spin text-blue-600" />
+      <div className="min-h-screen bg-mist flex items-center justify-center">
+        <Loader className="h-8 w-8 animate-spin text-brand-600" />
       </div>
     )
   }
 
   return (
     <AuthGuard>
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-mist">
       <Navbar role="participant" />
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-3xl mx-auto">
@@ -270,7 +260,7 @@ export default function SubmitPaperPage({
                     <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
                       <Upload className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                       <label className="cursor-pointer block">
-                        <span className="text-lg font-medium text-blue-600 hover:underline">
+                        <span className="text-lg font-medium text-brand-600 hover:underline">
                           {file ? `✓ ${file.name}` : "Cliquez pour uploader"}
                         </span>
                         <input
@@ -309,7 +299,6 @@ export default function SubmitPaperPage({
         </div>
       </div>
     </div>
-    {children}
         </AuthGuard>
   )
 } // ✅ Accolade finale du composant

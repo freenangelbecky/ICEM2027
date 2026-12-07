@@ -1,120 +1,164 @@
-import { NextRequest, NextResponse } from "next/server"
+import { randomUUID } from "node:crypto"
+import { type NextRequest, NextResponse } from "next/server"
+import { getRequestUser } from "@/lib/auth"
 import { supabaseAdmin } from "@/lib/supabase-admin"
+import { getStorageObjectPath } from "@/lib/storage"
 
 export async function POST(request: NextRequest) {
+  let uploadedPath: string | null = null
+
   try {
-    const formData = await request.formData();
-
-    const registrationId = formData.get("registrationId") as string;
-    const typePreuve = formData.get("typePreuve") as string;
-    const file = formData.get("file") as File | null;
-
-    const userEmail = request.headers.get("X-User-Email");
-    if (!userEmail || !registrationId) {
-      return NextResponse.json(
-        { message: "Utilisateur ou inscription manquant" },
-        { status: 400 }
-      );
+    const tokenUser = getRequestUser(request)
+    if (!tokenUser) {
+      return NextResponse.json({ message: "Non autorisé" }, { status: 401 })
     }
 
-    // 1️⃣ récupérer l'utilisateur
-    const { data: user } = await supabaseAdmin
+    const formData = await request.formData()
+    const registrationId = formData.get("registrationId")
+    const typePreuve = formData.get("typePreuve")
+    const fileValue = formData.get("file")
+    const file = fileValue instanceof File ? fileValue : null
+
+    if (typeof registrationId !== "string" || !registrationId ||
+        typeof typePreuve !== "string" || !typePreuve) {
+      return NextResponse.json(
+        { message: "Type de preuve ou inscription manquant" },
+        { status: 400 },
+      )
+    }
+
+    const { data: user, error: userError } = await supabaseAdmin
       .from("users")
-      .select("id")
-      .eq("email", userEmail)
-      .single();
+      .select("id, role")
+      .eq("id", tokenUser.userId)
+      .single()
 
-    if (!user) {
-      return NextResponse.json({ message: "Utilisateur introuvable" }, { status: 404 });
+    if (userError || !user) {
+      return NextResponse.json({ message: "Utilisateur introuvable" }, { status: 401 })
     }
 
-    // 2️⃣ récupérer l'inscription
-    const { data: registration, error: regError } = await supabaseAdmin
+    const { data: registration, error: registrationError } = await supabaseAdmin
       .from("registrations")
-      .select("montant")
+      .select("id, user_id, montant")
       .eq("id", registrationId)
-      .single();
+      .single()
 
-    if (regError || !registration) {
-      return NextResponse.json(
-        { message: "Inscription introuvable" },
-        { status: 404 }
-      );
+    if (registrationError || !registration) {
+      return NextResponse.json({ message: "Inscription introuvable" }, { status: 404 })
     }
 
-    let file_url: string | null = null;
+    if (user.role !== "admin" && registration.user_id !== user.id) {
+      return NextResponse.json({ message: "Non autorisé" }, { status: 403 })
+    }
 
-    // 3️⃣ upload fichier si présent
+    const { data: existingPayment, error: existingPaymentError } = await supabaseAdmin
+      .from("payments")
+      .select("id, preuve_paiement_url")
+      .eq("registration_id", registrationId)
+      .maybeSingle()
+
+    if (existingPaymentError) {
+      console.error("Erreur récupération paiement existant:", existingPaymentError)
+      return NextResponse.json({ message: "Erreur lors de la récupération du paiement" }, { status: 500 })
+    }
+
+    const storedProof = existingPayment?.preuve_paiement_url ?? null
+    const existingProofPath = getStorageObjectPath(storedProof, "payment-proofs")
+    if (storedProof && !existingProofPath) {
+      return NextResponse.json({ message: "Chemin du justificatif existant invalide" }, { status: 500 })
+    }
+
+    let proofPath = existingProofPath
+    let previousPath: string | null = null
+
     if (file) {
-      const filePath = `${user.id}/${Date.now()}_${file.name}`;
+      if (file.type !== "application/pdf" && !file.type.startsWith("image/")) {
+        return NextResponse.json({ message: "Format de justificatif non pris en charge" }, { status: 400 })
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        return NextResponse.json({ message: "Le justificatif ne doit pas dépasser 10 MB" }, { status: 400 })
+      }
+
+      const safeFileName = file.name.replace(/[^\w.-]/g, "_").slice(0, 120)
+      uploadedPath = `${registration.user_id}/${randomUUID()}_${safeFileName}`
 
       const { error: uploadError } = await supabaseAdmin.storage
         .from("payment-proofs")
-        .upload(filePath, file, { upsert: true });
+        .upload(uploadedPath, file, { upsert: false })
 
       if (uploadError) {
-        return NextResponse.json({ message: "Erreur upload fichier" }, { status: 500 });
+        console.error("Erreur upload justificatif:", uploadError)
+        return NextResponse.json({ message: "Erreur upload fichier" }, { status: 500 })
       }
 
-      file_url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/payment-proofs/${filePath}`;
+      previousPath = existingProofPath
+      proofPath = uploadedPath
     }
-
-    // ✅ 4️⃣ VÉRIFIER SI PAIEMENT EXISTE DÉJÀ
-    const { data: existingPayment } = await supabaseAdmin
-      .from("payments")
-      .select("id")
-      .eq("registration_id", registrationId)
-      .maybeSingle();
 
     const paymentData = {
-      user_id: user.id,
+      user_id: registration.user_id,
       registration_id: registrationId,
       type_preuve: typePreuve,
-      preuve_paiement_url: file_url || null,
+      preuve_paiement_url: proofPath,
       montant: registration.montant,
       statut: "en_attente",
-    };
-
-    let result;
-
-    if (existingPayment) {
-      // ✅ UPDATE si existe déjà
-      console.log("[PAYMENT] Mise à jour paiement existant:", registrationId);
-      const { error: updateError } = await supabaseAdmin
-        .from("payments")
-        .update(paymentData)
-        .eq("registration_id", registrationId);
-
-      if (updateError) {
-        return NextResponse.json({ message: updateError.message }, { status: 500 });
-      }
-      result = { updated: true };
-    } else {
-      // ✅ INSERT si nouveau
-      console.log("[PAYMENT] Nouveau paiement:", registrationId);
-      const { error: insertError } = await supabaseAdmin
-        .from("payments")
-        .insert(paymentData);
-
-      if (insertError) {
-        return NextResponse.json({ message: insertError.message }, { status: 500 });
-      }
-      result = { created: true };
     }
 
-    // ✅ 5️⃣ Met statut inscription
-    if(paymentData.preuve_paiement_url != null){
-    await supabaseAdmin
-      .from("registrations")
-      .update({ statut: "payment_submitted" })
-      .eq("id", registrationId);
-}
-    return NextResponse.json({ success: true, ...result });
-    
+    const writeResult = existingPayment
+      ? await supabaseAdmin
+          .from("payments")
+          .update(paymentData)
+          .eq("id", existingPayment.id)
+      : await supabaseAdmin.from("payments").insert(paymentData)
 
-  } catch (e) {
-    console.error("[PAYMENT UPLOAD ERROR]", e);
-    return NextResponse.json({ message: "Erreur serveur" }, { status: 500 });
+    if (writeResult.error) {
+      console.error("Erreur enregistrement paiement:", writeResult.error)
+      if (uploadedPath) {
+        const { error: cleanupError } = await supabaseAdmin.storage
+          .from("payment-proofs")
+          .remove([uploadedPath])
+        if (cleanupError) {
+          console.error("Erreur suppression du justificatif orphelin:", cleanupError)
+        }
+      }
+      return NextResponse.json({ message: "Erreur lors de l'enregistrement du paiement" }, { status: 500 })
+    }
+
+    if (proofPath) {
+      const { error: registrationUpdateError } = await supabaseAdmin
+        .from("registrations")
+        .update({ statut: "payment_submitted" })
+        .eq("id", registrationId)
+
+      if (registrationUpdateError) {
+        console.error("Erreur mise à jour statut inscription:", registrationUpdateError)
+        return NextResponse.json({ message: "Paiement enregistré, mais statut d'inscription non mis à jour" }, { status: 500 })
+      }
+    }
+
+    if (uploadedPath && previousPath && previousPath !== uploadedPath) {
+      const { error: oldFileDeleteError } = await supabaseAdmin.storage
+        .from("payment-proofs")
+        .remove([previousPath])
+      if (oldFileDeleteError) {
+        console.error("Erreur suppression de l'ancien justificatif:", oldFileDeleteError)
+      }
+    }
+
+    return NextResponse.json({
+      success: true,
+      ...(existingPayment ? { updated: true } : { created: true }),
+    })
+  } catch (error) {
+    console.error("[PAYMENT UPLOAD ERROR]", error)
+    if (uploadedPath) {
+      const { error: cleanupError } = await supabaseAdmin.storage
+        .from("payment-proofs")
+        .remove([uploadedPath])
+      if (cleanupError) {
+        console.error("Erreur suppression du justificatif orphelin:", cleanupError)
+      }
+    }
+    return NextResponse.json({ message: "Erreur serveur" }, { status: 500 })
   }
 }
-

@@ -39,20 +39,12 @@ const editions = [
 
 export default function ArchivesPage() {
   return (
-    <div
-      className="min-h-screen bg-cover bg-center"
-      style={{
-        backgroundImage: "url('/banner3.png')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      }}
-    >
+    <div className="min-h-screen bg-mist">
       {/* Header */}
             <HomeHeader />
 
       {/* Hero Section */}
-      <HeroSection />
+      <HeroSection compact />
 
       {/* Navbar interne - SIMPLIFIÉE */}
       <HomeNavbar />
@@ -73,11 +65,11 @@ export default function ArchivesPage() {
                 {editions.map((edition) => (
                   <Card
                     key={edition.year}
-                    className="hover:shadow-md transition-all duration-200 border-blue-100 hover:border-blue-300"
+                    className="hover:shadow-md transition-all duration-200 border-brand-100 hover:border-brand-300"
                   >
                     <CardHeader className="pb-2 pt-3">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm font-bold text-blue-900 px-2 py-1 bg-blue-100 rounded-full">
+                        <span className="text-sm font-bold text-brand-900 px-2 py-1 bg-brand-100 rounded-full">
                           {edition.year}
                         </span>
                       </div>
@@ -106,7 +98,7 @@ export default function ArchivesPage() {
       {/* Bouton retour haut */}
       <a
         href="#header"
-        className="fixed bottom-6 right-6 bg-green-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition-colors z-50"
+        className="fixed bottom-6 right-6 bg-brand-600 text-white p-3 rounded-full shadow-lg hover:bg-brand-700 transition-colors z-50"
       >
         ↑
       </a>

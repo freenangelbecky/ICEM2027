@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, ReactNode } from "react";
+import { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -31,13 +31,7 @@ import AuthGuard from "@/components/authguard";
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 
-interface ParticipantDashboardProps {
-  children: ReactNode;
-}
-
-export default function ParticipantDashboard({
-  children,
-}: ParticipantDashboardProps) {
+export default function ParticipantDashboard() {
   const [user, setUser] = useState<any>(null);
   const [resumes, setResumes] = useState([]);
   const [fullPapers, setFullPapers] = useState([]);
@@ -69,14 +63,12 @@ export default function ParticipantDashboard({
 
   const apiFetch = async (url: string, options: RequestInit = {}) => {
     const token = localStorage.getItem("token");
-    const userData = JSON.parse(localStorage.getItem("user") || "{}");
 
     return fetch(url, {
       ...options,
       headers: {
         ...options.headers,
         Authorization: `Bearer ${token}`,
-        "X-User-Email": userData.email,
         "Content-Type": "application/json",
       },
     });
@@ -132,7 +124,6 @@ const refetchAbstracts = async () => {
 
   const fetchPayment = async () => {
     try {
-      const userData = JSON.parse(localStorage.getItem("user") || "{}");
       const token = localStorage.getItem("token");
 
       const response = await fetch(
@@ -140,7 +131,6 @@ const refetchAbstracts = async () => {
         {
           headers: {
             Authorization: `Bearer ${token}`,
-            "X-User-Email": userData.email,
           },
         }
       );
@@ -158,13 +148,11 @@ const deleteAbstract = async (abstractId: string) => {
 
   setLoadingDelete(abstractId)
   try {
-    const userData = JSON.parse(localStorage.getItem("user") || "{}");
-      const token = localStorage.getItem("token");
+    const token = localStorage.getItem("token");
     const response = await fetch(`/api/participant/abstracts/${abstractId}`, {
       method: 'DELETE',
       headers: {
         'Authorization': `Bearer ${token}`,
-        'X-User-Email': userData.email,          // ✅ CRUCIAL
         'Content-Type': 'application/json'
       }
     })
@@ -188,7 +176,6 @@ console.log("📡 Status:", response.status)
     try {
       setDownloadingInvitation(paperId);
       const token = localStorage.getItem("token");
-      const userData = JSON.parse(localStorage.getItem("user") || "{}");
 
       console.log("Téléchargement pour paper ID:", paperId);
 
@@ -199,7 +186,6 @@ console.log("📡 Status:", response.status)
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,
-            "X-User-Email": userData.email,
           },
         }
       );
@@ -238,7 +224,6 @@ console.log("📡 Status:", response.status)
     try {
       setDownloadingInvitationEn(paperId);
       const token = localStorage.getItem("token");
-      const userData = JSON.parse(localStorage.getItem("user") || "{}");
 
       console.log("Téléchargement pour paper ID:", paperId);
 
@@ -249,7 +234,6 @@ console.log("📡 Status:", response.status)
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,
-            "X-User-Email": userData.email,
           },
         }
       );
@@ -288,7 +272,6 @@ console.log("📡 Status:", response.status)
     try {
       setDownloadingInvitationResume(resumeId);
       const token = localStorage.getItem("token");
-      const userData = JSON.parse(localStorage.getItem("user") || "{}");
 
       console.log("Téléchargement pour résumé ID:", resumeId);
 
@@ -299,7 +282,6 @@ console.log("📡 Status:", response.status)
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,
-            "X-User-Email": userData.email,
           },
         }
       );
@@ -339,7 +321,6 @@ console.log("📡 Status:", response.status)
     try {
       setDownloadingInvitationResumeEn(resumeId);
       const token = localStorage.getItem("token");
-      const userData = JSON.parse(localStorage.getItem("user") || "{}");
 
       console.log("Téléchargement pour résumé ID:", resumeId);
 
@@ -350,7 +331,6 @@ console.log("📡 Status:", response.status)
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,
-            "X-User-Email": userData.email,
           },
         }
       );
@@ -434,13 +414,11 @@ console.log("📡 Status:", response.status)
   const handleViewFile = async (paper: any) => {
     try {
       const token = localStorage.getItem("token");
-      const userData = JSON.parse(localStorage.getItem("user") || "{}");
 
       await fetch("/api/participant/full-papers/block", {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "X-User-Email": userData.email,
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ paper_id: paper.id }),
@@ -459,14 +437,14 @@ console.log("📡 Status:", response.status)
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-mist">
         <Navbar role="participant" />
 
         <header className="bg-white shadow-sm border-b">
           <div className="container mx-auto px-4 py-4">
             <div className="flex justify-between items-center">
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">
+                <h1 className="text-2xl font-bold text-brand-900">
                   Bienvenue, {user?.prenom} {user?.nom}
                 </h1>
                 <p className="text-gray-600">{user?.institution}</p>
@@ -638,7 +616,7 @@ console.log("📡 Status:", response.status)
                                 >
                                   <Button
                                     size="sm"
-                                    className="bg-green-600 hover:bg-green-700"
+                                    className="bg-brand-600 hover:bg-brand-700"
                                   >
                                     <Upload className="h-4 w-4 mr-1" />
                                     Soumettre l'article
@@ -649,7 +627,7 @@ console.log("📡 Status:", response.status)
                               <Button
                                 size="sm"
                                 variant="default"
-                                className="bg-blue-600 hover:bg-blue-700"
+                                className="bg-brand-600 hover:bg-brand-700"
                                 onClick={() =>
                                   handleDownloadInvitationResume(resume.id)
                                 }
@@ -674,7 +652,7 @@ console.log("📡 Status:", response.status)
                               <Button
                                 size="sm"
                                 variant="default"
-                                className="bg-blue-600 hover:bg-blue-700"
+                                className="bg-brand-600 hover:bg-brand-700"
                                 onClick={() =>
                                   handleDownloadInvitationResumeEn(resume.id)
                                 }
@@ -826,7 +804,7 @@ console.log("📡 Status:", response.status)
                               <Button
                                 size="sm"
                                 variant="default"
-                                className="bg-blue-600 hover:bg-blue-700"
+                                className="bg-brand-600 hover:bg-brand-700"
                                 onClick={() =>
                                   handleDownloadInvitation(paper.id)
                                 }
@@ -849,7 +827,7 @@ console.log("📡 Status:", response.status)
                               <Button
                                 size="sm"
                                 variant="default"
-                                className="bg-blue-600 hover:bg-blue-700"
+                                className="bg-brand-600 hover:bg-brand-700"
                                 onClick={() =>
                                   handleDownloadInvitationEn(paper.id)
                                 }
@@ -909,7 +887,7 @@ console.log("📡 Status:", response.status)
                                   "validated",
                                   "rejected",
                                 ].includes(inscription.statut)
-                                  ? "bg-blue-600 text-white"
+                                  ? "bg-brand-600 text-white"
                                   : "bg-gray-200 text-gray-600"
                               }`}
                             >
@@ -937,7 +915,7 @@ console.log("📡 Status:", response.status)
                                 ["payment_submitted", "validated"].includes(
                                   inscription.statut
                                 )
-                                  ? "bg-blue-600 text-white"
+                                  ? "bg-brand-600 text-white"
                                   : inscription.statut === "payment_pending"
                                   ? "bg-yellow-600 text-white"
                                   : "bg-gray-200 text-gray-600"
@@ -971,7 +949,7 @@ console.log("📡 Status:", response.status)
                             <div
                               className={`w-10 h-10 rounded-full flex items-center justify-center ${
                                 inscription.statut === "validated"
-                                  ? "bg-green-600 text-white"
+                                  ? "bg-brand-600 text-white"
                                   : inscription.statut === "rejected"
                                   ? "bg-red-600 text-white"
                                   : "bg-gray-200 text-gray-600"
@@ -1016,7 +994,6 @@ console.log("📡 Status:", response.status)
           onClose={() => setIsModalOpen(false)}
         />
       </div>
-      {children}
     </AuthGuard>
   );
 }

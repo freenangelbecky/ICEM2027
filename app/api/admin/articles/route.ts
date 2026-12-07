@@ -1,31 +1,24 @@
 import { type NextRequest, NextResponse } from "next/server"
-import jwt from "jsonwebtoken"
 import { supabaseAdmin } from "@/lib/supabase-admin"
-
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key"
-
-function verifyAdminToken(request: NextRequest) {
-  const authHeader = request.headers.get("authorization")
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return null
-  }
-
-  const token = authHeader.substring(7)
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET) as any
-    return decoded.role === "admin" ? decoded : null
-  } catch {
-    return null
-  }
-}
+import { getRequestUser } from "@/lib/auth"
 
 export async function GET(request: NextRequest) {
   try {
     console.log("[v0] GET request received for articles list")
 
-    const user = verifyAdminToken(request)
-    if (!user) {
+    const tokenUser = getRequestUser(request)
+    if (!tokenUser) {
       console.log("[v0] Unauthorized access attempt")
+      return NextResponse.json({ message: "Accès non autorisé" }, { status: 403 })
+    }
+
+    const { data: user, error: userError } = await supabaseAdmin
+      .from("users")
+      .select("role")
+      .eq("id", tokenUser.userId)
+      .single()
+
+    if (userError || user?.role !== "admin") {
       return NextResponse.json({ message: "Accès non autorisé" }, { status: 403 })
     }
 

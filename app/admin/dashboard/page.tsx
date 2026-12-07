@@ -104,12 +104,7 @@ export default function AdminDashboard() {
     }
   };
   // Fonction pour télécharger un article
-const downloadArticle = async (paperId: string, fileUrl: string, titre: string) => {
-  if (!fileUrl) {
-    alert("Aucun fichier disponible pour cet article.");
-    return;
-  }
-
+const downloadArticle = async (paperId: string, titre: string) => {
   setDownloadingId(paperId)
 
   try {
@@ -125,7 +120,7 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
     console.log("🔑 Token présent:", token.substring(0, 20) + "...")
     console.log("📥 Téléchargement article:", paperId)
     
-    const apiUrl = `/api/admin/download?paper_id=${paperId}&file_url=${encodeURIComponent(fileUrl)}`
+    const apiUrl = `/api/admin/download?paper_id=${paperId}`
     
     const response = await fetch(apiUrl, {
       method: "GET",
@@ -391,7 +386,7 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-mist">
       <Navbar role="admin" />
 
       <div className="container mx-auto px-4 py-8">
@@ -599,7 +594,7 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
                                 onClick={() =>
                                   handleResumeAction(resume.id, "accepte")
                                 }
-                                className="bg-green-600 hover:bg-green-700"
+                                className="bg-brand-600 hover:bg-brand-700"
                               >
                                 <Check className="h-4 w-4 mr-1" />
                                 Accepter
@@ -711,7 +706,7 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
                         onClick={() =>
                           handleArticleAction(article.id, "accepte")
                         }
-                        className="bg-green-600 hover:bg-green-700"
+                        className="bg-brand-600 hover:bg-brand-700"
                       >
                         <Check className="h-4 w-4 mr-1" />
                         Accepter
@@ -731,7 +726,7 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => downloadArticle(article.id, article.fichier_url, article.titre)}
+                    onClick={() => downloadArticle(article.id, article.titre)}
                   >
                     <Download className="h-4 w-4 mr-1" />
                     Télécharger
@@ -841,7 +836,7 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
                             href={payment.preuve_paiement_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-blue-600 hover:underline inline-flex items-center gap-1"
+                            className="text-brand-600 hover:underline inline-flex items-center gap-1"
                           >
                             <Download className="h-4 w-4" />
                             Voir la preuve
@@ -855,7 +850,7 @@ const downloadArticle = async (paperId: string, fileUrl: string, titre: string) 
                               onClick={() =>
                                 handlePaymentAction(payment.id, "validee")
                               }
-                              className="bg-green-600 hover:bg-green-700"
+                              className="bg-brand-600 hover:bg-brand-700"
                             >
                               <Check className="h-4 w-4 mr-1" />
                               Valider

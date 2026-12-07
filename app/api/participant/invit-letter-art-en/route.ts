@@ -2,19 +2,20 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import PDFDocument from "pdfkit";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { getRequestUser } from "@/lib/auth";
 import path from "path";
 import fs from "fs/promises";
 import { IMAGES_BASE64 } from "@/lib/images-base64";
 
 
 const verifyUser = async (request: NextRequest) => {
-  const email = request.headers.get("X-User-Email");
-  if (!email) return null;
+  const tokenUser = getRequestUser(request);
+  if (!tokenUser) return null;
 
   const { data } = await supabaseAdmin
     .from("users")
     .select("id, email, prenom, nom, institution, pays")
-    .eq("email", email)
+    .eq("id", tokenUser.userId)
     .single();
 
   return data ?? null;

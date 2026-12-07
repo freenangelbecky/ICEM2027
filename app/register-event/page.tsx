@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect, ReactNode } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -11,10 +11,6 @@ import { useRouter } from "next/navigation"
 import { Navbar } from "@/components/navbar"
 import AuthGuard from "@/components/authguard"
 import { PaymentModal } from "@/components/payment-modal"
-
-interface ParticipantDashboardProps {
-  children: ReactNode
-}
 
 type TypeKey = "Enseignant-Chercheur" | "Doctorant" | "Professionnel"
 
@@ -53,7 +49,7 @@ const supplementChambreSingle = {
   prixNonResident: 30, // €
 }
 
-export default function RegisterEventPage({ children }: ParticipantDashboardProps) {
+export default function RegisterEventPage() {
   const [typeParticipation, setTypeParticipation] = useState<TypeKey | "">("")
   const [isResident, setIsResident] = useState<"resident" | "nonResident">("resident")
   const [hasAccompanists, setHasAccompanists] = useState(false)
@@ -198,7 +194,7 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
 
   if (checkingAccess) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8 px-4 flex items-center justify-center">
+      <div className="min-h-screen bg-mist py-8 px-4 flex items-center justify-center">
         <div className="text-center">
           <Loader className="h-8 w-8 animate-spin mx-auto mb-4" />
           <p className="text-gray-600">Vérification de votre accès...</p>
@@ -238,7 +234,7 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
             <div
               key={key}
               className={`border rounded-lg p-4 cursor-pointer transition-colors ${
-                selected ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"
+                selected ? "border-brand-500 bg-brand-50" : "border-gray-200 hover:border-gray-300"
               }`}
               onClick={() => setTypeParticipation(typedKey)}
             >
@@ -315,9 +311,9 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
 
           {hasAccompanists && (
             <div className="bg-gray-50 p-4 rounded-lg space-y-4">
-              <div className="p-3 bg-white rounded border-l-4 border-blue-500">
+              <div className="p-3 bg-white rounded border-l-4 border-brand-500">
                 <p className="text-sm font-medium text-gray-800 mb-1">Tarif par accompagnant:</p>
-                <p className="text-lg font-bold text-blue-600">
+                <p className="text-lg font-bold text-brand-600">
                   {isResident === "resident"
                     ? `${tarifAccompagnateur.prixResident} DT`
                     : `${tarifAccompagnateur.prixNonResident} €`}
@@ -332,7 +328,7 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
                   id="accompagnistsAdult"
                   value={numAccompanistsA}
                   onChange={(e) => setNumAccompanistsA(Math.max(0, Number.parseInt(e.target.value) || 0))}
-                  className="w-full max-w-xs px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full max-w-xs px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                 >
                   <option value={0}>0</option>
                   {Array.from({ length: 2 }, (_, i) => i + 1).map((num) => (
@@ -351,7 +347,7 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
                   id="accompagnistsEnfant"
                   value={numAccompanistsE}
                   onChange={(e) => setNumAccompanistsE(Math.max(0, Number.parseInt(e.target.value) || 0))}
-                  className="w-full max-w-xs px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full max-w-xs px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
                 >
                   <option value={0}>0</option>
                   {Array.from({ length: 2 }, (_, i) => i + 1).map((num) => (
@@ -380,7 +376,7 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
 
   if (registrationRejected) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8 px-4">
+      <div className="min-h-screen bg-mist py-8 px-4">
         <Navbar role="participant" />
         <div className="container mx-auto max-w-2xl">
           <Card>
@@ -406,7 +402,7 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
                 <div className="border-t pt-6">
                   <div className="flex justify-between items-center mb-4">
                     <span className="text-lg font-semibold">Total à payer:</span>
-                    <span className="text-2xl font-bold text-blue-600">{totalLabel}</span>
+                    <span className="text-2xl font-bold text-brand-600">{totalLabel}</span>
                   </div>
 
                   <Button type="submit" className="w-full" disabled={loading || !typeParticipation}>
@@ -430,7 +426,7 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-mist">
         <Navbar role="participant" />
         
         {/* Modal de paiement */}
@@ -464,7 +460,7 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
                     <div className="border-t pt-6">
                       <div className="flex justify-between items-center mb-4">
                         <span className="text-lg font-semibold">Total à payer:</span>
-                        <span className="text-2xl font-bold text-blue-600">{totalLabel}</span>
+                        <span className="text-2xl font-bold text-brand-600">{totalLabel}</span>
                       </div>
 
                       <Button type="submit" className="w-full" disabled={loading || !typeParticipation}>
@@ -528,7 +524,6 @@ export default function RegisterEventPage({ children }: ParticipantDashboardProp
           </div>
         </div>
       </div>
-      {children}
     </AuthGuard>
   )
 }

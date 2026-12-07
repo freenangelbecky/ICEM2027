@@ -100,12 +100,12 @@ export default function ComitesPage() {
   const scientifiqueColumns = splitIntoTwoColumns(comiteScientifique);
   const organisColumns = splitIntoTwoColumns(comiteOrganisation);
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+    <div className="min-h-screen bg-mist">
       {/* Header */}
       <HomeHeader />
 
       {/* Hero */}
-      <HeroSection />
+      <HeroSection compact />
 
       {/* Navbar */}
       <HomeNavbar />
@@ -117,12 +117,12 @@ export default function ComitesPage() {
 
           {/* Comité Scientifique */}
           <section>
-            <Card className="border-0 shadow-2xl bg-gradient-to-br from-blue-50 via-white to-indigo-50 hover:shadow-3xl transition-all duration-500">
+            <Card className="border-0 shadow-2xl bg-gradient-to-br from-brand-50 via-white to-brand-50 hover:shadow-3xl transition-all duration-500">
               <CardHeader className="pb-8 pt-12">
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="w-4 h-20 bg-gradient-to-b from-green-600  to-green-600 rounded-full shadow-lg" />
+                  <div className="w-4 h-20 bg-gradient-to-b from-brand-600  to-brand-600 rounded-full shadow-lg" />
                   <div>
-                    <h4 className="text-4xl md:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-green-600 via-blue-600 to-green-600 bg-clip-text text-transparent mb-6">
+                    <h4 className="text-4xl md:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-brand-600 via-brand-600 to-brand-600 bg-clip-text text-transparent mb-6">
                       Comité Scientifique
                     </h4>
                   </div>
@@ -135,10 +135,10 @@ export default function ComitesPage() {
                     {scientifiqueColumns.col1.map((nom, index) => (
                       <div
                         key={index}
-                        className="group flex items-start gap-3 p-4 rounded-xl bg-white/50 hover:bg-white hover:shadow-md transition-all border border-blue-100 hover:border-blue-200 cursor-default"
+                        className="group flex items-start gap-3 p-4 rounded-xl bg-white/50 hover:bg-white hover:shadow-md transition-all border border-brand-100 hover:border-brand-200 cursor-default"
                       >
-                        <div className="w-2 h-2 bg-gradient-to-r from-emerald-500 to-green-600 rounded-full mt-1 flex-shrink-0 shadow-sm" />
-                        <span className="text-gray-800 font-medium text-medium leading-relaxed group-hover:text-blue-900">
+                        <div className="w-2 h-2 bg-gradient-to-r from-brand-500 to-brand-600 rounded-full mt-1 flex-shrink-0 shadow-sm" />
+                        <span className="text-gray-800 font-medium text-medium leading-relaxed group-hover:text-brand-900">
                           {nom}
                         </span>
                       </div>
@@ -148,10 +148,10 @@ export default function ComitesPage() {
                     {scientifiqueColumns.col2.map((nom, index) => (
                       <div
                         key={index}
-                        className="group flex items-start gap-3 p-4 rounded-xl bg-white/50 hover:bg-white hover:shadow-md transition-all border border-blue-100 hover:border-blue-200 cursor-default"
+                        className="group flex items-start gap-3 p-4 rounded-xl bg-white/50 hover:bg-white hover:shadow-md transition-all border border-brand-100 hover:border-brand-200 cursor-default"
                       >
-                        <div className="w-2 h-2 bg-gradient-to-r from-emerald-500 to-green-600 rounded-full mt-1 flex-shrink-0 shadow-sm" />
-                        <span className="text-gray-800 font-medium text-medium leading-relaxed group-hover:text-blue-900">
+                        <div className="w-2 h-2 bg-gradient-to-r from-brand-500 to-brand-600 rounded-full mt-1 flex-shrink-0 shadow-sm" />
+                        <span className="text-gray-800 font-medium text-medium leading-relaxed group-hover:text-brand-900">
                           {nom}
                         </span>
                       </div>
@@ -164,12 +164,12 @@ export default function ComitesPage() {
           <br />
           {/* Comité d'Organisation */}
           <section id="organisation">
-            <Card className="border-0 mt-8 shadow-2xl bg-gradient-to-br from-green-50 via-white to-emerald-50 hover:shadow-3xl transition-all duration-500">
+            <Card className="border-0 mt-8 shadow-2xl bg-gradient-to-br from-green-50 via-white to-brand-50 hover:shadow-3xl transition-all duration-500">
               <CardHeader className="pb-8 pt-12">
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="w-4 h-20 bg-gradient-to-b from-green-600 to-green-600 rounded-full shadow-lg" />
+                  <div className="w-4 h-20 bg-gradient-to-b from-brand-600 to-brand-600 rounded-full shadow-lg" />
                   <div>
-                    <h4 className="text-4xl md:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-green-600 via-blue-600 to-green-600 bg-clip-text text-transparent mb-6">
+                    <h4 className="text-4xl md:text-5xl lg:text-6xl font-bold bg-gradient-to-r from-brand-600 via-brand-600 to-brand-600 bg-clip-text text-transparent mb-6">
                       Comité d'Organisation
                     </h4>
                   </div>
@@ -182,10 +182,10 @@ export default function ComitesPage() {
                     {organisColumns.col1.map((nom, index) => (
                       <div
                         key={index}
-                        className="group flex items-start gap-3 p-4 rounded-xl bg-white/50 hover:bg-white hover:shadow-md transition-all border border-emerald-100 hover:border-emerald-200 cursor-default"
+                        className="group flex items-start gap-3 p-4 rounded-xl bg-white/50 hover:bg-white hover:shadow-md transition-all border border-brand-100 hover:border-brand-200 cursor-default"
                       >
-                        <div className="w-2 h-2 bg-gradient-to-r from-emerald-500 to-green-600 rounded-full mt-1 flex-shrink-0 shadow-sm" />
-                        <span className="text-gray-800 font-medium text-medium leading-relaxed group-hover:text-emerald-900">
+                        <div className="w-2 h-2 bg-gradient-to-r from-brand-500 to-brand-600 rounded-full mt-1 flex-shrink-0 shadow-sm" />
+                        <span className="text-gray-800 font-medium text-medium leading-relaxed group-hover:text-brand-900">
                           {nom}
                         </span>
                       </div>
@@ -195,10 +195,10 @@ export default function ComitesPage() {
                     {organisColumns.col2.map((nom, index) => (
                       <div
                         key={index}
-                        className="group flex items-start gap-3 p-4 rounded-xl bg-white/50 hover:bg-white hover:shadow-md transition-all border border-emerald-100 hover:border-emerald-200 cursor-default"
+                        className="group flex items-start gap-3 p-4 rounded-xl bg-white/50 hover:bg-white hover:shadow-md transition-all border border-brand-100 hover:border-brand-200 cursor-default"
                       >
-                        <div className="w-2 h-2 bg-gradient-to-r from-emerald-500 to-green-600 rounded-full mt-1 flex-shrink-0 shadow-sm" />
-                        <span className="text-gray-800 font-medium text-medium leading-relaxed group-hover:text-emerald-900">
+                        <div className="w-2 h-2 bg-gradient-to-r from-brand-500 to-brand-600 rounded-full mt-1 flex-shrink-0 shadow-sm" />
+                        <span className="text-gray-800 font-medium text-medium leading-relaxed group-hover:text-brand-900">
                           {nom}
                         </span>
                       </div>

@@ -92,7 +92,7 @@ export default function SubmitAbstractPage() {
 
   return (
     <><Navbar role="participant"/>
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen bg-mist py-8 px-4">
       <div className="container mx-auto max-w-4xl">
         <Card>
           <CardHeader>

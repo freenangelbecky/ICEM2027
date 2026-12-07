@@ -5,7 +5,7 @@ export function ScrollToTop() {
   return (
     <a
       href="#header"
-      className="fixed bottom-6 right-6 bg-green-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700 transition-colors z-50"
+      className="fixed bottom-6 right-6 z-50 rounded-full bg-brand-700 p-3 text-white shadow-lg transition-colors hover:bg-brand-800"
       aria-label="Retour en haut"
     >
       ↑

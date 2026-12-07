@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { AuthShell } from "@/components/auth-shell"
 import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
@@ -41,23 +42,23 @@ export default function VerifyPage() {
   }, [searchParams, router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+    <AuthShell width="max-w-md">
       <div className="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full mx-4">
         {status === "loading" ? (
           <>
             <div className="text-center">
-              <div className="w-16 h-16 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">Vérification...</h1>
+              <div className="w-16 h-16 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mx-auto mb-4"></div>
+              <h1 className="text-2xl font-bold text-brand-900 mb-2">Vérification...</h1>
               <p className="text-gray-600">Votre email est en cours de validation</p>
             </div>
           </>
         ) : status === "success" ? (
           <>
             <div className="text-center">
-              <div className="w-16 h-16 bg-green-100 border-4 border-green-200 border-t-green-600 rounded-full mx-auto mb-4 flex items-center justify-center">
+              <div className="w-16 h-16 bg-green-100 border-4 border-green-200 border-t-brand-600 rounded-full mx-auto mb-4 flex items-center justify-center">
                 ✓
               </div>
-              <h1 className="text-2xl font-bold text-green-600 mb-2">Vérifié !</h1>
+              <h1 className="text-2xl font-bold text-brand-600 mb-2">Vérifié !</h1>
               <p className="text-gray-600 mb-6">Redirection vers la connexion...</p>
               <Button onClick={() => router.push("/auth/login")} className="w-full">
                 Aller se connecter
@@ -84,6 +85,6 @@ export default function VerifyPage() {
           </>
         )}
       </div>
-    </div>
+    </AuthShell>
   );
 }

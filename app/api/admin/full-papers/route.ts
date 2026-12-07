@@ -1,23 +1,26 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { verifyToken } from "@/lib/auth"
-import { createClient } from "@supabase/supabase-js"
-
-const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+import { getRequestUser } from "@/lib/auth"
+import { supabaseAdmin } from "@/lib/supabase-admin"
 
 export async function GET(req: NextRequest) {
   try {
-    const token = req.headers.get("Authorization")?.replace("Bearer ", "")
-    if (!token) {
+    const tokenUser = getRequestUser(req)
+    if (!tokenUser) {
       return NextResponse.json({ error: "Non authentifié" }, { status: 401 })
     }
 
-    const decoded = verifyToken(token)
-    if (!decoded || decoded.role !== "admin") {
+    const { data: user, error: userError } = await supabaseAdmin
+      .from("users")
+      .select("role")
+      .eq("id", tokenUser.userId)
+      .single()
+
+    if (userError || user?.role !== "admin") {
       return NextResponse.json({ error: "Non autorisé" }, { status: 403 })
     }
 
     // Récupérer tous les articles complets avec les infos de l'auteur
-    const { data: papers, error } = await supabase
+    const { data: papers, error } = await supabaseAdmin
       .from("full_papers")
       .select(`
         *,

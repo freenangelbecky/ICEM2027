@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { AuthShell } from "@/components/auth-shell"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -59,15 +60,15 @@ export default function ConfirmEmailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+    <AuthShell width="max-w-md">
       <Card className="max-w-md w-full">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4">
             {status === "loading" && (
-              <Loader className="h-16 w-16 animate-spin text-blue-600" />
+              <Loader className="h-16 w-16 animate-spin text-brand-600" />
             )}
             {status === "success" && (
-              <CheckCircle className="h-16 w-16 text-green-600" />
+              <CheckCircle className="h-16 w-16 text-brand-600" />
             )}
             {status === "error" && (
               <XCircle className="h-16 w-16 text-red-600" />
@@ -117,6 +118,6 @@ export default function ConfirmEmailPage() {
           )}
         </CardContent>
       </Card>
-    </div>
+    </AuthShell>
   )
 }
