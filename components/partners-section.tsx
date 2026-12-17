@@ -29,32 +29,22 @@ export function PartnersSection() {
       className="border-t border-brand-100 bg-mist px-4 py-12 sm:py-16"
     >
       <div className="mx-auto max-w-6xl">
-        <h3
-          id="partenaires-title"
-          className="mb-8 text-center font-display text-2xl font-bold text-brand-900 sm:text-3xl"
-        >
-          Partenaires &amp; Institutions
-        </h3>
-        <div className="grid grid-cols-2 items-center justify-items-center gap-4 sm:grid-cols-3 md:grid-cols-5">
-          {PARTNERS.map((partner) => (
-            <div
-              key={partner.name}
-              className="flex h-24 w-full flex-col items-center justify-center rounded-lg border border-brand-100 bg-white p-3 text-center shadow-sm transition-shadow hover:shadow-md"
-            >
-              <Image
-                src={partner.logo}
-                alt={partner.name}
-                width={140}
-                height={64}
-                className="max-h-12 w-auto object-contain"
-              />
-              <span className="mt-1.5 line-clamp-1 text-[11px] font-medium text-slate-600">
-                {partner.name}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
+  <h3
+    id="partenaires-title"
+    className="mb-8 text-center font-display text-2xl font-bold text-brand-900 sm:text-3xl"
+  >
+    Partenaires &amp; Institutions
+  </h3>
+  <div className="overflow-hidden rounded-xl border border-brand-100 bg-white p-4 shadow-sm sm:p-6">
+    <Image
+      src="/partners.jpg"
+      alt="Logos des partenaires et institutions d'ICEM 2027"
+      width={1400}
+      height={500}
+      className="h-auto w-full object-contain"
+    />
+  </div>
+</div>
     </section>
   )
 }
