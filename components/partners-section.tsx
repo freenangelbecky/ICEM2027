@@ -37,7 +37,7 @@ export function PartnersSection() {
   </h3>
   <div className="overflow-hidden rounded-xl border border-brand-100 bg-white p-4 shadow-sm sm:p-6">
     <Image
-      src="/partners.jpg"
+      src="/partners.jpeg"
       alt="Logos des partenaires et institutions d'ICEM 2027"
       width={1400}
       height={500}
