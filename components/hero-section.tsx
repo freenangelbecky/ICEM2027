@@ -4,16 +4,15 @@
 import { Button } from "@/components/ui/button"
 import { Calendar, MapPin } from "lucide-react"
 import Link from "next/link"
+import { conference as c } from "@/lib/conference-content"
 
 type HeroSectionProps = {
-  /** Version réduite pour les pages secondaires (comités, archives, destination…) */
   compact?: boolean
 }
 
 export function HeroSection({ compact = false }: HeroSectionProps) {
   return (
     <section aria-labelledby="hero-title" className="bg-white pb-8 sm:pb-12">
-      {/* Bannière : la sécheresse à gauche, l'avenir durable à droite */}
       <div
         className={`relative overflow-hidden bg-brand-900 ${
           compact
@@ -39,7 +38,6 @@ export function HeroSection({ compact = false }: HeroSectionProps) {
         </picture>
       </div>
 
-      {/* Plaque de titre posée sur le bas de la bannière */}
       <div className="relative z-10 mx-auto -mt-10 max-w-6xl px-4 sm:-mt-16 lg:-mt-24">
         <div className="overflow-hidden rounded-lg bg-white shadow-[0_24px_60px_-24px_rgba(7,59,45,0.55)]">
           <div aria-hidden className="h-1.5 bg-transition-strip" />
@@ -51,6 +49,11 @@ export function HeroSection({ compact = false }: HeroSectionProps) {
             }
           >
             <div>
+              {!compact && (
+                <p className="mb-3 font-display text-sm font-semibold uppercase tracking-wider text-brand-600 sm:text-base">
+                  {c.shortName} · {c.edition} · {c.title}
+                </p>
+              )}
               <h2
                 id="hero-title"
                 className={`font-display font-extrabold leading-[1.05] tracking-tight text-brand-900 text-balance ${
@@ -59,13 +62,11 @@ export function HeroSection({ compact = false }: HeroSectionProps) {
                     : "text-3xl sm:text-5xl lg:text-6xl"
                 }`}
               >
-                Changement climatique et modèles durables
+                {c.theme}
               </h2>
               {!compact && (
                 <p className="mt-4 max-w-xl text-base text-slate-600 sm:text-lg">
-                  Rejoignez-nous pour deux journées d&apos;échanges scientifiques
-                  sur les enjeux sociaux, économiques et environnementaux
-                  contemporains
+                  {c.tagline}
                 </p>
               )}
             </div>
@@ -75,11 +76,11 @@ export function HeroSection({ compact = false }: HeroSectionProps) {
                 <ul className="space-y-2 font-display text-lg font-semibold text-brand-900 lg:text-right">
                   <li className="flex items-center gap-2 lg:justify-end">
                     <Calendar className="h-5 w-5 text-river" aria-hidden />
-                    <span>10-12 Avril 2026</span>
+                    <span>{c.dates}</span>
                   </li>
                   <li className="flex items-center gap-2 lg:justify-end">
                     <MapPin className="h-5 w-5 text-river" aria-hidden />
-                    <span>Djerba, Tunisie</span>
+                    <span>{c.lieuVille}</span>
                   </li>
                 </ul>
                 <Button

@@ -117,9 +117,9 @@ export async function GET(request: NextRequest) {
       margins: { top: 40, bottom: 40, left: 80, right: 80 },
       info: {
         Title: `Acceptance letter`,
-        Author: "Colloque International 3E",
+        Author: "ICEM 2027",
         Subject: `Acceptance for abstract: ${abstract.titre}`,
-        Creator: "Colloque 3E - ISG Gabès",
+        Creator: "Unité de Recherche 3E – ISGG",
       },
     });
 
@@ -179,11 +179,11 @@ export async function GET(request: NextRequest) {
       .fontSize(12)
       .fillColor("#1e40af")
       .font("Regular")
-      .text("Third International Conference in Economics and Management", {
+      .text("4th International Conference in Economics and Management", {
         align: "center",
       })
       .fontSize(11)
-      .text("April 10-11-12, 2026 - Djerba, Tunisia", { align: "center" })
+      .text("April 9-10-11, 2027 - Djerba, Tunisia", { align: "center" })
       .moveDown(0.5)
       .fontSize(10)
       .fillColor("#6b7280")
@@ -240,18 +240,18 @@ export async function GET(request: NextRequest) {
       .font("Regular")
       .fillColor("#1f2937")
       .text(
-        "We would like to thank you for your interest in our International Conference ",
+        "We would like to thank you for your interest in our ICEM 2027 International Conference ",
         justifiedText({ continued: true })
       )
       .font("Bold")
       .text(
-        "\"New Models of Sustainable Development in Facing Crises: Artificial Intelligence as a Lever for Adaptation and Transition\"",
+        "\"Climate Change and Sustainable Models\"",
         { continued: true }
       )
       .font("Regular")
       .text(" which will take place on ", justifiedText({ continued: true }))
       .font("Bold")
-      .text("April 10, 11 and 12, 2026, in Djerba, Tunisia.")
+      .text("April 9, 10 and 11, 2027, in Djerba, Tunisia.")
       .moveDown(1);
 
     // Corps de la lettre - Paragraphe 2
@@ -276,14 +276,14 @@ export async function GET(request: NextRequest) {
         justifiedText({ continued: true })
       )
       .font("Bold")
-      .text("March 15, 2026", justifiedText({ continued: true }))
+      .text("March 15, 2027", justifiedText({ continued: true }))
       .font("Regular")
       .text(
         " and the final acceptance announcement will be on ",
         justifiedText({ continued: true })
       )
       .font("Bold")
-      .text("March 20, 2026.")
+      .text("March 20, 2027.")
       .moveDown(1);
 
     // Corps de la lettre - Paragraphe 3
@@ -323,7 +323,7 @@ export async function GET(request: NextRequest) {
       .fontSize(9)
       .font("Bold")
       .text(
-        "          Pr. Malek El Weriemmi\n     President of the "3E" Conference 2026\nPresident of the "3E" Research Unit",
+        "          Pr. Malek El Weriemmi\n     President of ICEM 2027\nPresident of the "3E" Research Unit",
         300
       )
       .moveDown(3)
@@ -340,7 +340,7 @@ export async function GET(request: NextRequest) {
         { align: "center", width: doc.page.width - 40 }
       )
       .text(
-        "Email : 3e.colloque2025@gmail.com | Site : https://colloque3e2026.vercel.app",
+        "Email : 3e.isgg@gmail.com | Site : https://colloque3e2026.vercel.app",
         20,
         doc.page.height - 50,
         { align: "center", width: doc.page.width - 40 }

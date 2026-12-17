@@ -97,7 +97,7 @@ export default function SubmitAbstractPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-2xl">Soumission de Résumé</CardTitle>
-            <CardDescription>Soumettez votre contribution pour le Colloque International d'Économie et de Gestion 2026</CardDescription>
+            <CardDescription>Soumettez votre contribution pour ICEM 2027 – 4ème EDITION – Colloque International en Économie et Gestion</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -186,7 +186,7 @@ export default function SubmitAbstractPage() {
 
 
               <div className="space-y-2">
-                <Label htmlFor="resume">Résumé (max 250 mots) *</Label>
+                <Label htmlFor="resume">Résumé (250 mots maximum, Times New Roman 12, interligne simple — problématique, cadre théorique, méthodologie et principaux résultats attendus) *</Label>
                 <Textarea
                   id="resume"
                   value={formData.resume}

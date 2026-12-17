@@ -54,7 +54,7 @@ async function sendAcceptanceEmails(userData: any, abstractBefore: any, siteUrl:
   // Envoyer l'email à chaque destinataire
   for (const recipient of emailRecipients) {
     await transporter.sendMail({
-      from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
+      from: `"ICEM 2027" <${process.env.SMTP_USER}>`,
       to: recipient.email,
       subject: `Notification d'acceptation`,
       html: `
@@ -123,12 +123,12 @@ async function sendAcceptanceEmails(userData: any, abstractBefore: any, siteUrl:
             <!-- Footer -->
             <div style="background: #f9fafb; padding: 30px; text-align: center; border-top: 1px solid #e5e7eb;">
               <p style="margin: 0 0 10px 0; font-size: 14px; color: #6b7280;">
-                <strong>Colloque International en Économie et Gestion</strong><br>
-                3ème Édition - 10-12 Avril 2026, Djerba, Tunisie
+                <strong>ICEM 2027 – 4e Conférence Internationale en Économie et Gestion</strong><br>
+                9-11 avril 2027, Djerba, Tunisie
               </p>
               <p style="margin: 10px 0 0 0; font-size: 13px; color: #9ca3af;">
-                Unité de Recherche 3E - ISG Gabès<br>
-                <a href="mailto:3e.colloque2025@gmail.com" style="color: #3b82f6; text-decoration: none;">colloque3eisgg@gmail.com</a>
+                Unité de Recherche 3E – Économie, Entreprise et Environnement<br>
+                <a href="mailto:3e.isgg@gmail.com" style="color: #3b82f6; text-decoration: none;">3e.isgg@gmail.com</a>
               </p>
             </div>
           </div>
@@ -160,7 +160,7 @@ async function sendRejectionEmails(userData: any, abstractBefore: any, siteUrl: 
   // Envoyer l'email à chaque destinataire
   for (const recipient of emailRecipients) {
     await transporter.sendMail({
-      from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
+      from: `"ICEM 2027" <${process.env.SMTP_USER}>`,
       to: recipient.email,
       subject: `Notification de refus`,
       html: `
@@ -184,7 +184,7 @@ async function sendRejectionEmails(userData: any, abstractBefore: any, siteUrl: 
               </p>
               
               <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
-                Nous vous remercions d'avoir soumis votre résumé pour le Colloque International en Économie et Gestion - 3ème Édition.
+                Nous vous remercions d'avoir soumis votre résumé pour le ICEM 2027 – 4e Conférence Internationale en Économie et Gestion.
               </p>
               
               <!-- Info Box -->
@@ -221,12 +221,12 @@ async function sendRejectionEmails(userData: any, abstractBefore: any, siteUrl: 
             <!-- Footer -->
             <div style="background: #f9fafb; padding: 30px; text-align: center; border-top: 1px solid #e5e7eb;">
               <p style="margin: 0 0 10px 0; font-size: 14px; color: #6b7280;">
-                <strong>Colloque International en Économie et Gestion</strong><br>
-                3ème Édition - 10-12 Avril 2026, Djerba, Tunisie
+                <strong>ICEM 2027 – 4e Conférence Internationale en Économie et Gestion</strong><br>
+                9-11 avril 2027, Djerba, Tunisie
               </p>
               <p style="margin: 10px 0 0 0; font-size: 13px; color: #9ca3af;">
-                Unité de Recherche 3E - ISG Gabès<br>
-                <a href="mailto:3e.colloque2025@gmail.com" style="color: #3b82f6; text-decoration: none;">colloque3eisgg@gmail.com</a>
+                Unité de Recherche 3E – Économie, Entreprise et Environnement<br>
+                <a href="mailto:3e.isgg@gmail.com" style="color: #3b82f6; text-decoration: none;">3e.isgg@gmail.com</a>
               </p>
             </div>
           </div>

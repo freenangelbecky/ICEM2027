@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
     // ✅ ENVOYER EMAIL CONFIRMATION
     try {
       await transporter.sendMail({
-        from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
+        from: `"ICEM 2027" <${process.env.SMTP_USER}>`,
         to: userData.email,
         subject: `✅ Confirmation de réception de votre résumé "${titre}"`,
         html: `

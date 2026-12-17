@@ -4,6 +4,7 @@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import Image from "next/image"
+import { conference as c } from "@/lib/conference-content"
 
 export function HomeHeader() {
   return (
@@ -37,13 +38,13 @@ export function HomeHeader() {
 
           <div className="text-center sm:border-l sm:border-brand-100 sm:pl-5 sm:text-left">
             <h1 className="font-display text-base font-bold leading-tight text-brand-900 sm:text-lg md:text-2xl">
-              Colloque International en Économie et Gestion
+              {c.title}
             </h1>
             <p className="font-display text-sm font-semibold text-brand-600 md:text-lg">
-              3ème édition
+              {c.shortName}
             </p>
             <p className="text-xs text-slate-600 sm:text-sm">
-              Unité de Recherche 3E - ISG Gabès
+              {c.organisateurs[0]}
             </p>
           </div>
         </div>

@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
     // ✅ ENVOYER EMAIL CONFIRMATION
     try {
       await transporter.sendMail({
-        from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
+        from: `"ICEM 2027" <${process.env.SMTP_USER}>`,
         to: owner.email,
         subject: `✅ Confirmation de réception de votre article complet "${titre}"`,
         html: `
@@ -177,7 +177,7 @@ export async function POST(request: NextRequest) {
 
             <p style="color: #9ca3af; font-size: 14px;">
               Cet email confirme la réception automatique de votre article complet.<br>
-              Merci pour votre participation au Colloque International en Économie et Gestion - 3ème Édition.
+              Merci pour votre participation au ICEM 2027 – 4e Conférence Internationale en Économie et Gestion.
             </p>
 <div style="text-align: center; margin-top: 30px;">
               <a href="${process.env.NEXT_PUBLIC_SITE_URL}" 

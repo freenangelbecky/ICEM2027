@@ -23,7 +23,7 @@ type Tarif = {
 const tarifs: Record<TypeKey, Tarif> = {
   "Enseignant-Chercheur": {
     description: "Enseignant-Chercheur",
-    prixResident: 650,
+    prixResident: 700,
     prixNonResident: 300,
   },
   Doctorant: {
@@ -318,6 +318,7 @@ export default function RegisterEventPage() {
                     ? `${tarifAccompagnateur.prixResident} DT`
                     : `${tarifAccompagnateur.prixNonResident} €`}
                 </p>
+                <p className="mt-1 text-xs text-gray-600">Sans les documents de la conférence</p>
               </div>
 
               <div className="flex flex-col gap-2 p-3 bg-white rounded border">
@@ -490,11 +491,11 @@ export default function RegisterEventPage() {
                 <CardContent className="space-y-4">
                   <div>
                     <h4 className="font-semibold">Dates</h4>
-                    <p className="text-gray-600">10-12 Avril 2026</p>
+                    <p className="text-gray-600">16, 17, 18 AVRIL 2027</p>
                   </div>
                   <div>
                     <h4 className="font-semibold">Lieu</h4>
-                    <p className="text-gray-600">Djerba, Tunisie</p>
+                    <p className="text-gray-600">Djerba, TUNISIE</p>
                   </div>
                 </CardContent>
               </Card>

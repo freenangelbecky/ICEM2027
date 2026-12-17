@@ -118,9 +118,9 @@ export async function GET(request: NextRequest) {
       margins: { top: 40, bottom: 40, left: 80, right: 80 },
       info: {
         Title: `Lettre d'acceptation - ${mainAuthor.prenom} ${mainAuthor.nom}`,
-        Author: "Colloque International 3E",
+        Author: "ICEM 2027",
         Subject: `Acceptation pour article: ${paper.titre}`,
-        Creator: "Colloque 3E - ISG Gabès",
+        Creator: "Unité de Recherche 3E – ISGG",
       },
     });
 
@@ -180,12 +180,12 @@ export async function GET(request: NextRequest) {
       .fontSize(12)
       .fillColor("#1e40af")
       .font("Bold")
-      .text("Colloque International en Économie et Gestion", {
+      .text("ICEM 2027", {
         align: "center",
       })
       .fontSize(11)
-      .text("3ème Édition", { align: "center" })
-      .text("10-11-12 Avril 2026 - Djerba, Tunisie", { align: "center" })
+      .text("4e Conférence Internationale en Économie et Gestion", { align: "center" })
+      .text("9-10-11 avril 2027 - Djerba, Tunisie", { align: "center" })
       .moveDown(0.5)
       .fontSize(10)
       .fillColor("#6b7280")
@@ -245,18 +245,18 @@ export async function GET(request: NextRequest) {
       .font("Regular")
       .fillColor("#1f2937")
       .text(
-        "Nous tenons à vous remercier de l'intérêt que vous portez à notre Colloque International ",
+        "Nous tenons à vous remercier de l'intérêt que vous portez à notre conférence ICEM 2027 ",
         justifiedText({ continued: true })
       )
       .font("Bold")
       .text(
-        "\"Les modèles de développement durable à l'épreuve des crises : l'intelligence artificielle, un levier d'adaptation et de transition\"",
+        "\"Changement climatique et modèles durables\"",
         { continued: true }
       )
       .font("Regular")
       .text(" qui se tiendra les ", justifiedText({ continued: true }))
       .font("Bold")
-      .text("10, 11 et 12 Avril 2026 à Djerba, Tunisia.")
+      .text("9, 10 et 11 avril 2027 à Djerba, Tunisie.")
       .moveDown(0.5);
 
     // Corps de la lettre - Paragraphe 2
@@ -350,7 +350,7 @@ export async function GET(request: NextRequest) {
       .fontSize(9)
       .font("Bold")
       .text(
-        "          Pr. Malek El Weriemmi\n     Président du Colloque 3E 2026\nPrésident de l'Unité de Recherche (3E)",
+        "          Pr. Malek El Weriemmi\n     Président d'ICEM 2027\nPrésident de l'Unité de Recherche (3E)",
         300
       )
       .moveDown(3)
@@ -367,7 +367,7 @@ export async function GET(request: NextRequest) {
         { align: "center", width: doc.page.width - 40 }
       )
       .text(
-        "Email : 3e.colloque2025@gmail.com | Site : https://colloque3e2026.vercel.app",
+        "Email : 3e.isgg@gmail.com | Site : https://colloque3e2026.vercel.app",
         20,
         doc.page.height - 50,
         { align: "center", width: doc.page.width - 40 }

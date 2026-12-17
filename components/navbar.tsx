@@ -72,7 +72,7 @@ export function Navbar({ role }: NavbarProps) {
             href={`/${role}/dashboard`}
             className="hidden font-display text-sm font-bold leading-tight text-brand-900 lg:block"
           >
-            COLLOQUE INTERNATIONAL <br />EN ÉCONOMIE ET GESTION
+            ICEM 2027 – 4e CONFÉRENCE INTERNATIONALE <br />EN ÉCONOMIE ET GESTION
           </Link>
         </div>
 

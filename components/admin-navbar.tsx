@@ -29,7 +29,7 @@ export function AdminNavbar() {
                             height={70}
                             className="object-contain h-15 w-auto md:h-20 md:w-20"/>
           <Link href="/participant/dashboard" className="font-display text-sm font-bold text-brand-900">
-            3ème Edition du Colloque International <br/>en Economie et Gestion <br/>Djerba, Tunisie 2026
+            ICEM 2027 – 4e Conférence Internationale <br/>en Économie et Gestion <br/>Djerba, Tunisie
           </Link>
 
           {/* Desktop Navigation */}

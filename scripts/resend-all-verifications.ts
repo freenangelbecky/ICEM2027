@@ -90,9 +90,9 @@ async function resendAllVerifications() {
 
       // Envoyer l'email
       await transporter.sendMail({
-        from: `"Colloque International 3E" <${process.env.SMTP_USER}>`,
+        from: `"ICEM 2027" <${process.env.SMTP_USER}>`,
         to: user.email,
-        subject: "✅ Confirmez votre inscription au Colloque 3E 2026",
+        subject: "✅ Confirmez votre inscription à ICEM 2027",
         html: `
           <!DOCTYPE html>
           <html>
@@ -100,7 +100,7 @@ async function resendAllVerifications() {
           <body style="font-family: Arial, sans-serif; background: #f3f4f6; padding: 40px;">
             <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
               <div style="background: linear-gradient(135deg, #2563eb, #1e40af); padding: 40px; text-align: center;">
-                <h1 style="color: white; margin: 0;">Colloque 3E 2026</h1>
+                <h1 style="color: white; margin: 0;">ICEM 2027</h1>
               </div>
               <div style="padding: 40px;">
                 <p style="font-size: 16px; color: #1f2937;">
@@ -124,7 +124,7 @@ async function resendAllVerifications() {
               </div>
               <div style="background: #f9fafb; padding: 20px; text-align: center; border-top: 1px solid #e5e7eb;">
                 <p style="font-size: 13px; color: #6b7280; margin: 0;">
-                  Colloque International 3E - 10-12 Avril 2026, Djerba
+                  ICEM 2027 – 9-11 avril 2027, Djerba
                 </p>
               </div>
             </div>

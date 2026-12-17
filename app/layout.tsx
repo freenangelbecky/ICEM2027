@@ -5,8 +5,6 @@ import { Public_Sans } from 'next/font/google'
 import React from 'react'
 import "leaflet/dist/leaflet.css";
 
-// Titres : Bricolage Grotesque (caractère affirmé, lisible en grand)
-// Texte courant : Public Sans (sobre, très lisible, accents français complets)
 const display = localFont({
   src: '../public/fonts/BricolageGrotesque.ttf',
   weight: '200 800',
@@ -22,9 +20,9 @@ const body = Public_Sans({
 
 export const metadata: Metadata = {
   title:
-    '3ème Colloque International en Économie et Gestion — Changement climatique et modèles durables',
+    'ICEM 2027 — 4ème EDITION — Colloque International en Économie et Gestion — CHANGEMENT CLIMATIQUE ET MODÈLES DURABLES',
   description:
-    'Colloque International en Économie et Gestion, 3ème édition. Thème : changement climatique et modèles durables.',
+    'ICEM 2027, 4ème EDITION, Colloque International en Économie et Gestion, 16, 17, 18 AVRIL 2027, Djerba, TUNISIE. CHANGEMENT CLIMATIQUE ET MODÈLES DURABLES.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

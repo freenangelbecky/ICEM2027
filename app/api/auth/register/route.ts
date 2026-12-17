@@ -103,9 +103,9 @@ export async function POST(request: NextRequest) {
     // Envoyer email de confirmation
     try {
       await transporter.sendMail({
-        from: `"Colloque International en Économie et Gestion" <${process.env.SMTP_USER}>`,
+        from: `"ICEM 2027" <${process.env.SMTP_USER}>`,
         to: email,
-        subject: "✅ Confirmez votre inscription au Colloque 3E 2026",
+        subject: "✅ Confirmez votre inscription à ICEM 2027",
         html: `
           <!DOCTYPE html>
           <html>
@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
             <div style="max-width: 600px; margin: 40px auto; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden;">
               <!-- Header -->
               <div style="background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); padding: 40px 30px; text-align: center;">
-                <h1 style="color: white; margin: 0; font-size: 28px;">Bienvenue au Colloque 3E 2026</h1>
+                <h1 style="color: white; margin: 0; font-size: 28px;">Bienvenue à ICEM 2027</h1>
                 <p style="color: #dbeafe; margin: 10px 0 0 0;">Confirmez votre inscription</p>
               </div>
               
@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
                 </p>
                 
                 <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
-                  Merci pour votre inscription au <strong>Colloque International en Économie et Gestion - 3ème Édition</strong> qui se tiendra à Djerba du 10 au 12 Avril 2026.
+                  Merci pour votre inscription au <strong>ICEM 2027 – 4e Conférence Internationale en Économie et Gestion</strong> qui se tiendra à Djerba du 9 au 11 avril 2027.
                 </p>
                 
                 <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
@@ -172,12 +172,12 @@ export async function POST(request: NextRequest) {
               <!-- Footer -->
               <div style="background: #f9fafb; padding: 30px; text-align: center; border-top: 1px solid #e5e7eb;">
                 <p style="margin: 0 0 10px 0; font-size: 14px; color: #6b7280;">
-                  <strong>Colloque International en Économie et Gestion</strong><br>
-                  3ème Édition - 10-12 Avril 2026, Djerba, Tunisie
+                  <strong>ICEM 2027 – 4e Conférence Internationale en Économie et Gestion</strong><br>
+                  9-11 avril 2027, Djerba, Tunisie
                 </p>
                 <p style="margin: 10px 0 0 0; font-size: 13px; color: #9ca3af;">
-                  Unité de Recherche 3E - ISG Gabès<br>
-                  <a href="mailto:colloque3eisgg@gmail.com" style="color: #2563eb; text-decoration: none;">colloque3eisgg@gmail.com</a>
+                  Unité de Recherche 3E – Économie, Entreprise et Environnement<br>
+                  <a href="mailto:3e.isgg@gmail.com" style="color: #2563eb; text-decoration: none;">3e.isgg@gmail.com</a>
                 </p>
               </div>
             </div>
