@@ -295,7 +295,7 @@ export const conference = {
     "honneur": [
       {
         "role": "INVITÉ D'HONNEUR",
-        "photo": "/guests/01_abdelfateh_gorbel.png",
+        "photo": "/guests/01_Abdelfateh_Gorbel.png",
         "nom": "Pr. Abdelfateh Gorbel",
         "lignes": [
           "Doyen honorifique",
@@ -305,7 +305,7 @@ export const conference = {
       },
       {
         "role": "INVITÉ D'HONNEUR",
-        "photo": "/guests/02_abderrazak_zouari.png",
+        "photo": "/guests/02_Abderrazak_Zouari.png",
         "nom": "Pr. Abderrazak Zouari",
         "lignes": [
           "Économiste,",
@@ -316,25 +316,25 @@ export const conference = {
     "keynotes": [
       {
         "role": "KEYNOTE SPEAKERS",
-        "photo": "/guests/03_khalid_kissawni.png",
+        "photo": "/guests/03_Khalid_Kissawni.png",
         "nom": "Pr. Khalid KISSAWNI",
         "titre": "Directeur du Centre pour l'Énergie durable et le Développement économique, Université des Sciences et Technologies du Golfe, Koweit"
       },
       {
         "role": "KEYNOTE SPEAKERS",
-        "photo": "/guests/04_nahla_dhib.png",
+        "photo": "/guests/04_Nahla_Dhib.png",
         "nom": "Dr. Nahla DHIB",
         "titre": "PDG d'ASIS Ltd Londres, Stratège, Structuration et Conseillère en partenariats d'investissement, orientation Sukuk"
       },
       {
         "role": "KEYNOTE SPEAKERS",
-        "photo": "/guests/05_rim_hachana.png",
+        "photo": "/guests/05_Rim_Hachana.png",
         "nom": "Pr. Rim HACHANA",
         "titre": "Professeur à l'ESDES Lyon Business School, Membre du Département Stratégie, Entrepreneuriat & Commerce International"
       },
       {
         "role": "KEYNOTE SPEAKERS",
-        "photo": "/guests/06_maurizio_cellura.png",
+        "photo": "/guests/06_Maurizio_Cellura.png",
         "nom": "Pr. Maurizio CELLURA",
         "titre": "Professeur à l'Université de Palerme (UniPa), Directeur du Centre pour la durabilité et la transition écologique"
       }
@@ -431,6 +431,7 @@ export const conference = {
       "BEN ALI Anis",
       "BOUBAKER Ahlem",
       "BOUGUILA Sihem",
+      "Elmouaddeb Anes",
       "GHAIBI Nadia",
       "HAFSA Sarra",
       "HAMIDA Arafet",
