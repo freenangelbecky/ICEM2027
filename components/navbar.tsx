@@ -38,8 +38,8 @@ export function Navbar({ role }: NavbarProps) {
     { href: "/admin/authors", label: "Inscrits au site" },
     { href: "/admin/participants-list", label: "Inscrits au colloque" },
     // { href: "/admin/call-for-papers", label: "Appel à Communications" },
-    { href: "/admin/program", label: "Programme" },
-    { href: "/admin/location", label: "Localisation" },
+   // { href: "/admin/program", label: "Programme" },
+  //  { href: "/admin/location", label: "Localisation" },
     { href: "/admin/profile", label: "Mon profil" },
   ];
 

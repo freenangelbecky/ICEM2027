@@ -7,9 +7,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 interface Photo {
   id: string;
-  url: string;       // image HD
+  url: string;
   title: string;
-  thumbnail: string; // miniature Drive
+  thumbnail: string;
+  fallbackUrl: string;
+}
+
+function toHighResDriveThumbnail(thumbnailLink?: string, size = "s2048") {
+  if (!thumbnailLink) return "";
+  // Remplace typiquement "=s220" ou "=w1600-h900" par "=s2048"
+  return thumbnailLink.replace(/=[swh]\d+(-[swh]\d+)?.*$/, `=${size}`);
 }
 
 export function CarouselGallery({ folderId }: { folderId: string }) {
@@ -20,15 +27,14 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalIndex, setModalIndex] = useState(0);
 
-  useEffect(() => {
-    fetchGallery();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [folderId]);
-
-  const fetchGallery = async () => {
+  const fetchGallery = useCallback(async () => {
     try {
       setLoading(true);
-      const url = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents%20and%20trashed=false&key=${process.env.NEXT_PUBLIC_GOOGLE_DRIVE_API_KEY}&fields=files(id,name,webViewLink,thumbnailLink,mimeType,size,webContentLink)`;
+      const query = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
+      const fields = encodeURIComponent(
+        "files(id,name,webViewLink,thumbnailLink,mimeType,size,webContentLink)"
+      );
+      const url = `https://www.googleapis.com/drive/v3/files?q=${query}&key=${process.env.NEXT_PUBLIC_GOOGLE_DRIVE_API_KEY}&fields=${fields}`;
 
       const response = await fetch(url);
       const data = await response.json();
@@ -42,18 +48,26 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
           ?.slice(0, 20)
           ?.map((file: any) => ({
             id: file.id,
-            url: `https://drive.google.com/uc?export=view&id=${file.id}&sz=w1600-h900`, // HD
-            title: file.name,
+            url: toHighResDriveThumbnail(file.thumbnailLink, "s2048"),
             thumbnail: file.thumbnailLink,
+            fallbackUrl:
+              file.webContentLink ||
+              `https://lh3.googleusercontent.com/d/${file.id}=s2048`,
+            title: file.name,
           })) || [];
 
       setPhotos(images);
+      setCurrentIndex(0);
     } catch (err) {
       console.error("Erreur galerie:", err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [folderId]);
+
+  useEffect(() => {
+    fetchGallery();
+  }, [fetchGallery]);
 
   const openModal = (index: number) => {
     setModalIndex(index);
@@ -61,10 +75,26 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
     document.body.style.overflow = "hidden";
   };
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     setModalOpen(false);
     document.body.style.overflow = "unset";
-  };
+  }, []);
+
+  const goToPrevious = useCallback(() => {
+    setCurrentIndex((prev) => (prev === 0 ? photos.length - 1 : prev - 1));
+  }, [photos.length]);
+
+  const goToNext = useCallback(() => {
+    setCurrentIndex((prev) => (prev === photos.length - 1 ? 0 : prev + 1));
+  }, [photos.length]);
+
+  const goToModalPrevious = useCallback(() => {
+    setModalIndex((prev) => (prev === 0 ? photos.length - 1 : prev - 1));
+  }, [photos.length]);
+
+  const goToModalNext = useCallback(() => {
+    setModalIndex((prev) => (prev === photos.length - 1 ? 0 : prev + 1));
+  }, [photos.length]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -85,23 +115,7 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [modalOpen]);
-
-  const goToPrevious = useCallback(() => {
-    setCurrentIndex((prev) => (prev === 0 ? photos.length - 1 : prev - 1));
-  }, [photos.length]);
-
-  const goToNext = useCallback(() => {
-    setCurrentIndex((prev) => (prev === photos.length - 1 ? 0 : prev + 1));
-  }, [photos.length]);
-
-  const goToModalPrevious = () => {
-    setModalIndex((prev) => (prev === 0 ? photos.length - 1 : prev - 1));
-  };
-
-  const goToModalNext = () => {
-    setModalIndex((prev) => (prev === photos.length - 1 ? 0 : prev + 1));
-  };
+  }, [modalOpen, closeModal, goToModalPrevious, goToModalNext]);
 
   if (loading) {
     return (
@@ -124,9 +138,12 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
     );
   }
 
+  const currentPhoto = photos[currentIndex];
+  const modalPhoto = photos[modalIndex];
+
   return (
     <>
-      {/* CARROUSEL PRINCIPAL (500px) */}
+      {/* CARROUSEL PRINCIPAL */}
       <div
         className="relative h-full rounded-md overflow-hidden border bg-gray-100 group cursor-pointer"
         onMouseEnter={() => setHovered(true)}
@@ -135,18 +152,24 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
       >
         <div className="absolute inset-0">
           <img
-            src={photos[currentIndex].url}
-            alt={photos[currentIndex].title}
+            src={currentPhoto.url}
+            alt={currentPhoto.title}
+            referrerPolicy="no-referrer"
             className="w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
-            loading="lazy"
             onError={(e) => {
-              (e.target as HTMLImageElement).src =
-                photos[currentIndex].thumbnail;
+              const img = e.currentTarget;
+              if (img.dataset.step !== "fallback") {
+                img.dataset.step = "fallback";
+                img.src = currentPhoto.fallbackUrl;
+              } else if (img.dataset.step !== "thumb") {
+                img.dataset.step = "thumb";
+                img.src = currentPhoto.thumbnail;
+              }
             }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-end">
             <div className="bg-black/80 text-white text-sm font-medium px-3 py-2 rounded-lg w-full truncate shadow-lg flex items-center gap-2">
-              <span className="truncate">{photos[currentIndex].title}</span>
+              <span className="truncate">{currentPhoto.title}</span>
               <span className="ml-auto text-xs opacity-75">
                 Cliquez pour agrandir
               </span>
@@ -203,7 +226,7 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
       </div>
 
       {/* MODALE HD */}
-      {modalOpen && (
+      {modalOpen && modalPhoto && (
         <div
           className="fixed inset-0 z-[9999] bg-black/95 flex items-center justify-center p-4"
           onClick={closeModal}
@@ -212,19 +235,16 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
             className="relative w-full max-w-6xl max-h-[90vh] flex flex-col bg-black/20 backdrop-blur-sm rounded-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
             <div className="flex items-center justify-between p-6 border-b border-white/10">
               <div className="text-white text-xl font-semibold max-w-md truncate pr-4">
-                {photos[modalIndex].title}
+                {modalPhoto.title}
               </div>
               <div className="flex items-center gap-3">
                 <Button
                   variant="ghost"
                   size="sm"
                   className="h-12 w-12 p-0 bg-white/30 hover:bg-white/50 text-white border-white/50"
-                  onClick={() =>
-                    window.open(photos[modalIndex].url, "_blank")
-                  }
+                  onClick={() => window.open(modalPhoto.url, "_blank")}
                 >
                   <ExternalLink className="h-5 w-5" />
                 </Button>
@@ -239,21 +259,25 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
               </div>
             </div>
 
-            {/* Image HD */}
-            <div className="flex-1 flex items-center justify-center bg-black">
+            <div className="flex-1 flex items-center justify-center bg-black p-2">
               <img
-                src={photos[modalIndex].url}
-                alt={photos[modalIndex].title}
-                className="w-full h-full max-h-[80vh] object-cover"
-                loading="lazy"
+                src={modalPhoto.url}
+                alt={modalPhoto.title}
+                referrerPolicy="no-referrer"
+                className="max-w-full max-h-[75vh] object-contain"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src =
-                    photos[modalIndex].thumbnail;
+                  const img = e.currentTarget;
+                  if (img.dataset.step !== "fallback") {
+                    img.dataset.step = "fallback";
+                    img.src = modalPhoto.fallbackUrl;
+                  } else if (img.dataset.step !== "thumb") {
+                    img.dataset.step = "thumb";
+                    img.src = modalPhoto.thumbnail;
+                  }
                 }}
               />
             </div>
 
-            {/* Navigation modale */}
             {photos.length > 1 && (
               <div className="flex items-center justify-between p-6 border-t border-white/10 bg-black/30">
                 <Button

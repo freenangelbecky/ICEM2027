@@ -5,9 +5,9 @@ import { useState } from "react";
 import { NavbarDropdown } from "./navbar-dropdown";
 
 const links = [
-  { href: "/#appel", label: "Appel à communications" },
+  { href: "/#appel", label: "Appel à communications" ,highlight: true},
   { href: "/#dates", label: "Dates importantes" },
-  { href: "/#invite", label: "Invité d'honneur" },
+  { href: "/#invite", label: "Invités d'honneur" },
   { href: "/#invites", label: "Keynote speakers" },
 ];
 
@@ -17,7 +17,7 @@ const committees = [
 ];
 
 const linksAfter = [
-  { href: "/program-public", label: "Programme", highlight: true },
+ // { href: "/program-public", label: "Programme" },
   { href: "/destination#gallerie", label: "Destination Djerba" },
   { href: "/archives#title", label: "Anciennes éditions" },
 ];
@@ -49,9 +49,7 @@ export function HomeNavbar() {
               <li key={l.href}>
                 <a
                   href={l.href}
-                  className={`${linkClass} ${
-                    l.highlight ? "!text-clay font-semibold" : ""
-                  }`}
+                  
                 >
                   {l.label}
                 </a>
@@ -109,11 +107,7 @@ export function HomeNavbar() {
                 <a
                   onClick={() => setOpen(false)}
                   href={l.href}
-                  className={
-                    l.highlight
-                      ? "font-semibold text-clay"
-                      : "text-brand-800 hover:text-brand-950"
-                  }
+                 
                 >
                   {l.label}
                 </a>

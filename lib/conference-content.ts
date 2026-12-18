@@ -294,7 +294,7 @@ export const conference = {
   "invites": {
     "honneur": [
       {
-        "role": "INVITÉ D'HONNEUR",
+        "role": "INVITÉS D'HONNEUR",
         "photo": "/guests/01_Abdelfateh_Gorbel.png",
         "nom": "Pr. Abdelfateh Gorbel",
         "lignes": [
@@ -304,7 +304,7 @@ export const conference = {
         ]
       },
       {
-        "role": "INVITÉ D'HONNEUR",
+        "role": "INVITÉS D'HONNEUR",
         "photo": "/guests/02_Abderrazak_Zouari.png",
         "nom": "Pr. Abderrazak Zouari",
         "lignes": [
