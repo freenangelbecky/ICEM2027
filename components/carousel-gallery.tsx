@@ -158,12 +158,16 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
             className="w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
             onError={(e) => {
               const img = e.currentTarget;
-              if (img.dataset.step !== "fallback") {
-                img.dataset.step = "fallback";
-                img.src = currentPhoto.fallbackUrl;
-              } else if (img.dataset.step !== "thumb") {
-                img.dataset.step = "thumb";
-                img.src = currentPhoto.thumbnail;
+              switch (img.dataset.step) {
+                case "fallback":
+                  img.dataset.step = "thumb";
+                  img.src = currentPhoto.thumbnail;
+                  break;
+                case "thumb":
+                  break;
+                default:
+                  img.dataset.step = "fallback";
+                  img.src = currentPhoto.fallbackUrl;
               }
             }}
           />
@@ -267,12 +271,12 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
                 className="max-w-full max-h-[75vh] object-contain"
                 onError={(e) => {
                   const img = e.currentTarget;
-                  if (img.dataset.step !== "fallback") {
-                    img.dataset.step = "fallback";
-                    img.src = modalPhoto.fallbackUrl;
-                  } else if (img.dataset.step !== "thumb") {
+                  if (img.dataset.step === "fallback") {
                     img.dataset.step = "thumb";
                     img.src = modalPhoto.thumbnail;
+                  } else if (img.dataset.step !== "thumb") {
+                    img.dataset.step = "fallback";
+                    img.src = modalPhoto.fallbackUrl;
                   }
                 }}
               />

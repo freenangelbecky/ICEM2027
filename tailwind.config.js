@@ -1,7 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 // Identité visuelle « Changement climatique et modèles durables »
-// Palette tirée de la bannière : canopée (vert), rivière (turquoise),
-// soleil (ambre) et terre craquelée (argile).
+// Palette dominante : orange et nuances chaudes (ambre, argile) + accent rivière
 module.exports = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx}",
@@ -23,37 +22,36 @@ module.exports = {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
-        // Gris légèrement verdi pour s'accorder à la palette
+        // Gris chauds accordés à l'orange
         gray: {
-          50: "#F5F8F7", 100: "#EBF0EE", 200: "#DCE4E1", 300: "#C3CECA", 400: "#93A29D",
-          500: "#697975", 600: "#4D5C58", 700: "#3A4743", 800: "#26302D", 900: "#141C19", 950: "#0A0F0D",
+          50: "#FAF7F5", 100: "#F3ECE8", 200: "#E6DDD7", 300: "#D4C6BD", 400: "#A8968B",
+          500: "#7D6D63", 600: "#5E5048", 700: "#473C36", 800: "#302824", 900: "#1C1714", 950: "#100D0B",
         },
         brand: {
-          50: "#EEF8F4",
-          100: "#D5EFE5",
-          200: "#AEDFCB",
-          300: "#7CC8AC",
-          400: "#47AD8A",
-          500: "#1F9170",
-          600: "#0F7A5C",
-          700: "#0B6247",
-          800: "#094E3A",
-          900: "#073B2D",
-          950: "#04271E",
+          50: "#FFF7ED",
+          100: "#FFEDD5",
+          200: "#FED7AA",
+          300: "#FDBA74",
+          400: "#FB923C",
+          500: "#F97316",
+          600: "#EA580C",
+          700: "#C2410C",
+          800: "#9A3412",
+          900: "#7C2D12",
+          950: "#431407",
         },
         sun: { DEFAULT: "#F5A524", soft: "#FDEBC8", deep: "#B7740A" },
         river: { DEFAULT: "#127C94", soft: "#D8EEF3" },
         clay: { DEFAULT: "#B5522A", soft: "#F7E3D8" },
-        mist: "#F1F7F4",
+        mist: "#FFF7ED",
       },
       fontFamily: {
         display: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],
         sans: ["var(--font-body)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       backgroundImage: {
-        // Le filet qui relie la sécheresse (gauche) à l'avenir durable (droite)
         "transition-strip":
-          "linear-gradient(90deg, #C9651F 0%, #F5A524 24%, #1FA3B5 60%, #3FA34D 100%)",
+          "linear-gradient(90deg, #9A3412 0%, #EA580C 32%, #F5A524 68%, #FDBA74 100%)",
       },
       borderColor: { DEFAULT: "hsl(var(--border))" },
       borderRadius: {
@@ -63,7 +61,7 @@ module.exports = {
       },
       keyframes: {
         "accordion-down": { from: { height: "0" }, to: { height: "var(--radix-accordion-content-height)" } },
-        "accordion-up": { from: { height: "var(--radix-accordion-content-height)" }, to: { height: "0" } },
+        "accordion-up": { from: { height: "0" }, to: { height: "0" } },
         settle: {
           from: { transform: "scale(1.07)" },
           to: { transform: "scale(1)" },
