@@ -49,7 +49,7 @@ export function HomeNavbar() {
               <li key={l.href}>
                 <a
                   href={l.href}
-                  
+                  className={linkClass}
                 >
                   {l.label}
                 </a>
