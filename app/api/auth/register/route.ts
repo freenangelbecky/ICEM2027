@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
                 </p>
                 
                 <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
-                  Merci pour votre inscription au <strong>ICEM 2027 – 4ème édition du Colloque International en Économie et Gestion</strong> qui se tiendra à Djerba du 9 au 11 avril 2027.
+                  Merci pour votre inscription au <strong>ICEM 2027 – 4ème édition du Colloque International en Économie et Gestion</strong> qui se tiendra à Djerba du 16 au 18 avril 2027.
                 </p>
                 
                 <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
