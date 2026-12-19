@@ -1,6 +1,6 @@
 // lib/conference-content.ts
 // Contenu officiel de ICEM 2027 — repris tel quel du document
-// « APPEL À COMMUNICATIONS » (ICEM 2027 - 4ème EDITION).
+// « APPEL À COMMUNICATIONS » (ICEM 2027 - 4ème EDITION, version V9_1).
 // Source unique : toutes les pages (accueil, appel à communications côté
 // participant et côté admin, comités, e-mails, lettres d'invitation…)
 // lisent ce fichier. Pour modifier un texte, changez-le ici.
@@ -12,49 +12,48 @@ export const conference = {
   "theme": "CHANGEMENT CLIMATIQUE ET MODÈLES DURABLES",
   "dates": "16, 17, 18 AVRIL 2027",
   "lieuVille": "Djerba, TUNISIE",
-  "organisePar": "Organisée par",
+  "organisePar": "organisée par",
   "organisateurs": [
-    "Unité de Recherche 3E - Économie, Entreprise et Environnement",
-    "Institut Supérieur de Gestion de Gabès (ISGG) - Université de Gabès, Tunisie"
+    "L’Unité de Recherche 3E – Économie, Entreprise et Environnement",
+    "Institut Supérieur de Gestion de Gabès (ISGG) – Université de Gabès, Tunisie"
   ],
   "appelTitre": "APPEL À COMMUNICATIONS",
-  "tagline": "Faire progresser les connaissances scientifiques pour un développement durable, résilient et inclusif",
   "argumentaire": {
     "titre": "Argumentaire",
     "paragraphes": [
-      "Le changement climatique est devenu l'un des défis les plus pressants auxquels sont confrontées les sociétés contemporaines. Ses conséquences s'étendent bien au-delà de la dégradation environnementale, affectant la stabilité économique, le développement social, la santé publique, les ressources en eau, l'agriculture, la sécurité alimentaire, la biodiversité, les infrastructures, les entreprises et l'emploi. La hausse des températures, les sécheresses prolongées, la pénurie d'eau, la désertification, les événements météorologiques extrêmes et les risques côtiers menacent de plus en plus la résilience des territoires et des organisations.",
-      "La Tunisie, la région MENA et l'ensemble de la région méditerranéenne sont particulièrement exposées à ces défis. Ces vulnérabilités appellent une remise en question profonde des modèles de développement existants et l'adoption d'approches innovantes combinant protection de l'environnement, performance économique, inclusion sociale et résilience institutionnelle.",
-      "Dans ce contexte, le défi central ne se limite plus à comprendre les effets du changement climatique. Il s'agit également d'identifier comment les sociétés, les villes, les territoires et les organisations peuvent développer des modèles durables capables d'anticiper, de s'adapter et de se remettre des perturbations liées au climat.",
-      "La transition vers la durabilité exige une approche intégrée. Les solutions environnementales et technologiques doivent être soutenues par des transformations économiques, financières, managériales, humaines, entrepreneuriales, sociales et institutionnelles. Les villes durables, l'aménagement du territoire, la gouvernance climatique, l'innovation verte, l'économie circulaire, la finance durable et le management responsable sont des dimensions essentielles de cette transition.",
-      "En outre, l'intelligence artificielle, les technologies numériques et la prise de décision fondée sur les données créent de nouvelles opportunités pour l'évaluation des risques climatiques, l'optimisation des ressources, la surveillance environnementale et le développement durable. Cependant, leur contribution doit être considérée parallèlement aux questions d'accessibilité, d'éthique, de gouvernance et de responsabilité sociale.",
-      "Les organisations ont également un rôle majeur à jouer dans cette transformation par le biais de pratiques de management durable, de gestion verte des ressources humaines, de leadership responsable, de comptabilité environnementale, de marketing durable et du développement de modèles d'affaires innovants.",
-      "Dans ce contexte, la 4ème édition du Colloque International en Économie et Gestion vise à fournir une plateforme scientifique interdisciplinaire pour discuter de la relation entre le changement climatique et les modèles durables. Une attention particulière sera accordée aux villes et territoires durables, à la transformation organisationnelle, à l'innovation technologique, à la résilience économique et aux approches régénératives.",
-      "ICEM 2027 accueille les chercheurs, les universitaires, les étudiants en doctorat et en master, les professionnels, les économistes, les spécialistes de l'environnement et du climat, les spécialistes du management et des ressources humaines, les chercheurs en marketing, finance et comptabilité, les entrepreneurs, les experts en innovation, les décideurs politiques, les autorités locales, les entreprises, les institutions financières, les organisations internationales, les ONG et les acteurs de la société civile. Le colloque offrira un forum pour la recherche et la discussion politique sur le développement durable, résilient et régénératif."
+      "Le changement climatique est devenu l’un des défis les plus pressants auxquels sont confrontées les sociétés contemporaines. Ses conséquences s’étendent bien au-delà de la dégradation environnementale, affectant la stabilité économique, le développement social la santé publique, les ressources en eau, l’agriculture, la sécurité alimentaire, la biodiversité les infrastructures, les entreprises et l’emploi. La hausse des températures, les sécheresses prolongées, la pénurie d’eau, la désertification, les événements météorologiques extrêmes et les risques côtiers menacent de plus en plus la résilience des territoires et des organisations.",
+      "La Tunisie, la région MENA et l’ensemble de la région méditerranéenne sont particulièrement exposées à ces défis. Ces vulnérabilités appellent une remise en question profonde des modèles de développement existants et l’adoption d’approches innovantes combinant protection de l’environnement, performance économique, inclusion sociale et résilience institutionnelle.",
+      "Dans ce contexte, le défi central ne se limite plus à comprendre les effets du changement climatique. Il s’agit également d’identifier comment les sociétés, les villes, les territoires et les organisations peuvent développer des modèles durables capables d’anticiper, de s’adapter et de se remettre des perturbations liées au climat.",
+      "La transition vers la durabilité exige une approche intégrée. Les solutions environnementales et technologiques doivent être soutenues par des transformations économiques, financières, managériales, humaines, entrepreneuriales, sociales et institutionnelles. Les villes durables, l’aménagement du territoire, la gouvernance climatique, l’innovation verte, l’économie circulaire, la finance durable et le management responsable sont des dimensions essentielles de cette transition.",
+      "En outre, l’intelligence artificielle, les technologies numériques et la prise de décision fondée sur les données créent de nouvelles opportunités pour l’évaluation des risques climatiques l’optimisation des ressources, la surveillance environnementale et le développement durable. Cependant, leur contribution doit être considérée parallèlement aux questions d’accessibilité, d’éthique, de gouvernance et de responsabilité sociale.",
+      "Les organisations ont également un rôle majeur à jouer dans cette transformation par le biais de pratiques de management durable, de gestion verte des ressources humaines, de leadership responsable, de comptabilité environnementale, de marketing durable et du développement de modèles d’affaires innovants.",
+      "Dans ce contexte, la 4ème édition du Colloque International en Économie et Gestion vise à fournir une plateforme scientifique interdisciplinaire pour discuter de la relation entre le changement climatique et les modèles durables. Une attention particulière sera accordée aux villes et territoires durables, à la transformation organisationnelle, à l’innovation technologique, à la résilience économique et aux approches régénératives.",
+      "ICEM 2027 accueille les chercheurs, les universitaires, les étudiants en doctorat et en master, les professionnels, les économistes, les spécialistes de l’environnement et du climat, les spécialistes du management et des ressources humaines, les chercheurs en marketing, finance et comptabilité, les entrepreneurs, les experts en innovation les décideurs politiques, les autorités locales, les entreprises, les institutions financières les organisations internationales, les ONG et les acteurs de la société civile. Le colloque offrira un forum pour la recherche et la discussion politique sur le développement durable, résilient et régénératif."
     ]
   },
   "objectifs": {
     "titre": "Objectifs",
     "intro": [
-      "Le colloque vise à réunir les connaissances interdisciplinaires, la recherche scientifique et les expériences internationales afin d'examiner les défis et les opportunités associés au changement climatique et au développement de modèles durables.",
+      "Le colloque vise à réunir les connaissances interdisciplinaires et les expériences internationales afin d'examiner les défis et les opportunités associés au changement climatique et au développement de modèles durables.",
       "Plus spécifiquement, il cherche à :"
     ],
     "points": [
       "Analyser les impacts environnementaux, économiques, sociaux et organisationnels du changement climatique.",
       "Examiner la vulnérabilité et la résilience des villes, des territoires et des organisations face aux risques liés au climat.",
-      "Explorer le développement urbain durable, l'aménagement du territoire et les stratégies d'adaptation climatique.",
+      "Explorer le développement urbain durable, l’aménagement du territoire et les stratégies d’adaptation climatique.",
       "Identifier des solutions innovantes et adaptées localement pour la résilience climatique et le développement durable.",
-      "Evaluer l'impact de l'intelligence artificielle, des technologies numériques et de l'innovation sur l'adaptation climatique et la gestion des ressources.",
+      "Evaluer l’impact de l’intelligence artificielle, des technologies numériques et de l’innovation sur l’adaptation climatique et la gestion des ressources.",
       "Examiner le rôle du management durable, de la gestion verte des ressources humaines, du leadership responsable et de la transformation organisationnelle.",
       "Analyser la contribution du marketing responsable, de la consommation durable et de la sensibilisation environnementale à la transition écologique.",
       "Explorer la finance durable, les pratiques ESG, la comptabilité environnementale et le financement des initiatives liées au climat.",
-      "Promouvoir l'entrepreneuriat vert, l'éco-innovation, l'économie circulaire et les modèles d'affaires régénératifs.",
+      "Promouvoir l’entrepreneuriat vert, l’éco-innovation, l’économie circulaire et les modèles d’affaires régénératifs.",
       "Encourager la coopération scientifique et le partage de connaissances entre chercheurs et praticiens de la Tunisie, du Maghreb, de la Méditerranée, d'Afrique et d'Europe.",
-      "Développer des recommandations pratiques pour les décideurs politiques, les organisations, les entreprises et les autorités locales."
+      "Développer des recommandations pratiques pour les décideurs politiques les organisations, les entreprises et les autorités locales."
     ]
   },
   "axes": {
     "titre": "Axes thématiques",
-    "intro": "Le colloque accueille des contributions théoriques et empiriques, des recherches quantitatives et qualitatives, des études comparatives, des approches interdisciplinaires, des études de cas et des recherches orientées vers les politiques.",
+    "intro": "",
     "liste": [
       {
         "code": "01",
@@ -112,7 +111,7 @@ export const conference = {
           "Engagement des employés et pratiques durables sur le lieu de travail.",
           "Responsabilité sociale des entreprises et performance environnementale.",
           "Résilience organisationnelle et gestion des risques climatiques.",
-          "Stratégies d'affaires durables et performance.",
+          "Stratégies d’affaires durables et performance.",
           "Gestion du changement dans la transition écologique."
         ]
       },
@@ -158,7 +157,7 @@ export const conference = {
           "Start-ups climatiques et innovation verte.",
           "Création de valeur durable et production responsable.",
           "Écologie industrielle et efficacité des ressources.",
-          "Chaînes d'approvisionnement et logistiques durables.",
+          "Chaînes d'approvisionnement et logistique durables.",
           "Résilience des entreprises et transformation écologique.",
           "Approches régénératives du développement économique."
         ]
@@ -238,14 +237,13 @@ export const conference = {
   },
   "soumission": {
     "titre": "Soumission",
-    "intro": "La conférence accueille :",
+    "intro": "Le colloque accueille :",
     "types": [
-      "Des articles théoriques et conceptuels.",
-      "Des recherches empiriques quantitatives et qualitatives.",
-      "Des recherches à méthodes mixtes",
-      "Des études comparatives et interdisciplinaires.",
-      "Des études de cas et des recherches de terrain.",
-      "Des recherches orientées vers les politiques et des contributions pratiques."
+      "des articles théoriques et conceptuels.",
+      "des recherches empiriques quantitatives et qualitatives.",
+      "des recherches à méthodes mixtes",
+      "des études comparatives et interdisciplinaires.",
+      "des études de cas et des recherches de terrain."
     ],
     "resumeElements": "Les résumés doivent contenir les éléments suivants : La problématique, le cadre théorique, la méthodologie et les principaux résultats (attendus).",
     "format": "Le format de soumission des résumés doit respecter les instructions suivantes : 250 mots maximum, Times New Roman 12, interligne simple.",
@@ -278,29 +276,33 @@ export const conference = {
     ],
     "notes": [
       "* Chambre double, supplément single 150 DT (30 EUR)",
-      "Sans les documents de la conférence"
+      "** Sans les documents de la conférence"
+    ],
+    "colonnes": [
+      "Frais pour résidents tunisiens (en DT)",
+      "Frais pour non-résidents (en EUR)"
     ]
   },
   "publication": {
     "titre": "Publication des actes",
-    "texte": "À la suite d'une évaluation scientifique supplémentaire, certains articles sélectionnés pourront être envisagés pour une publication dans des actes de conférence avec ISBN, un ouvrage scientifique édité ou des numéros spéciaux de revues partenaires. Toute soumission à une revue restera soumise à la politique éditoriale de celle-ci et à une évaluation par les pairs indépendante. L'acceptation pour la présentation ne garantit pas la publication. Les supports de publication confirmés seront annoncés sur le site web de la conférence.",
+    "texte": "À la suite d’une évaluation scientifique supplémentaire, certains articles sélectionnés pourront être envisagés pour une publication dans des actes de conférence avec ISBN, un ouvrage scientifique édité ou des numéros spéciaux de revues partenaires. Toute soumission à une revue restera soumise à la politique éditoriale de celle-ci et à une évaluation par les pairs indépendante. L’acceptation pour la présentation ne garantit pas la publication. Les supports de publication confirmés seront annoncés sur le site web de la conférence.",
     "revues": [
-      "Discover Sustainability (Springer Nature)",
+      "Discover Sustainability",
       "Fintech and Digital Accounting Review",
       "Sustainbility",
       "Frontiers in Climate"
-    ]
+    ],
+    "intro": "Une sélection des papiers sera publiée dans :"
   },
   "invites": {
     "honneur": [
       {
         "role": "INVITÉS D'HONNEUR",
         "photo": "/guests/01_Abdelfateh_Gorbel.png",
-        "nom": "Pr. Abdelfateh Gorbel",
+        "nom": "Pr. Abdelfettah Ghorbel",
         "lignes": [
-          "Doyen honorifique",
-          "Ancien directeur général",
-          "du technopôle de Sfax"
+          "Doyen Honoraire",
+          "Ancien Directeur Général du Technopôle de Sfax"
         ]
       },
       {
@@ -309,7 +311,7 @@ export const conference = {
         "nom": "Pr. Abderrazak Zouari",
         "lignes": [
           "Économiste,",
-          "Ancien Ministre du Développement Régional"
+          "Ancien Ministre Tunisien du Développement Régional"
         ]
       }
     ],
@@ -318,32 +320,31 @@ export const conference = {
         "role": "KEYNOTE SPEAKERS",
         "photo": "/guests/03_Khalid_Kissawni.png",
         "nom": "Pr. Khalid KISSAWNI",
-        "titre": "Directeur du Centre pour l'Énergie durable et le Développement économique, Université des Sciences et Technologies du Golfe, Koweit"
+        "titre": "Directeur du Centre pour l'Énergie Durable et le Développement Économique, Université des Sciences et Technologies du Golfe, Koweït"
       },
       {
         "role": "KEYNOTE SPEAKERS",
         "photo": "/guests/04_Nahla_Dhib.png",
         "nom": "Dr. Nahla DHIB",
-        "titre": "PDG d'ASIS Ltd Londres, Stratège, Structuration et Conseillère en partenariats d'investissement, orientation Sukuk"
+        "titre": "PDG d'ASIS Ltd, Londres (Royaume-Uni) Conseiller stratégique principal auprès de hauts dirigeants et d'experts, FGET-UNCDF"
       },
       {
         "role": "KEYNOTE SPEAKERS",
         "photo": "/guests/05_Rim_Hachana.png",
         "nom": "Pr. Rim HACHANA",
-        "titre": "Professeur à l'ESDES Lyon Business School, Membre du Département Stratégie, Entrepreneuriat & Commerce International"
+        "titre": "Professeur à l'ESDES Lyon Business School, Membre du Département Stratégie, Entrepreneuriat et Commerce International"
       },
       {
         "role": "KEYNOTE SPEAKERS",
         "photo": "/guests/06_Maurizio_Cellura.png",
         "nom": "Pr. Maurizio CELLURA",
-        "titre": "Professeur à l'Université de Palerme (UniPa), Directeur du Centre pour la durabilité et la transition écologique"
+        "titre": "Professeur à l'Université de Palerme (UniPa), Directeur du Centre pour la Durabilité et la Transition Écologique"
       }
     ]
   },
   "comite_scientifique": {
     "titre": "Comité scientifique",
     "membres": [
-      "ABAOUB Nadia (ESCM, Université de la Manouba)",
       "ABDENNOUR Faouzi (FSEGN, Université de Carthage)",
       "AFFES Habib (FSEGS, Université de Sfax)",
       "AMARA Tijani (ISAEG, Université de Gafsa)",
@@ -379,30 +380,13 @@ export const conference = {
       "EL WERIEMMI Malek (ISGG, Université de Gabès)",
       "FERRANTE Mauro (Université de Palerme, Italie)",
       "FTITI Zied (EDC Paris Business School)",
-      "FREY-KNOLL Miriam (Hof University - Allemagne)",
+      "FREY-KNOLL Miriam (Hof University – Allemagne)",
       "GABSI Foued (FSEGS, Université de Sfax)",
       "GHORBEL Abdelfattah (FSEGS, Université de Sfax)",
       "GHRAIRI Abdelmonem (IHEC, Université de Carthage)",
       "GIOACCHINO Fazio (université de Palerme, Italie)",
       "GLACHANT Jean Michel (Association Internationale de l'Économie Énergétique)",
-      "MAGGIO Giuseppe (Université de Palerme, Italie)",
-      "MAMADOU Asngar (Université de N'Djamena, Tchad)",
-      "MEDABESH Ali Mohammed (Université de Jīzān, Arabie Saoudite)",
-      "MIGDADI Hazem (Collège de gestion et de technologie d'Oman)",
-      "MOUSSA Zakaria (IAE Économie et Gestion, Université de Nantes, France)",
-      "MZALI Hassen (IHEC, Université de Carthage)",
-      "NASRI Wadie (ISGG, Université de Gabès)",
-      "OBEID Hassan (Paris School of Business, France)",
-      "RAGNY Ludovic (Université de Côte d'Azur, France)",
-      "RIAHI Rabeb (ISGG, Université de Gabès)",
-      "PLENK Valentin (Université de HOF, Allemagne)",
-      "ROMANO Nicola (Université des Études de Palerme, Italie)",
-      "SAFA Alain (Université Côte d'Azur, France)",
-      "SEMAOUNE Khalissa (Université d'Oran, Algérie)",
-      "SGHAIER Mongi (IRAM, Université de Gabès)",
-      "SMIDA Mounir (FSEGS, Université de Sousse)",
-      "ZOUARI Abderrazak (Economiste, Ex Ministre)",
-      "HACHANA Rim (ESDES Lyon Business School, UC Lyon)",
+      "HACHANA Rim (ESDES Lyon Business School, Université Catholique de Lyon )",
       "HADHEK Zouhaier (ISGG, Université de Gabès)",
       "HAFOUDHI Houda (ISGG, Université de Gabès)",
       "HAMDI Haykel (FSEGT, Université de Tunis El Manar)",
@@ -422,7 +406,24 @@ export const conference = {
       "MAHFOUDH Slim (ISAAS, Université de Sfax)",
       "MAHDHI Naceur (ISGG, Université de Gabès)",
       "MALIKI Samir (Université de Western Bretagne, Brest, France)",
-      "MAKTOUF Samir (FSEGT, Université de Tunis El Manar)"
+      "MAKTOUF Samir (FSEGT, Université de Tunis El Manar)",
+      "MAGGIO Giuseppe (Université de Palerme, Italie)",
+      "MAMADOU Asngar (Université de N'Djamena, Tchad)",
+      "MEDABESH Ali Mohammed (Université de Jīzān, Arabie Saoudite)",
+      "MIGDADI Hazem (Collège de gestion et de technologie d'Oman)",
+      "MOUSSA Zakaria (IAE Économie et Gestion, Université de Nantes, France)",
+      "MZALI Hassen (IHEC, Université de Carthage)",
+      "NASRI Wadie (ISGG, Université de Gabès)",
+      "OBEID Hassan (Paris School of Business, France)",
+      "RAGNY Ludovic (Université de Côte d'Azur, France)",
+      "RIAHI Rabeb (ISGG, Université de Gabès)",
+      "PLENK Valentin (Université de HOF, Allemagne)",
+      "ROMANA Nicola (Université des Études de Palerme, Italie)",
+      "SAFA Alain (Université Côte d'Azur, France)",
+      "SEMAOUNE Khalissa (Université d’Oran, Algérie)",
+      "SGHAIER Mongi (IRAM, Université de Gabès)",
+      "SMIDA Mounir (FSEGS, Université de Sousse)",
+      "ZOUARI Abderrazak (Economiste, Ancien Ministre)"
     ]
   },
   "comite_organisation": {
@@ -431,7 +432,7 @@ export const conference = {
       "BEN ALI Anis",
       "BOUBAKER Ahlem",
       "BOUGUILA Sihem",
-      "Elmouaddeb Anes",
+      "ELMOUADDEB Anes",
       "GHAIBI Nadia",
       "HAFSA Sarra",
       "HAMIDA Arafet",
@@ -447,8 +448,8 @@ export const conference = {
   "informations": {
     "titre": "Informations",
     "texte": "Toutes les nouvelles et les mises à jour des informations du colloque seront annoncées via :",
-    "facebook": "La page Facebook: Unité de recherche « Economie Entreprise Environnement (3E) », ISG Gabès",
-    "siteWeb": "Le site du colloque: https://colloque3e2027.vercel.app",
+    "facebook": "La page Facebook : Unité de recherche « Economie Entreprise Environnement (3E) », ISG Gabès",
+    "siteWeb": "Le site du colloque : https://colloque3e2027.vercel.app",
     "contactTitre": "Contact",
     "contactEmail": "Colloque3eisggtn@gmail.com"
   }

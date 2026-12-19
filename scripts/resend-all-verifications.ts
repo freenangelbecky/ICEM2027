@@ -124,7 +124,7 @@ async function resendAllVerifications() {
               </div>
               <div style="background: #f9fafb; padding: 20px; text-align: center; border-top: 1px solid #e5e7eb;">
                 <p style="font-size: 13px; color: #6b7280; margin: 0;">
-                  ICEM 2027 – 9-11 avril 2027, Djerba
+                  ICEM 2027 – 16, 17, 18 avril 2027, Djerba
                 </p>
               </div>
             </div>

@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
     console.log("[Register] Token créé:", confirmationToken.slice(0, 10) + "...")
 
     // ✅ URL de confirmation pointe vers /auth/confirm-email
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin
     const confirmUrl = `${siteUrl}/auth/confirm-email?token=${confirmationToken}`
 
     // Envoyer email de confirmation
@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
                 </p>
                 
                 <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
-                  Merci pour votre inscription au <strong>ICEM 2027 – 4e Conférence Internationale en Économie et Gestion</strong> qui se tiendra à Djerba du 9 au 11 avril 2027.
+                  Merci pour votre inscription au <strong>ICEM 2027 – 4ème édition du Colloque International en Économie et Gestion</strong> qui se tiendra à Djerba du 9 au 11 avril 2027.
                 </p>
                 
                 <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
@@ -172,12 +172,12 @@ export async function POST(request: NextRequest) {
               <!-- Footer -->
               <div style="background: #f9fafb; padding: 30px; text-align: center; border-top: 1px solid #e5e7eb;">
                 <p style="margin: 0 0 10px 0; font-size: 14px; color: #6b7280;">
-                  <strong>ICEM 2027 – 4e Conférence Internationale en Économie et Gestion</strong><br>
-                  9-11 avril 2027, Djerba, Tunisie
+                  <strong>ICEM 2027 – 4ème édition du Colloque International en Économie et Gestion</strong><br>
+                  16, 17, 18 avril 2027, Djerba, Tunisie
                 </p>
                 <p style="margin: 10px 0 0 0; font-size: 13px; color: #9ca3af;">
                   Unité de Recherche 3E – Économie, Entreprise et Environnement<br>
-                  <a href="mailto:3e.isgg@gmail.com" style="color: #2563eb; text-decoration: none;">3e.isgg@gmail.com</a>
+                  <a href="mailto:Colloque3eisgg@gmail.com" style="color: #2563eb; text-decoration: none;">Colloque3eisgg@gmail.com</a>
                 </p>
               </div>
             </div>

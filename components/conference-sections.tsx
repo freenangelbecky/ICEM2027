@@ -224,7 +224,7 @@ export function AppelCard({
         </Collapsible>
 
         <Collapsible id="axes" title={c.axes.titre}>
-          <Para>{c.axes.intro}</Para>
+          {c.axes.intro && <Para>{c.axes.intro}</Para>}
           {c.axes.liste.map((axe, i) => (
             <div key={i} className="mb-5">
               <h5 className="mb-2 font-bold text-brand-900">
@@ -281,8 +281,8 @@ export function AppelCard({
               <thead>
                 <tr className="bg-brand-50 text-brand-900">
                   <th className="border border-brand-100 px-3 py-2">Catégorie</th>
-                  <th className="border border-brand-100 px-3 py-2">Frais pour résidents tunisiens (DT)</th>
-                  <th className="border border-brand-100 px-3 py-2">Frais pour non-résidents (EUR)</th>
+                  <th className="border border-brand-100 px-3 py-2">{c.frais_participation.colonnes[0]}</th>
+                  <th className="border border-brand-100 px-3 py-2">{c.frais_participation.colonnes[1]}</th>
                 </tr>
               </thead>
               <tbody>
@@ -301,7 +301,7 @@ export function AppelCard({
 
         <Collapsible title={c.publication.titre}>
           <Para>{c.publication.texte}</Para>
-          <SubTitle>Revues partenaires</SubTitle>
+          <Para>{c.publication.intro}</Para>
           <Bullets items={c.publication.revues} />
         </Collapsible>
 

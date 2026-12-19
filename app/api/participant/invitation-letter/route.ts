@@ -184,8 +184,8 @@ export async function GET(request: NextRequest) {
         align: "center",
       })
       .fontSize(11)
-      .text("4e Conférence Internationale en Économie et Gestion", { align: "center" })
-      .text("9-10-11 avril 2027 - Djerba, Tunisie", { align: "center" })
+      .text("4ème édition du Colloque International en Économie et Gestion", { align: "center" })
+      .text("16-17-18 avril 2027 - Djerba, Tunisie", { align: "center" })
       .moveDown(0.5)
       .fontSize(10)
       .fillColor("#6b7280")
@@ -256,7 +256,7 @@ export async function GET(request: NextRequest) {
       .font("Regular")
       .text(" qui se tiendra les ", justifiedText({ continued: true }))
       .font("Bold")
-      .text("9, 10 et 11 avril 2027 à Djerba, Tunisie.")
+      .text("16, 17 et 18 avril 2027 à Djerba, Tunisie.")
       .moveDown(0.5);
 
     // Corps de la lettre - Paragraphe 2
@@ -367,7 +367,7 @@ export async function GET(request: NextRequest) {
         { align: "center", width: doc.page.width - 40 }
       )
       .text(
-        "Email : 3e.isgg@gmail.com | Site : https://colloque3e2026.vercel.app",
+        "Email : Colloque3eisgg@gmail.com | Site : https://colloque3e2027.vercel.app",
         20,
         doc.page.height - 50,
         { align: "center", width: doc.page.width - 40 }

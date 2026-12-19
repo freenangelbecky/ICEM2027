@@ -177,7 +177,7 @@ export async function POST(request: NextRequest) {
 
             <p style="color: #9ca3af; font-size: 14px;">
               Cet email confirme la réception automatique de votre article complet.<br>
-              Merci pour votre participation au ICEM 2027 – 4e Conférence Internationale en Économie et Gestion.
+              Merci pour votre participation au ICEM 2027 – 4ème édition du Colloque International en Économie et Gestion.
             </p>
 <div style="text-align: center; margin-top: 30px;">
               <a href="${process.env.NEXT_PUBLIC_SITE_URL}" 

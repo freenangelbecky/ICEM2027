@@ -183,7 +183,7 @@ export async function GET(request: NextRequest) {
         align: "center",
       })
       .fontSize(11)
-      .text("April 9-10-11, 2027 - Djerba, Tunisia", { align: "center" })
+      .text("April 16-17-18, 2027 - Djerba, Tunisia", { align: "center" })
       .moveDown(0.5)
       .fontSize(10)
       .fillColor("#6b7280")
@@ -254,7 +254,7 @@ export async function GET(request: NextRequest) {
       .font("Regular")
       .text(" which will take place on ", justifiedText({ continued: true }))
       .font("Bold")
-      .text("April 9, 10 and 11, 2027, in Djerba, Tunisia.")
+      .text("April 16, 17 and 18, 2027, in Djerba, Tunisia.")
       .moveDown(0.5);
 
     
@@ -369,7 +369,7 @@ export async function GET(request: NextRequest) {
         { align: "center", width: doc.page.width - 40 }
       )
       .text(
-        "Email : 3e.isgg@gmail.com | Site : https://colloque3e2026.vercel.app",
+        "Email : Colloque3eisgg@gmail.com | Site : https://colloque3e2027.vercel.app",
         20,
         doc.page.height - 50,
         { align: "center", width: doc.page.width - 40 }

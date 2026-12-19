@@ -65,8 +65,8 @@ export function HeroSection({ compact = false }: HeroSectionProps) {
                 {c.theme}
               </h2>
               {!compact && (
-                <p className="mt-4 max-w-xl text-base text-slate-600 sm:text-lg">
-                  {c.tagline}
+                <p className="mt-4 max-w-xl text-base text-slate-600 sm:text-lg first-letter:uppercase">
+                  {c.organisePar} {c.organisateurs[0]}, {c.organisateurs[1]}
                 </p>
               )}
             </div>
