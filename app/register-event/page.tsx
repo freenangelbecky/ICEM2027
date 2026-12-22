@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation"
 import { Navbar } from "@/components/navbar"
 import AuthGuard from "@/components/authguard"
 import { PaymentModal } from "@/components/payment-modal"
+import { useI18n } from "@/lib/i18n"
 
 type TypeKey = "Enseignant-Chercheur" | "Doctorant" | "Professionnel"
 
@@ -50,6 +51,7 @@ const supplementChambreSingle = {
 }
 
 export default function RegisterEventPage() {
+  const { t, c } = useI18n()
   const [typeParticipation, setTypeParticipation] = useState<TypeKey | "">("")
   const [isResident, setIsResident] = useState<"resident" | "nonResident">("resident")
   const [hasAccompanists, setHasAccompanists] = useState(false)
@@ -99,7 +101,7 @@ export default function RegisterEventPage() {
       }
     } catch (error) {
       console.error("Erreur:", error)
-      setError("Erreur de vérification d'accès")
+      setError(t("Erreur de vérification d'accès"))
     } finally {
       setCheckingAccess(false)
     }
@@ -138,7 +140,7 @@ export default function RegisterEventPage() {
     setError("")
 
     if (!typeParticipation) {
-      setError("Veuillez sélectionner un type de participation")
+      setError(t("Veuillez sélectionner un type de participation"))
       setLoading(false)
       return
     }
@@ -149,7 +151,7 @@ export default function RegisterEventPage() {
     const effectiveNumAccompanistsE = roomType === "single" ? 0 : numAccompanistsE
 
     if (effectiveHasAccompanists && effectiveNumAccompanistsA === 0 && effectiveNumAccompanistsE === 0) {
-      setError("Veuillez spécifier le nombre d'accompagnants")
+      setError(t("Veuillez spécifier le nombre d'accompagnants"))
       setLoading(false)
       return
     }
@@ -182,12 +184,12 @@ export default function RegisterEventPage() {
         setRegistrationId(registrationId)
         setShowPaymentModal(true)
       } else {
-        setError(data.message || "Erreur lors de l'inscription")
+        setError(t(data.message || "Erreur lors de l'inscription"))
         setLoading(false)
       }
     } catch (err) {
       console.error("Erreur:", err)
-      setError("Erreur de connexion au serveur")
+      setError(t("Erreur de connexion au serveur"))
       setLoading(false)
     }
   }
@@ -197,7 +199,7 @@ export default function RegisterEventPage() {
       <div className="min-h-screen bg-mist py-8 px-4 flex items-center justify-center">
         <div className="text-center">
           <Loader className="h-8 w-8 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Vérification de votre accès...</p>
+          <p className="text-gray-600">{t("Vérification de votre accès...")}</p>
         </div>
       </div>
     )
@@ -212,7 +214,8 @@ export default function RegisterEventPage() {
           className="flex-1"
           onClick={() => setIsResident("resident")}
         >
-          Résident tunisien (DT)
+          
+          {t("Résident tunisien (DT)")}
         </Button>
         <Button
           type="button"
@@ -220,11 +223,12 @@ export default function RegisterEventPage() {
           className="flex-1"
           onClick={() => setIsResident("nonResident")}
         >
-          Non-résident (€)
+          
+          {t("Non-résident (€)")}
         </Button>
       </div>
 
-      <h3 className="font-semibold">Type de participation</h3>
+      <h3 className="font-semibold">{t("Type de participation")}</h3>
       <div className="grid gap-4">
         {Object.entries(tarifs).map(([key, tarif]) => {
           const typedKey = key as TypeKey
@@ -240,7 +244,7 @@ export default function RegisterEventPage() {
             >
               <div className="flex justify-between items-center">
                 <div>
-                  <h4 className="font-medium">{tarif.description}</h4>
+                  <h4 className="font-medium">{t(tarif.description)}</h4>
                 </div>
                 <Badge variant="outline" className="text-lg font-semibold">
                   {isResident === "resident" ? `${price} DT` : `${price} €`}
@@ -252,7 +256,7 @@ export default function RegisterEventPage() {
       </div>
 
       <div className="border-t pt-4 mt-6">
-        <h3 className="font-semibold mb-3">Chambre</h3>
+        <h3 className="font-semibold mb-3">{t("Chambre")}</h3>
         <div className="flex flex-col sm:flex-row gap-2">
           <Button
             type="button"
@@ -260,7 +264,8 @@ export default function RegisterEventPage() {
             className="flex-1"
             onClick={() => setRoomType("double")}
           >
-            Chambre double (partagée avec un(e) autre participant(e))
+            
+            {t("Chambre double (partagée avec un(e) autre participant(e))")}
           </Button>
           <Button
             type="button"
@@ -273,7 +278,8 @@ export default function RegisterEventPage() {
               setRoomType("single")
             }}
           >
-            Chambre single (+
+            
+            {t("Chambre single (+")}
             {isResident === "resident"
               ? `${supplementChambreSingle.prixResident} DT`
               : `${supplementChambreSingle.prixNonResident} €`}
@@ -283,7 +289,7 @@ export default function RegisterEventPage() {
       </div>
 
       <div className="border-t pt-4 mt-6">
-        <h3 className="font-semibold mb-3">Accompagnants</h3>
+        <h3 className="font-semibold mb-3">{t("Accompagnants")}</h3>
         <div className="flex flex-col gap-4">
           <label className="flex items-center gap-2 cursor-pointer">
             <input
@@ -299,31 +305,32 @@ export default function RegisterEventPage() {
               }}
               className="w-4 h-4 rounded"
             />
-            <span className="text-sm">Seriez-vous accompagné? (Cochez la case si oui)</span>
+            <span className="text-sm">{t("Seriez-vous accompagné? (Cochez la case si oui)")}</span>
           </label>
 
           {roomType === "single" && (
             <div className="p-3 bg-amber-50 border border-amber-200 rounded text-sm">
-              <p className="text-amber-800 font-medium mb-1">ℹ️ Information :</p>
-              <p className="text-amber-700">En chambre single, les accompagnants ne sont pas autorisés.</p>
+              <p className="text-amber-800 font-medium mb-1">{t("ℹ️ Information :")}</p>
+              <p className="text-amber-700">{t("En chambre single, les accompagnants ne sont pas autorisés.")}</p>
             </div>
           )}
 
           {hasAccompanists && (
             <div className="bg-gray-50 p-4 rounded-lg space-y-4">
               <div className="p-3 bg-white rounded border-l-4 border-brand-500">
-                <p className="text-sm font-medium text-gray-800 mb-1">Tarif par accompagnant:</p>
+                <p className="text-sm font-medium text-gray-800 mb-1">{t("Tarif par accompagnant:")}</p>
                 <p className="text-lg font-bold text-brand-600">
                   {isResident === "resident"
                     ? `${tarifAccompagnateur.prixResident} DT`
                     : `${tarifAccompagnateur.prixNonResident} €`}
                 </p>
-                <p className="mt-1 text-xs text-gray-600">Sans les documents de la conférence</p>
+                <p className="mt-1 text-xs text-gray-600">{t("Sans les documents de la conférence")}</p>
               </div>
 
               <div className="flex flex-col gap-2 p-3 bg-white rounded border">
                 <label htmlFor="accompagnistsAdult" className="text-sm font-medium text-gray-700">
-                  Nombre d'accompagnants adultes:
+                  
+                  {t("Nombre d'accompagnants adultes:")}
                 </label>
                 <select
                   id="accompagnistsAdult"
@@ -342,7 +349,8 @@ export default function RegisterEventPage() {
 
               <div className="flex flex-col gap-2 p-3 bg-white rounded border">
                 <label htmlFor="accompagnistsEnfant" className="text-sm font-medium text-gray-700">
-                  Nombre d'accompagnants enfants (moins de 12 ans):
+                  
+                  {t("Nombre d'accompagnants enfants (moins de 12 ans):")}
                 </label>
                 <select
                   id="accompagnistsEnfant"
@@ -360,9 +368,10 @@ export default function RegisterEventPage() {
               </div>
 
               <div className="p-3 bg-amber-50 border border-amber-200 rounded text-sm">
-                <p className="text-amber-800 font-medium mb-1">💡 Réduction enfants :</p>
+                <p className="text-amber-800 font-medium mb-1">{t("💡 Réduction enfants :")}</p>
                 <p className="text-amber-700">
-                  Les enfants de moins de 12 ans bénéficient d'une réduction de 50% sur le tarif adulte.
+                  
+                  {t("Les enfants de moins de 12 ans bénéficient d'une réduction de 50% sur le tarif adulte.")}
                 </p>
               </div>
             </div>
@@ -382,13 +391,14 @@ export default function RegisterEventPage() {
         <div className="container mx-auto max-w-2xl">
           <Card>
             <CardHeader>
-              <CardTitle className="text-2xl">Inscription au Colloque</CardTitle>
+              <CardTitle className="text-2xl">{t("Inscription au Colloque")}</CardTitle>
             </CardHeader>
             <CardContent>
               <Alert className="border-red-200 bg-red-50 mb-6">
                 <AlertCircle className="h-4 w-4 text-red-600" />
                 <AlertDescription className="text-red-800">
-                  Votre inscription précédente a été rejetée. Vous pouvez réessayer de nouveau.
+                  
+                  {t("Votre inscription précédente a été rejetée. Vous pouvez réessayer de nouveau.")}
                 </AlertDescription>
               </Alert>
               <form onSubmit={handleSubmit} className="space-y-6">
@@ -402,7 +412,7 @@ export default function RegisterEventPage() {
 
                 <div className="border-t pt-6">
                   <div className="flex justify-between items-center mb-4">
-                    <span className="text-lg font-semibold">Total à payer:</span>
+                    <span className="text-lg font-semibold">{t("Total à payer:")}</span>
                     <span className="text-2xl font-bold text-brand-600">{totalLabel}</span>
                   </div>
 
@@ -410,10 +420,11 @@ export default function RegisterEventPage() {
                     {loading ? (
                       <>
                         <Loader className="h-4 w-4 mr-2 animate-spin" />
-                        Traitement...
+                        
+                        {t("Traitement...")}
                       </>
                     ) : (
-                      "Continuer vers le paiement"
+                      t("Continuer vers le paiement")
                     )}
                   </Button>
                 </div>
@@ -446,7 +457,7 @@ export default function RegisterEventPage() {
             <div className="lg:col-span-2">
               <Card>
                 <CardHeader>
-                  <CardTitle>Détails de l'inscription</CardTitle>
+                  <CardTitle>{t("Détails de l'inscription")}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleSubmit} className="space-y-6">
@@ -460,7 +471,7 @@ export default function RegisterEventPage() {
 
                     <div className="border-t pt-6">
                       <div className="flex justify-between items-center mb-4">
-                        <span className="text-lg font-semibold">Total à payer:</span>
+                        <span className="text-lg font-semibold">{t("Total à payer:")}</span>
                         <span className="text-2xl font-bold text-brand-600">{totalLabel}</span>
                       </div>
 
@@ -468,10 +479,11 @@ export default function RegisterEventPage() {
                         {loading ? (
                           <>
                             <Loader className="h-4 w-4 mr-2 animate-spin" />
-                            Traitement...
+                            
+                            {t("Traitement...")}
                           </>
                         ) : (
-                          "Continuer vers le paiement"
+                          t("Continuer vers le paiement")
                         )}
                       </Button>
                     </div>
@@ -485,17 +497,18 @@ export default function RegisterEventPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Calendar className="h-5 w-5" />
-                    Informations
+                    
+                    {t("Informations")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <h4 className="font-semibold">Dates</h4>
-                    <p className="text-gray-600">16, 17, 18 AVRIL 2027</p>
+                    <h4 className="font-semibold">{t("Dates")}</h4>
+                    <p className="text-gray-600">{c.dates}</p>
                   </div>
                   <div>
-                    <h4 className="font-semibold">Lieu</h4>
-                    <p className="text-gray-600">Djerba, TUNISIE</p>
+                    <h4 className="font-semibold">{t("Lieu")}</h4>
+                    <p className="text-gray-600">{c.lieuVille}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -504,19 +517,20 @@ export default function RegisterEventPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <CreditCard className="h-5 w-5" />
-                    Processus
+                    
+                    {t("Processus")}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="text-sm space-y-2">
                     <p>
-                      ✓ <strong>Étape 1:</strong> Choisir le type de participation
+                      ✓ <strong>{t("Étape 1:")}</strong> {" "}{t("Choisir le type de participation")}
                     </p>
                     <p>
-                      → <strong>Étape 2:</strong> Uploader la preuve du paiement
+                      → <strong>{t("Étape 2:")}</strong> {" "}{t("Uploader la preuve du paiement")}
                     </p>
                     <p>
-                      → <strong>Étape 3:</strong> Validation par l'admin
+                      → <strong>{t("Étape 3:")}</strong> {" "}{t("Validation par l'admin")}
                     </p>
                   </div>
                 </CardContent>

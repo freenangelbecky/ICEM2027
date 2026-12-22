@@ -13,8 +13,10 @@ import Link from "next/link"
 import { Navbar } from "@/components/navbar"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import AuthGuard from "@/components/authguard";
+import { useI18n } from "@/lib/i18n"
 
 export default function EditProfilePage() {
+  const { t } = useI18n()
   const [user, setUser] = useState<any>(null)
   const [formData, setFormData] = useState({
     nom: "",
@@ -66,7 +68,7 @@ export default function EditProfilePage() {
     try {
       const token = localStorage.getItem("token")
       if (!token) {
-        setError("Session expirée. Veuillez vous reconnecter.")
+        setError(t("Session expirée. Veuillez vous reconnecter."))
         router.push("/auth/login")
         return
       }
@@ -92,11 +94,11 @@ export default function EditProfilePage() {
           router.push("/participant/dashboard")
         }, 2000)
       } else {
-        setError(data.message || "Erreur lors de la mise à jour du profil")
+        setError(t(data.message || "Erreur lors de la mise à jour du profil"))
       }
     } catch (err) {
       console.error("Erreur:", err)
-      setError("Erreur de connexion au serveur: " + String(err))
+      setError(t("Erreur de connexion au serveur") + ": " + String(err))
     } finally {
       setLoading(false)
     }
@@ -111,8 +113,8 @@ export default function EditProfilePage() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-2xl">Modifier mon profil</CardTitle>
-              <CardDescription>Mettez à jour vos informations personnelles</CardDescription>
+              <CardTitle className="text-2xl">{t("Modifier mon profil")}</CardTitle>
+              <CardDescription>{t("Mettez à jour vos informations personnelles")}</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
@@ -125,14 +127,15 @@ export default function EditProfilePage() {
                 {success && (
                   <Alert className="border-green-200 bg-green-50">
                     <AlertDescription className="text-green-800">
-                      Profil mis à jour avec succès ! Redirection en cours...
+                      
+                      {t("Profil mis à jour avec succès ! Redirection en cours...")}
                     </AlertDescription>
                   </Alert>
                 )}
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="nom">Nom *</Label>
+                    <Label htmlFor="nom">{t("Nom *")}</Label>
                     <Input
                       id="nom"
                       value={formData.nom}
@@ -141,7 +144,7 @@ export default function EditProfilePage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="prenom">Prénom *</Label>
+                    <Label htmlFor="prenom">{t("Prénom *")}</Label>
                     <Input
                       id="prenom"
                       value={formData.prenom}
@@ -152,7 +155,7 @@ export default function EditProfilePage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email *</Label>
+                  <Label htmlFor="email">{t("Email *")}</Label>
                   <Input
                     id="email"
                     type="email"
@@ -160,11 +163,11 @@ export default function EditProfilePage() {
                     disabled
                     className="bg-gray-100 cursor-not-allowed"
                   />
-                  <p className="text-sm text-gray-600">L'email ne peut pas être modifié</p>
+                  <p className="text-sm text-gray-600">{t("L'email ne peut pas être modifié")}</p>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="institution">Institution *</Label>
+                  <Label htmlFor="institution">{t("Institution *")}</Label>
                   <Input
                     id="institution"
                     value={formData.institution}
@@ -174,25 +177,26 @@ export default function EditProfilePage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="titre">Titre/Fonction</Label>
+                  <Label htmlFor="titre">{t("Titre/Fonction")}</Label>
                   <Select value={formData.titre} onValueChange={(value) => handleChange("titre", value)}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Sélectionnez votre titre" />
+                      <SelectValue placeholder={t("Sélectionnez votre titre")} />
                     </SelectTrigger>
                     <SelectContent className="bg-white rounded-md shadow-lg">
                       <SelectItem value="Enseignant-Chercheur">
-                                            Enseignant-Chercheur
+                                            
+                                            {t("Enseignant-Chercheur")}
                                           </SelectItem>
-                                          <SelectItem value="Doctorant">Doctorant</SelectItem>
-                                          <SelectItem value="Étudiant">Étudiant</SelectItem>
-                                          <SelectItem value="Professionnel">Professionnel</SelectItem>
+                                          <SelectItem value="Doctorant">{t("Doctorant")}</SelectItem>
+                                          <SelectItem value="Étudiant">{t("Étudiant")}</SelectItem>
+                                          <SelectItem value="Professionnel">{t("Professionnel")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="telephone">Téléphone</Label>
+                    <Label htmlFor="telephone">{t("Téléphone")}</Label>
                     <Input
                       id="telephone"
                       value={formData.telephone}
@@ -203,10 +207,11 @@ export default function EditProfilePage() {
 
                 <div className="flex gap-4">
                   <Button type="submit" disabled={loading} className="flex-1">
-                    {loading ? "Mise à jour..." : "Enregistrer les modifications"}
+                    {loading ? t("Mise à jour...") : t("Enregistrer les modifications")}
                   </Button>
                   <Button type="button" variant="outline" onClick={() => router.back()}>
-                    Annuler
+                    
+                    {t("Annuler")}
                   </Button>
                 </div>
               </form>

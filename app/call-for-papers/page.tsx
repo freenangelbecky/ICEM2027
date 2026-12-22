@@ -4,8 +4,10 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/navbar";
 import { AppelCard, ImportantDatesCards } from "@/components/conference-sections";
+import { useI18n } from "@/lib/i18n"
 
 export default function CallForPapersPage() {
+  const { t } = useI18n()
   return (
     <>
       <Navbar role="participant" />
@@ -28,7 +30,8 @@ export default function CallForPapersPage() {
 
           <Link href="/submit-abstract">
             <Button size="lg" className="w-full">
-              Soumettre mon résumé
+              
+              {t("Soumettre mon résumé")}
             </Button>
           </Link>
         </div>

@@ -3,6 +3,10 @@ import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import { Public_Sans } from 'next/font/google'
 import React from 'react'
+import { cookies, headers } from 'next/headers'
+import { LanguageProvider } from '@/lib/i18n'
+import { DEFAULT_LANG, LANG_COOKIE, langFromAcceptLanguage, normalizeLang, type Lang } from '@/lib/i18n/config'
+import { getConference } from '@/lib/conference-content'
 import "leaflet/dist/leaflet.css";
 
 const display = localFont({
@@ -18,19 +22,30 @@ const body = Public_Sans({
   display: 'swap',
 })
 
-export const metadata: Metadata = {
-  title:
-    'ICEM 2027 — 4ème EDITION — Colloque International en Économie et Gestion — CHANGEMENT CLIMATIQUE ET MODÈLES DURABLES',
-  description:
-    'ICEM 2027, 4ème EDITION, Colloque International en Économie et Gestion, 16, 17, 18 AVRIL 2027, Djerba, TUNISIE. CHANGEMENT CLIMATIQUE ET MODÈLES DURABLES.',
+// Langue : cookie « lang » (choix de l'utilisateur), sinon langue du navigateur, sinon français
+function currentLang(): Lang {
+  return (
+    normalizeLang(cookies().get(LANG_COOKIE)?.value) ??
+    langFromAcceptLanguage(headers().get('accept-language')) ??
+    DEFAULT_LANG
+  )
+}
+
+export function generateMetadata(): Metadata {
+  const c = getConference(currentLang())
+  return {
+    title: `${c.shortName} — ${c.edition} — ${c.title} — ${c.theme}`,
+    description: `${c.shortName}, ${c.edition}, ${c.title}, ${c.dates}, ${c.lieuVille}. ${c.theme}.`,
+  }
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = currentLang()
   return (
-    <html lang="fr">
+    <html lang={lang}>
       <head />
       <body className={`${display.variable} ${body.variable} font-sans antialiased`}>
-        {children}
+        <LanguageProvider initialLang={lang}>{children}</LanguageProvider>
       </body>
     </html>
   )

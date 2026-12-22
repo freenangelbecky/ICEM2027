@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Upload, FileCheck, AlertCircle, CheckCircle, Info, X } from "lucide-react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useRouter } from "next/navigation"
+import { useI18n } from "@/lib/i18n"
 
 interface PaymentModalProps {
   isOpen: boolean
@@ -23,6 +24,7 @@ export function PaymentModal({
   onClose,
   onSuccess,
 }: PaymentModalProps) {
+  const { t } = useI18n()
   const [file, setFile] = useState<File | null>(null)
   const [typePreuve, setTypePreuve] = useState<"bon_commande" | "recu_virement" | "especes" | "">("")
   const [loading, setLoading] = useState(false)
@@ -52,7 +54,7 @@ const router = useRouter()
       }
     } catch (error) {
       console.error("Erreur chargement inscription:", error)
-      setError("Impossible de charger les informations d'inscription")
+      setError(t("Impossible de charger les informations d'inscription"))
     }
   }
 
@@ -60,7 +62,7 @@ const router = useRouter()
     if (e.target.files) {
       const selectedFile = e.target.files[0]
       if (selectedFile.size > 10 * 1024 * 1024) {
-        setError("Le fichier ne doit pas dépasser 10 MB")
+        setError(t("Le fichier ne doit pas dépasser 10 MB"))
         return
       }
       setFile(selectedFile)
@@ -75,13 +77,13 @@ const router = useRouter()
 
     // Validation obligatoire du mode de paiement
     if (!typePreuve) {
-      setError("Veuillez sélectionner un mode de paiement")
+      setError(t("Veuillez sélectionner un mode de paiement"))
       setLoading(false)
       return
     }
 
     if (!registrationId) {
-      setError("ID d'inscription manquant")
+      setError(t("ID d'inscription manquant"))
       setLoading(false)
       return
     }
@@ -111,11 +113,11 @@ const router = useRouter()
         setSuccess(true)
         
       } else {
-        setError(data.message || "Erreur lors de la confirmation")
+        setError(t(data.message || "Erreur lors de la confirmation"))
       }
     } catch (err) {
       console.error("Erreur:", err)
-      setError("Erreur de connexion au serveur")
+      setError(t("Erreur de connexion au serveur"))
     } finally {
       setLoading(false)
     }
@@ -147,7 +149,8 @@ const router = useRouter()
         <DialogHeader className="flex flex-row items-center justify-between">
           <DialogTitle className="flex items-center gap-2">
             <Upload className="h-6 w-6" />
-            Confirmer votre paiement
+            
+            {t("Confirmer votre paiement")}
           </DialogTitle>
           {/* Le bouton X est désactivé tant que le paiement n'est pas confirmé */}
          
@@ -159,9 +162,9 @@ const router = useRouter()
             <Alert className="border-brand-200 bg-brand-50">
               <Info className="h-4 w-4 text-brand-600" />
               <AlertDescription className="text-brand-800">
-                <strong>Type de participation :</strong> {registrationInfo.type_participation}
+                <strong>{t("Type de participation :")}</strong> {registrationInfo.type_participation}
                 <br />
-                <strong>Montant :</strong> {registrationInfo.montant}
+                <strong>{t("Montant :")}</strong> {registrationInfo.montant}
               </AlertDescription>
             </Alert>
           )}
@@ -171,8 +174,8 @@ const router = useRouter()
     <Alert className="border-green-200 bg-green-50">
       <CheckCircle className="h-4 w-4 text-brand-600" />
       <AlertDescription className="text-green-800">
-        ✅ Paiement confirmé avec succès ! Votre inscription a été finalisée.
-        Veuillez attendre la validation par l'administrateur.
+        
+        {t("✅ Paiement confirmé avec succès ! Votre inscription a été finalisée. Veuillez attendre la validation par l'administrateur.")}
       </AlertDescription>
     </Alert>
 
@@ -184,7 +187,8 @@ const router = useRouter()
           router.push("/participant/dashboard") 
         }}
       >
-        Aller au tableau de bord
+        
+        {t("Aller au tableau de bord")}
       </Button>
     </div>
   </div>
@@ -199,7 +203,7 @@ const router = useRouter()
 
               {/* Type de preuve */}
               <div className="space-y-3">
-                <h3 className="font-semibold text-lg">Sélectionnez votre mode de paiement *</h3>
+                <h3 className="font-semibold text-lg">{t("Sélectionnez votre mode de paiement *")}</h3>
 
                 <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
                   <input
@@ -211,7 +215,7 @@ const router = useRouter()
                     required
                   />
                   <div className="flex-1">
-                    <span className="font-medium">Bon de commande</span>
+                    <span className="font-medium">{t("Bon de commande")}</span>
                   </div>
                 </label>
 
@@ -225,7 +229,7 @@ const router = useRouter()
                     required
                   />
                   <div className="flex-1">
-                    <span className="font-medium">Virement bancaire</span>
+                    <span className="font-medium">{t("Virement bancaire")}</span>
                   </div>
                 </label>
 
@@ -239,7 +243,7 @@ const router = useRouter()
                     required
                   />
                   <div className="flex-1">
-                    <span className="font-medium">Paiement en espèces (sur place)</span>
+                    <span className="font-medium">{t("Paiement en espèces (sur place)")}</span>
                   </div>
                 </label>
               </div>
@@ -247,15 +251,16 @@ const router = useRouter()
               {/* Upload fichier */}
               <div className="space-y-4">
                 <h3 className="font-semibold text-lg">
-                  Preuve de paiement <span className="text-sm font-normal text-gray-500">(optionnel)</span>
+                  
+                  {t("Preuve de paiement")}{" "}<span className="text-sm font-normal text-gray-500">{t("(optionnel)")}</span>
                 </h3>
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-brand-400 transition-colors">
                   <Upload className="h-12 w-12 text-gray-400 mx-auto mb-3" />
                   <label className="cursor-pointer block">
                     <span className="text-brand-600 hover:underline font-medium">
                       {file
-                        ? "✓ Fichier sélectionné - Cliquer pour changer"
-                        : "Cliquez pour sélectionner un fichier (optionnel)"}
+                        ? t("✓ Fichier sélectionné - Cliquer pour changer")
+                        : t("Cliquez pour sélectionner un fichier (optionnel)")}
                     </span>
                     <input
                       type="file"
@@ -264,18 +269,19 @@ const router = useRouter()
                       accept=".pdf,.jpg,.jpeg,.png"
                     />
                   </label>
-                  <p className="text-sm text-gray-500 mt-2">PDF, JPG, PNG (Max 10 MB)</p>
+                  <p className="text-sm text-gray-500 mt-2">{t("PDF, JPG, PNG (Max 10 MB)")}</p>
                 </div>
 
                 {file && (
                   <div className="flex items-center justify-between p-4 bg-brand-50 rounded-lg border border-brand-200">
                     <div>
                       <p className="font-medium text-brand-900">{file.name}</p>
-                      <p className="text-sm text-brand-700">{(file.size / 1024).toFixed(1)} KB</p>
+                      <p className="text-sm text-brand-700">{(file.size / 1024).toFixed(1)} {" "}{t("KB")}</p>
                     </div>
                     <Badge className="bg-brand-600">
                       <FileCheck className="h-3 w-3 mr-1" />
-                      Prêt
+                      
+                      {t("Prêt")}
                     </Badge>
                   </div>
                 )}
@@ -285,8 +291,7 @@ const router = useRouter()
                 <Alert className="border-amber-200 bg-amber-50">
                   <AlertCircle className="h-4 w-4 text-amber-600" />
                   <AlertDescription className="text-amber-800">
-                    <strong>Important :</strong> Vous devez sélectionner un mode de paiement pour continuer.
-                    Cette fenêtre ne peut pas être fermée tant que vous n'avez pas confirmé votre paiement.
+                    <strong>{t("Important :")}</strong> {" "}{t("Vous devez sélectionner un mode de paiement pour continuer. Cette fenêtre ne peut pas être fermée tant que vous n'avez pas confirmé votre paiement.")}
                   </AlertDescription>
                 </Alert>
               )}
@@ -297,7 +302,7 @@ const router = useRouter()
                   className="flex-1" 
                   disabled={loading || !typePreuve}
                 >
-                  {loading ? "Confirmation..." : "Finaliser l'inscription"}
+                  {loading ? "Confirmation..." : t("Finaliser l'inscription")}
                 </Button>
               </div>
             </form>

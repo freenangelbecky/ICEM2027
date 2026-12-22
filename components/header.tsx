@@ -4,9 +4,11 @@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import Image from "next/image"
-import { conference as c } from "@/lib/conference-content"
+import { useI18n } from "@/lib/i18n"
+import { LanguageSwitcher } from "@/components/language-switcher"
 
 export function HomeHeader() {
+  const { t, c } = useI18n()
   return (
     <header id="header" className="bg-white">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:py-4 md:flex-row md:items-center md:justify-between">
@@ -15,21 +17,21 @@ export function HomeHeader() {
           <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
             <Image
               src="/logo-univ.png"
-              alt="Logo Univ Gabès"
+              alt={t("Logo Univ Gabès")}
               width={90}
               height={45}
               className="h-10 w-auto object-contain sm:h-14"
             />
             <Image
               src="/logo-isg.jpg"
-              alt="Logo ISG Gabès"
+              alt={t("Logo ISG Gabès")}
               width={90}
               height={45}
               className="h-10 w-auto object-contain sm:h-14"
             />
             <Image
               src="/logo-3e.png"
-              alt="Logo 3E"
+              alt={t("Logo 3E")}
               width={70}
               height={70}
               className="h-10 w-auto object-contain sm:h-16"
@@ -50,22 +52,24 @@ export function HomeHeader() {
         </div>
 
         {/* Boutons */}
-        <div className="flex justify-center gap-2 sm:justify-end">
+        <div className="flex items-center justify-center gap-2 sm:justify-end">
+          
           <Button
             asChild
             data-plain
             variant="outline"
             className="border border-brand-700 bg-white text-xs text-brand-800 hover:bg-brand-50 sm:text-sm"
           >
-            <Link href="/auth/login">Connexion</Link>
+            <Link href="/auth/login">{t("Connexion")}</Link>
           </Button>
           <Button
             asChild
             data-plain
             className="bg-brand-700 text-xs text-white hover:bg-brand-800 sm:text-sm"
           >
-            <Link href="/auth/register">S&apos;inscrire</Link>
+            <Link href="/auth/register">{t("S'inscrire")}</Link>
           </Button>
+          <LanguageSwitcher />
         </div>
       </div>
 

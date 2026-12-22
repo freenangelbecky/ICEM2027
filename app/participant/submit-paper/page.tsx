@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import AuthGuard from "@/components/authguard";
+import { useI18n } from "@/lib/i18n"
 
 
 interface CoAuthor {
@@ -24,6 +25,7 @@ interface CoAuthor {
 }
 
 export default function SubmitPaperPage() {
+  const { t } = useI18n()
   const [acceptedAbstracts, setAcceptedAbstracts] = useState<any[]>([])
   const [selectedAbstract, setSelectedAbstract] = useState("")
   const [titre, setTitre] = useState("")
@@ -80,8 +82,8 @@ export default function SubmitPaperPage() {
     } catch (error) {
       console.error("Erreur:", error)
       toast({
-        title: "Erreur",
-        description: "Impossible de charger les résumés",
+        title: t("Erreur"),
+        description: t("Impossible de charger les résumés"),
         variant: "destructive",
       })
     } finally {
@@ -104,11 +106,11 @@ export default function SubmitPaperPage() {
     if (e.target.files) {
       const selectedFile = e.target.files[0]
       if (selectedFile.type !== "application/pdf") {
-        setError("Seuls les fichiers PDF sont acceptés")
+        setError(t("Seuls les fichiers PDF sont acceptés"))
         return
       }
       if (selectedFile.size > 10 * 1024 * 1024) {
-        setError("Le fichier ne doit pas dépasser 10 MB")
+        setError(t("Le fichier ne doit pas dépasser 10 MB"))
         return
       }
       setFile(selectedFile)
@@ -122,19 +124,19 @@ export default function SubmitPaperPage() {
     setError("")
 
     if (!selectedAbstract) {
-      setError("Sélectionnez un résumé accepté")
+      setError(t("Sélectionnez un résumé accepté"))
       setSubmitLoading(false)
       return
     }
 
     if (!titre.trim()) {
-      setError("Le titre est requis")
+      setError(t("Le titre est requis"))
       setSubmitLoading(false)
       return
     }
 
     if (!file) {
-      setError("Le fichier PDF est requis")
+      setError(t("Le fichier PDF est requis"))
       setSubmitLoading(false)
       return
     }
@@ -159,25 +161,25 @@ export default function SubmitPaperPage() {
 
       if (response.ok) {
         toast({
-          title: "✅ Article soumis avec succès !",
-          description: "Votre article complet a été reçu.",
+          title: t("✅ Article soumis avec succès !"),
+          description: t("Votre article complet a été reçu."),
         })
         setTimeout(() => {
           router.push("/participant/dashboard")
         }, 1000)
       } else {
-        setError(data.message || "Erreur lors de la soumission")
+        setError(t(data.message || "Erreur lors de la soumission"))
         toast({
-          title: "Erreur",
-          description: data.message || "Impossible de soumettre l'article",
+          title: t("Erreur"),
+          description: t(data.message || "Impossible de soumettre l'article"),
           variant: "destructive",
         })
       }
     } catch (error: any) {
-      setError("Erreur de connexion au serveur")
+      setError(t("Erreur de connexion au serveur"))
       toast({
-        title: "Erreur",
-        description: error.message || "Une erreur est survenue",
+        title: t("Erreur"),
+        description: t(error.message || "Une erreur est survenue"),
         variant: "destructive",
       })
     } finally {
@@ -203,20 +205,23 @@ export default function SubmitPaperPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-6 w-6" />
-                Soumettre un article complet
+                
+                {t("Soumettre un article complet")}
               </CardTitle>
-              <CardDescription>Soumettez votre article pour un résumé accepté</CardDescription>
+              <CardDescription>{t("Soumettez votre article pour un résumé accepté")}</CardDescription>
             </CardHeader>
             <CardContent>
               {acceptedAbstracts.length === 0 ? (
                 <div className="text-center py-12">
                   <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">Aucun résumé accepté</h3>
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">{t("Aucun résumé accepté")}</h3>
                   <p className="text-sm text-gray-500 mb-6">
-                    Vous devez avoir un résumé accepté pour soumettre un article
+                    
+                    {t("Vous devez avoir un résumé accepté pour soumettre un article")}
                   </p>
                   <Button onClick={() => router.push("/participant/dashboard")}>
-                    Retour à l'Accueil
+                    
+                    {t("Retour à l'Accueil")}
                   </Button>
                 </div>
               ) : (
@@ -229,10 +234,10 @@ export default function SubmitPaperPage() {
                   )}
 
                   <div className="space-y-2">
-                    <Label>Résumé accepté *</Label>
+                    <Label>{t("Résumé accepté *")}</Label>
                     <Select value={selectedAbstract} onValueChange={setSelectedAbstract} required>
                       <SelectTrigger className="bg-white">
-                        <SelectValue placeholder="Sélectionnez un résumé" />
+                        <SelectValue placeholder={t("Sélectionnez un résumé")} />
                       </SelectTrigger>
                       <SelectContent className="bg-white">
                         {acceptedAbstracts.map((abstract: any) => (
@@ -245,23 +250,23 @@ export default function SubmitPaperPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="titre">Titre de l'article *</Label>
+                    <Label htmlFor="titre">{t("Titre de l'article *")}</Label>
                     <Input
                       id="titre"
                       value={titre}
                       onChange={(e) => setTitre(e.target.value)}
-                      placeholder="Titre de votre article complet"
+                      placeholder={t("Titre de votre article complet")}
                       required
                     />
                   </div>
 
                   <div className="space-y-4">
-                    <Label>Upload PDF *</Label>
+                    <Label>{t("Upload PDF *")}</Label>
                     <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
                       <Upload className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                       <label className="cursor-pointer block">
                         <span className="text-lg font-medium text-brand-600 hover:underline">
-                          {file ? `✓ ${file.name}` : "Cliquez pour uploader"}
+                          {file ? `✓ ${file.name}` : t("Cliquez pour uploader")}
                         </span>
                         <input
                           type="file"
@@ -270,11 +275,12 @@ export default function SubmitPaperPage() {
                           accept="application/pdf"
                         />
                       </label>
-                      <p className="text-sm text-gray-500 mt-2">PDF uniquement (Max 10 MB)</p>
+                      <p className="text-sm text-gray-500 mt-2">{t("PDF uniquement (Max 10 MB)")}</p>
                       {file && (
                         <Badge className="mt-2">
                           <FileCheck className="w-3 h-3 mr-1" />
-                          Prêt
+                          
+                          {t("Prêt")}
                         </Badge>
                       )}
                     </div>
@@ -289,7 +295,8 @@ export default function SubmitPaperPage() {
                       variant="outline" 
                       onClick={() => router.push("/participant/dashboard")}
                     >
-                      Annuler
+                      
+                      {t("Annuler")}
                     </Button>
                   </div>
                 </form>

@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { NavbarDropdown } from "./navbar-dropdown";
+import { useI18n } from "@/lib/i18n"
 
 const links = [
   { href: "/#appel", label: "Appel à communications" ,highlight: true},
@@ -29,29 +30,30 @@ const linkClass =
   "after:bg-sun after:transition-transform hover:after:scale-x-100 focus-visible:after:scale-x-100";
 
 export function HomeNavbar() {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-50 border-b border-brand-100 bg-white/90 backdrop-blur">
-      <nav className="mx-auto max-w-7xl px-4" aria-label="Navigation principale">
+      <nav className="mx-auto max-w-7xl px-4" aria-label={t("Navigation principale")}>
         <div className="flex h-14 items-center justify-center">
           {/* Desktop menu */}
           <ul className="hidden items-center gap-7 text-sm font-medium md:flex md:text-base">
             {links.map((l) => (
               <li key={l.href}>
                 <a href={l.href} className={linkClass}>
-                  {l.label}
+                  {t(l.label)}
                 </a>
               </li>
             ))}
-            <NavbarDropdown label="Comités" items={committees} />
+            <NavbarDropdown label={t("Comités")} items={committees} />
             {linksAfter.map((l) => (
               <li key={l.href}>
                 <a
                   href={l.href}
                   className={linkClass}
                 >
-                  {l.label}
+                  {t(l.label)}
                 </a>
               </li>
             ))}
@@ -61,7 +63,7 @@ export function HomeNavbar() {
           <button
             data-plain
             onClick={() => setOpen(!open)}
-            aria-label="Menu"
+            aria-label={t("Menu")}
             aria-expanded={open}
             className="absolute right-4 h-8 w-8 bg-transparent md:hidden"
           >
@@ -97,11 +99,11 @@ export function HomeNavbar() {
                   href={l.href}
                   className="text-brand-800 hover:text-brand-950"
                 >
-                  {l.label}
+                  {t(l.label)}
                 </a>
               </li>
             ))}
-            <NavbarDropdown label="Comités" items={committees} />
+            <NavbarDropdown label={t("Comités")} items={committees} />
             {linksAfter.map((l) => (
               <li key={l.href}>
                 <a
@@ -109,7 +111,7 @@ export function HomeNavbar() {
                   href={l.href}
                  
                 >
-                  {l.label}
+                  {t(l.label)}
                 </a>
               </li>
             ))}

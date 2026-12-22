@@ -4,9 +4,10 @@
 import { MapPin, Mail } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { conference as c } from "@/lib/conference-content"
+import { useI18n } from "@/lib/i18n"
 
 export function LocationContent() {
+  const { t, c } = useI18n()
   return (
     <div className="grid gap-8 md:grid-cols-2">
       <div className="space-y-4">
@@ -46,12 +47,12 @@ export function LocationContent() {
       <div className="space-y-4">
         <Card>
           <CardHeader>
-            <CardTitle>Localisation sur la carte</CardTitle>
+            <CardTitle>{t("Localisation sur la carte")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-[400px] w-full overflow-hidden rounded-lg">
               <iframe
-                title="Carte de Djerba"
+                title={t("Carte de Djerba")}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
@@ -65,7 +66,7 @@ export function LocationContent() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Button>Ouvrir dans OpenStreetMap</Button>
+              <Button>{t("Ouvrir dans OpenStreetMap")}</Button>
             </a>
           </CardContent>
         </Card>

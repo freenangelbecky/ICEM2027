@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
+import { useI18n } from "@/lib/i18n"
 
 interface NavbarDropdownProps {
   label: string;
@@ -20,6 +21,7 @@ interface NavbarDropdownProps {
 }
 
 export function NavbarDropdown({ label, href, items }: NavbarDropdownProps) {
+  const { t } = useI18n()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -44,7 +46,7 @@ export function NavbarDropdown({ label, href, items }: NavbarDropdownProps) {
               href={item.href}
               className="w-full px-4 py-2 text-sm text-brand-900 hover:bg-brand-50 hover:text-brand-950 rounded-md font-medium"
             >
-              {item.label}
+              {t(item.label)}
             </Link>
           </DropdownMenuItem>
         ))}

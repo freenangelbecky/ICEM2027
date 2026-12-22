@@ -7,8 +7,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { CheckCircle, XCircle, Loader } from "lucide-react"
 import Link from "next/link"
+import { useI18n } from "@/lib/i18n"
 
 export default function ConfirmEmailPage() {
+  const { t } = useI18n()
   const router = useRouter()
   const searchParams = useSearchParams()
   const token = searchParams.get("token")
@@ -19,7 +21,7 @@ export default function ConfirmEmailPage() {
   useEffect(() => {
     if (!token) {
       setStatus("error")
-      setMessage("Token de confirmation manquant")
+      setMessage(t("Token de confirmation manquant"))
       return
     }
 
@@ -42,7 +44,7 @@ export default function ConfirmEmailPage() {
 
       if (response.ok) {
         setStatus("success")
-        setMessage(data.message || "Email confirmé avec succès !")
+        setMessage(t(data.message || "Email confirmé avec succès !"))
         
         // Rediriger vers login après 3 secondes
         setTimeout(() => {
@@ -50,12 +52,12 @@ export default function ConfirmEmailPage() {
         }, 3000)
       } else {
         setStatus("error")
-        setMessage(data.message || "Erreur lors de la confirmation")
+        setMessage(t(data.message || "Erreur lors de la confirmation"))
       }
     } catch (error) {
       console.error("[Confirm Email] Erreur:", error)
       setStatus("error")
-      setMessage("Erreur de connexion au serveur")
+      setMessage(t("Erreur de connexion au serveur"))
     }
   }
 
@@ -75,9 +77,9 @@ export default function ConfirmEmailPage() {
             )}
           </div>
           <CardTitle>
-            {status === "loading" && "Confirmation en cours..."}
-            {status === "success" && "Email confirmé !"}
-            {status === "error" && "Erreur de confirmation"}
+            {status === "loading" && t("Confirmation en cours...")}
+            {status === "success" && t("Email confirmé !")}
+            {status === "error" && t("Erreur de confirmation")}
           </CardTitle>
           <CardDescription className="mt-2">
             {message}
@@ -87,11 +89,13 @@ export default function ConfirmEmailPage() {
           {status === "success" && (
             <div className="space-y-4">
               <p className="text-sm text-gray-600">
-                Vous allez être redirigé vers la page de connexion...
+                
+                {t("Vous allez être redirigé vers la page de connexion...")}
               </p>
               <Link href="/auth/login">
                 <Button className="w-full">
-                  Aller à la connexion
+                  
+                  {t("Aller à la connexion")}
                 </Button>
               </Link>
             </div>
@@ -100,17 +104,20 @@ export default function ConfirmEmailPage() {
           {status === "error" && (
             <div className="space-y-4">
               <p className="text-sm text-gray-600">
-                Le lien a peut-être expiré ou est invalide.
+                
+                {t("Le lien a peut-être expiré ou est invalide.")}
               </p>
               <div className="flex flex-col gap-2">
                 <Link href="/auth/register">
                   <Button variant="outline" className="w-full">
-                    Créer un nouveau compte
+                    
+                    {t("Créer un nouveau compte")}
                   </Button>
                 </Link>
                 <Link href="/auth/login">
                   <Button variant="outline" className="w-full">
-                    Retour à la connexion
+                    
+                    {t("Retour à la connexion")}
                   </Button>
                 </Link>
               </div>

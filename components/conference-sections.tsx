@@ -7,7 +7,7 @@ import { useState, type ReactNode } from "react"
 import Image from "next/image"
 import { ChevronDown, FileText } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { conference as c } from "@/lib/conference-content"
+import { useI18n } from "@/lib/i18n"
 
 function Collapsible({
   id,
@@ -94,6 +94,7 @@ function Avatar({ photo, nom, size }: { photo?: string; nom: string; size: strin
 }
 
 export function SpeakersSections() {
+  const { c } = useI18n()
   return (
     <>
       <section className="bg-mist px-4 py-12 sm:py-16">
@@ -142,6 +143,7 @@ export function SpeakersSections() {
 }
 
 export function ImportantDates() {
+  const { c } = useI18n()
   return (
     <section className="bg-white px-4 py-12 sm:py-16">
       <div className="mx-auto max-w-5xl">
@@ -170,6 +172,7 @@ export function ImportantDates() {
 }
 
 export function ImportantDatesCards() {
+  const { c } = useI18n()
   return (
     <div className="mb-8 grid gap-6 md:grid-cols-3">
       {c.dates_importantes.liste.map((item, i) => (
@@ -195,6 +198,7 @@ export function AppelCard({
   showSpeakers?: boolean
   className?: string
 }) {
+  const { t, c } = useI18n()
   return (
     <Card className={`${className} border-brand-100 bg-white shadow-none`} id="appel">
       <CardHeader>
@@ -237,7 +241,7 @@ export function AppelCard({
         </Collapsible>
 
         {showSpeakers && (
-          <Collapsible title="Invités d'honneur & Keynote speakers">
+          <Collapsible title={`${c.invites.honneur[0].role} & ${c.invites.keynotes[0].role}`}>
             {c.invites.honneur.map((h) => (
               <Para key={h.nom}>
                 <strong className="text-brand-900">
@@ -280,7 +284,7 @@ export function AppelCard({
             <table className="w-full border-collapse border border-brand-100 text-left text-sm text-gray-700">
               <thead>
                 <tr className="bg-brand-50 text-brand-900">
-                  <th className="border border-brand-100 px-3 py-2">Catégorie</th>
+                  <th className="border border-brand-100 px-3 py-2">{t("Catégorie")}</th>
                   <th className="border border-brand-100 px-3 py-2">{c.frais_participation.colonnes[0]}</th>
                   <th className="border border-brand-100 px-3 py-2">{c.frais_participation.colonnes[1]}</th>
                 </tr>

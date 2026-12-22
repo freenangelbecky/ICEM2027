@@ -5,6 +5,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import jwt from "jsonwebtoken"
 import { supabaseAdmin } from "@/lib/supabase-admin"
 import nodemailer from "nodemailer"
+import { tr, getUserLang, type Lang } from "@/lib/i18n/server"
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key"
 
@@ -35,7 +36,7 @@ function verifyAdminToken(request: NextRequest) {
   }
 }
 
-async function sendAcceptanceEmails(userData: any, abstractBefore: any, siteUrl: string) {
+async function sendAcceptanceEmails(userData: any, abstractBefore: any, siteUrl: string, lang: Lang = "fr") {
   // Collecter tous les emails (auteur principal + co-auteurs)
   const emailRecipients: { email: string; name: string }[] = [
     { email: userData.email, name: `${userData.prenom} ${userData.nom}` }
@@ -56,7 +57,7 @@ async function sendAcceptanceEmails(userData: any, abstractBefore: any, siteUrl:
     await transporter.sendMail({
       from: `"ICEM 2027" <${process.env.SMTP_USER}>`,
       to: recipient.email,
-      subject: `Notification d'acceptation`,
+      subject: tr("Notification d'acceptation", lang),
       html: `
         <!DOCTYPE html>
         <html>
@@ -68,67 +69,67 @@ async function sendAcceptanceEmails(userData: any, abstractBefore: any, siteUrl:
           <div style="max-width: 600px; margin: 40px auto; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden;">
             
             <h1 style="color: #10b981; font-size: 24px; margin-bottom: 20px;">
-        📄 Notification d'acceptation
+        ${tr("📄 Notification d'acceptation", lang)}
       </h1>
       
             
             <!-- Content -->
             <div style="padding: 40px 30px;">
               <p style="font-size: 16px; color: #1f2937; margin: 0 0 20px 0;">
-                Bonjour <strong>${recipient.name}</strong>,
+                ${tr("Bonjour", lang)} <strong>${recipient.name}</strong>,
               </p>
               
               <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
-                Nous avons le plaisir de vous informer que votre résumé a été <strong style="color: #10b981;">accepté</strong> par notre comité scientifique !
+                ${tr("Nous avons le plaisir de vous informer que votre résumé a été", lang)} <strong style="color: #10b981;">${tr("accepté", lang)}</strong> ${tr("par notre comité scientifique !", lang)}
               </p>
               
               <!-- Info Box -->
               <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; margin: 20px 0;">
-                <h3 style="color: #047857; margin: 0 0 15px 0; font-size: 16px;">📄 Détails de votre résumé</h3>
-                <p style="margin: 5px 0; color: #065f46;"><strong>Titre :</strong> ${abstractBefore.titre}</p>
-                <p style="margin: 5px 0; color: #065f46;"><strong>Auteur :</strong> ${userData.prenom} ${userData.nom}</p>
-                <p style="margin: 5px 0; color: #065f46;"><strong>Institution :</strong> ${userData.institution || 'Non spécifiée'}</p>
-                <p style="margin: 5px 0; color: #065f46;"><strong>Date d'acceptation :</strong> ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                <h3 style="color: #047857; margin: 0 0 15px 0; font-size: 16px;">${tr("📄 Détails de votre résumé", lang)}</h3>
+                <p style="margin: 5px 0; color: #065f46;"><strong>${tr("Titre :", lang)}</strong> ${abstractBefore.titre}</p>
+                <p style="margin: 5px 0; color: #065f46;"><strong>${tr("Auteur :", lang)}</strong> ${userData.prenom} ${userData.nom}</p>
+                <p style="margin: 5px 0; color: #065f46;"><strong>${tr("Institution :", lang)}</strong> ${userData.institution || 'Non spécifiée'}</p>
+                <p style="margin: 5px 0; color: #065f46;"><strong>${tr("Date d'acceptation :", lang)}</strong> ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
               </div>
               
               <!-- Next Steps -->
               <div style="background: #dbeafe; padding: 20px; border-radius: 8px; border-left: 4px solid #3b82f6; margin: 20px 0;">
-                <h3 style="color: #1e40af; margin: 0 0 15px 0; font-size: 16px;">📋 Prochaines étapes</h3>
+                <h3 style="color: #1e40af; margin: 0 0 15px 0; font-size: 16px;">${tr("📋 Prochaines étapes", lang)}</h3>
                 <ol style="color: #1e3a8a; margin: 0; padding-left: 20px; line-height: 1.8;">
-                  <li>Connectez-vous à votre espace participant</li>
-                  <li>Soumettez votre article complet (format PDF)</li>
-                  <li>Téléchargez votre lettre d'acceptation depuis votre espace</li>
+                  <li>${tr("Connectez-vous à votre espace participant", lang)}</li>
+                  <li>${tr("Soumettez votre article complet (format PDF)", lang)}</li>
+                  <li>${tr("Téléchargez votre lettre d'acceptation depuis votre espace", lang)}</li>
                   
-                  <li>Préparez votre présentation</li>
+                  <li>${tr("Préparez votre présentation", lang)}</li>
                 </ol>
               </div>
               
               <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 20px 0;">
-                Nous vous invitons à soumettre votre article complet dès que possible via votre espace participant.
+                ${tr("Nous vous invitons à soumettre votre article complet dès que possible via votre espace participant.", lang)}
               </p>
               
               <!-- CTA Button -->
               <div style="text-align: center; margin: 40px 0;">
                 <a href="${siteUrl}/participant/dashboard" 
                    style="display: inline-block; background: #10b981; color: white; padding: 16px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);">
-                  Accéder à mon espace
+                  ${tr("Accéder à mon espace", lang)}
                 </a>
               </div>
               
               <p style="font-size: 14px; color: #6b7280; line-height: 1.6; margin: 30px 0 0 0;">
-                Nous vous remercions pour votre participation et nous réjouissons de vous accueillir au colloque.
+                ${tr("Nous vous remercions pour votre participation et nous réjouissons de vous accueillir au colloque.", lang)}
               </p>
             </div>
             
             <!-- Footer -->
             <div style="background: #f9fafb; padding: 30px; text-align: center; border-top: 1px solid #e5e7eb;">
               <p style="margin: 0 0 10px 0; font-size: 14px; color: #6b7280;">
-                <strong>ICEM 2027 – 4ème édition du Colloque International en Économie et Gestion</strong><br>
-                16, 17, 18 avril 2027, Djerba, Tunisie
+                <strong>${tr("ICEM 2027 – 4ème édition du Colloque International en Économie et Gestion", lang)}</strong><br>
+                ${tr("16, 17, 18 avril 2027, Djerba, Tunisie", lang)}
               </p>
               <p style="margin: 10px 0 0 0; font-size: 13px; color: #9ca3af;">
-                Unité de Recherche 3E – Économie, Entreprise et Environnement<br>
-                <a href="mailto:Colloque3eisgg@gmail.com" style="color: #3b82f6; text-decoration: none;">Colloque3eisgg@gmail.com</a>
+                ${tr("Unité de Recherche 3E – Économie, Entreprise et Environnement", lang)}<br>
+                <a href="mailto:Colloque3eisgg@gmail.com" style="color: #3b82f6; text-decoration: none;">${tr("Colloque3eisgg@gmail.com", lang)}</a>
               </p>
             </div>
           </div>
@@ -141,7 +142,7 @@ async function sendAcceptanceEmails(userData: any, abstractBefore: any, siteUrl:
   }
 }
 
-async function sendRejectionEmails(userData: any, abstractBefore: any, siteUrl: string) {
+async function sendRejectionEmails(userData: any, abstractBefore: any, siteUrl: string, lang: Lang = "fr") {
   // Collecter tous les emails (auteur principal + co-auteurs)
   const emailRecipients: { email: string; name: string }[] = [
     { email: userData.email, name: `${userData.prenom} ${userData.nom}` }
@@ -162,7 +163,7 @@ async function sendRejectionEmails(userData: any, abstractBefore: any, siteUrl: 
     await transporter.sendMail({
       from: `"ICEM 2027" <${process.env.SMTP_USER}>`,
       to: recipient.email,
-      subject: `Notification de refus`,
+      subject: tr("Notification de refus", lang),
       html: `
         <!DOCTYPE html>
         <html>
@@ -174,59 +175,59 @@ async function sendRejectionEmails(userData: any, abstractBefore: any, siteUrl: 
           <div style="max-width: 600px; margin: 40px auto; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: hidden;">
             
              <h1 style="color: #10b981; font-size: 24px; margin-bottom: 20px;">
-        📄 Notification de refus
+        ${tr("📄 Notification de refus", lang)}
       </h1>
             
             <!-- Content -->
             <div style="padding: 40px 30px;">
               <p style="font-size: 16px; color: #1f2937; margin: 0 0 20px 0;">
-                Bonjour <strong>${recipient.name}</strong>,
+                ${tr("Bonjour", lang)} <strong>${recipient.name}</strong>,
               </p>
               
               <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 0 0 30px 0;">
-                Nous vous remercions d'avoir soumis votre résumé pour le ICEM 2027 – 4ème édition du Colloque International en Économie et Gestion.
+                ${tr("Nous vous remercions d'avoir soumis votre résumé pour le ICEM 2027 – 4ème édition du Colloque International en Économie et Gestion.", lang)}
               </p>
               
               <!-- Info Box -->
               <div style="background: #f9fafb; padding: 20px; border-radius: 8px; border-left: 4px solid #6b7280; margin: 20px 0;">
-                <h3 style="color: #374151; margin: 0 0 15px 0; font-size: 16px;">📄 Votre résumé</h3>
-                <p style="margin: 5px 0; color: #4b5563;"><strong>Titre :</strong> ${abstractBefore.titre}</p>
-                <p style="margin: 5px 0; color: #4b5563;"><strong>Auteur :</strong> ${userData.prenom} ${userData.nom}</p>
-                <p style="margin: 5px 0; color: #4b5563;"><strong>Institution :</strong> ${userData.institution || 'Non spécifiée'}</p>
+                <h3 style="color: #374151; margin: 0 0 15px 0; font-size: 16px;">${tr("📄 Votre résumé", lang)}</h3>
+                <p style="margin: 5px 0; color: #4b5563;"><strong>${tr("Titre :", lang)}</strong> ${abstractBefore.titre}</p>
+                <p style="margin: 5px 0; color: #4b5563;"><strong>${tr("Auteur :", lang)}</strong> ${userData.prenom} ${userData.nom}</p>
+                <p style="margin: 5px 0; color: #4b5563;"><strong>${tr("Institution :", lang)}</strong> ${userData.institution || 'Non spécifiée'}</p>
               </div>
               
               <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 20px 0;">
-                Après évaluation par notre comité scientifique, nous avons le regret de vous informer que votre résumé <strong>n'a pas été retenu</strong> pour cette édition.
+                ${tr("Après évaluation par notre comité scientifique, nous avons le regret de vous informer que votre résumé", lang)} <strong>${tr("n'a pas été retenu", lang)}</strong> ${tr("pour cette édition.", lang)}
               </p>
               
               
               
               <p style="font-size: 15px; color: #4b5563; line-height: 1.6; margin: 20px 0;">
-                Nous vous encourageons vivement à participer aux prochaines éditions de notre colloque et à d'autres événements scientifiques.
+                ${tr("Nous vous encourageons vivement à participer aux prochaines éditions de notre colloque et à d'autres événements scientifiques.", lang)}
               </p>
               
               <!-- CTA Button -->
               <div style="text-align: center; margin: 40px 0;">
                 <a href="${siteUrl}/participant/dashboard" 
                    style="display: inline-block; background: #3b82f6; color: white; padding: 16px 40px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);">
-                  Accéder à mon espace
+                  ${tr("Accéder à mon espace", lang)}
                 </a>
               </div>
               
               <p style="font-size: 14px; color: #6b7280; line-height: 1.6; margin: 30px 0 0 0;">
-                Nous vous remercions pour l'intérêt que vous portez à notre colloque et vous souhaitons beaucoup de succès dans vos recherches futures.
+                ${tr("Nous vous remercions pour l'intérêt que vous portez à notre colloque et vous souhaitons beaucoup de succès dans vos recherches futures.", lang)}
               </p>
             </div>
             
             <!-- Footer -->
             <div style="background: #f9fafb; padding: 30px; text-align: center; border-top: 1px solid #e5e7eb;">
               <p style="margin: 0 0 10px 0; font-size: 14px; color: #6b7280;">
-                <strong>ICEM 2027 – 4ème édition du Colloque International en Économie et Gestion</strong><br>
-                16, 17, 18 avril 2027, Djerba, Tunisie
+                <strong>${tr("ICEM 2027 – 4ème édition du Colloque International en Économie et Gestion", lang)}</strong><br>
+                ${tr("16, 17, 18 avril 2027, Djerba, Tunisie", lang)}
               </p>
               <p style="margin: 10px 0 0 0; font-size: 13px; color: #9ca3af;">
-                Unité de Recherche 3E – Économie, Entreprise et Environnement<br>
-                <a href="mailto:Colloque3eisgg@gmail.com" style="color: #3b82f6; text-decoration: none;">Colloque3eisgg@gmail.com</a>
+                ${tr("Unité de Recherche 3E – Économie, Entreprise et Environnement", lang)}<br>
+                <a href="mailto:Colloque3eisgg@gmail.com" style="color: #3b82f6; text-decoration: none;">${tr("Colloque3eisgg@gmail.com", lang)}</a>
               </p>
             </div>
           </div>
@@ -306,12 +307,12 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
         
         // Email pour ACCEPTATION
         if (status === 'accepte') {
-          await sendAcceptanceEmails(userData, abstractBefore, siteUrl)
+          await sendAcceptanceEmails(userData, abstractBefore, siteUrl, await getUserLang(supabaseAdmin, abstractBefore.user_id))
         }
         
         // Email pour REFUS
         if (status === 'refuse') {
-          await sendRejectionEmails(userData, abstractBefore, siteUrl)
+          await sendRejectionEmails(userData, abstractBefore, siteUrl, await getUserLang(supabaseAdmin, abstractBefore.user_id))
         }
 
       } catch (emailError) {

@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import jwt from "jsonwebtoken"
 import nodemailer from "nodemailer"
 import { supabaseAdmin } from "@/lib/supabase-admin"
+import { tr, getRequestLang } from "@/lib/i18n/server"
 
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key"
@@ -33,6 +34,7 @@ function verifyToken(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const lang = getRequestLang(request)
   try {
     const user = verifyToken(request)
     if (!user) {
@@ -87,29 +89,29 @@ export async function POST(request: NextRequest) {
       await transporter.sendMail({
         from: `"ICEM 2027" <${process.env.SMTP_USER}>`,
         to: userData.email,
-        subject: `✅ Confirmation de réception de votre résumé "${titre}"`,
+        subject: `${tr("✅ Confirmation de réception de votre résumé", lang)} "${titre}"`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px; line-height: 1.6;">
             <h1 style="color: #10b981; font-size: 24px; margin-bottom: 20px;">
-              📄 Réception confirmée
+              ${tr("📄 Réception confirmée", lang)}
             </h1>
             
             <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; margin: 20px 0;">
-              <h2 style="color: #047857; margin-top: 0;">Votre résumé a été bien reçu !</h2>
-              <p><strong>Titre :</strong> ${titre}</p>
-              <p><strong>Auteur principal :</strong> ${userData.prenom} ${userData.nom}</p>
-              <p><strong>Email :</strong> ${userData.email}</p>
-              <p><strong>Date réception :</strong> ${new Date().toLocaleString('fr-FR')}</p>
+              <h2 style="color: #047857; margin-top: 0;">${tr("Votre résumé a été bien reçu !", lang)}</h2>
+              <p><strong>${tr("Titre :", lang)}</strong> ${titre}</p>
+              <p><strong>${tr("Auteur principal :", lang)}</strong> ${userData.prenom} ${userData.nom}</p>
+              <p><strong>${tr("Email :", lang)}</strong> ${userData.email}</p>
+              <p><strong>${tr("Date réception :", lang)}</strong> ${new Date().toLocaleString('fr-FR')}</p>
             </div>
 <p style="color: #6b7280;">
-              <strong>Statut actuel :</strong> <span style="color: #f59e0b; font-weight: bold;">En attente d'évaluation</span>
+              <strong>${tr("Statut actuel :", lang)}</strong> <span style="color: #f59e0b; font-weight: bold;">${tr("En attente d'évaluation", lang)}</span>
             </p>
             <div style="background: #fef3c7; padding: 20px; border-radius: 8px; border-left: 4px solid #d97706; margin: 20px 0;">
-              <h3 style="color: #92400e; margin-top: 0;">📋 Prochaines étapes</h3>
+              <h3 style="color: #92400e; margin-top: 0;">${tr("📋 Prochaines étapes", lang)}</h3>
               <ul style="color: #92400e; margin: 10px 0; padding-left: 20px;">
-                <li>Evaluation par comité scientifique (1-2 semaines)</li>
-                <li>Notification par email</li>
-                <li>Si accepté → Soumission article complet</li>
+                <li>${tr("Evaluation par comité scientifique (1-2 semaines)", lang)}</li>
+                <li>${tr("Notification par email", lang)}</li>
+                <li>${tr("Si accepté → Soumission article complet", lang)}</li>
               </ul>
             </div>
 
@@ -118,15 +120,15 @@ export async function POST(request: NextRequest) {
             <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;">
 
             <p style="color: #9ca3af; font-size: 14px;">
-              Cet email confirme la réception automatique de votre soumission.<br>
-              Merci pour votre participation au Colloque National d'Économie.
+              ${tr("Cet email confirme la réception automatique de votre soumission.", lang)}<br>
+              ${tr("Merci pour votre participation au ICEM 2027 – 4ème édition du Colloque International en Économie et Gestion.", lang)}
             </p>
 
             <div style="text-align: center; margin-top: 30px;">
               <a href="${process.env.NEXT_PUBLIC_SITE_URL}" 
                  style="background: #3b82f6; color: white; padding: 12px 24px; 
                         text-decoration: none; border-radius: 6px; font-weight: 500;">
-                Accéder à mon espace
+                ${tr("Accéder à mon espace", lang)}
               </a>
             </div>
           </div>

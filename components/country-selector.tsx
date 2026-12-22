@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/select";
 import { Search, Flag } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { useI18n } from "@/lib/i18n"
 
 const countries = [
   { name: "Afghanistan", code: "AF" },
@@ -219,17 +220,24 @@ export function CountrySelector({
   placeholder = "Choisissez votre pays",
   required = false,
 }: CountrySelectorProps) {
+  const { t, lang } = useI18n()
+  const regionNames = new Intl.DisplayNames([lang], { type: "region" })
+  const nameOf = (country: { name: string; code: string }) => {
+    if (lang === "fr") return country.name
+    try { return regionNames.of(country.code) || country.name } catch { return country.name }
+  }
   const [search, setSearch] = useState("");
 
   const filteredCountries = countries.filter((country) =>
-    country.name.toLowerCase().includes(search.toLowerCase()) ||
+    (country.name.toLowerCase().includes(search.toLowerCase()) ||
+      nameOf(country).toLowerCase().includes(search.toLowerCase())) ||
     country.code.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
     <Select value={value} onValueChange={onValueChange} required={required}>
       <SelectTrigger className="bg-white">
-        <SelectValue placeholder={placeholder} />
+        <SelectValue placeholder={t(placeholder)} />
       </SelectTrigger>
 
       {/* ✅ RECHERCHE + LISTE FILTREE */}
@@ -241,7 +249,7 @@ export function CountrySelector({
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher (Tunisie, France...)"
+              placeholder={t("Rechercher (Tunisie, France...)")}
               className="pl-10 pr-4 py-2 text-sm h-9 w-full bg-gray-50 border border-gray-200 focus:border-brand-500 focus:bg-white"
             />
           </div>
@@ -252,7 +260,8 @@ export function CountrySelector({
           {filteredCountries.length === 0 ? (
             <div className="px-6 py-8 text-center text-sm text-gray-500">
               <Flag className="w-8 h-8 mx-auto mb-2 opacity-50" />
-              Aucun pays trouvé
+              
+              {t("Aucun pays trouvé")}
             </div>
           ) : (
             filteredCountries.map((country) => (
@@ -260,11 +269,11 @@ export function CountrySelector({
                 <div className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded">
                   <img
                     src={`https://flagcdn.com/w20/${country.code.toLowerCase()}.png`}
-                    alt={`Drapeau ${country.name}`}
+                    alt={`${t("Drapeau")} ${nameOf(country)}`}
                     className="w-6 h-4 object-cover rounded"
                   />
                   <div className="flex-1 min-w-0">
-                    <span className="font-medium text-sm">{country.name}</span>
+                    <span className="font-medium text-sm">{nameOf(country)}</span>
                     <span className="text-xs text-gray-500 ml-2 font-mono">
                       {country.code}
                     </span>

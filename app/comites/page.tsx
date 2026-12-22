@@ -1,10 +1,12 @@
 // app/comites/page.tsx
+"use client"
+
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { HomeHeader } from "@/components/header";
 import { HomeNavbar } from "@/components/home-navbar";
 import { HomeFooter } from "@/components/footer";
 import { HeroSection } from "@/components/hero-section";
-import { conference as c } from "@/lib/conference-content";
+import { useI18n } from "@/lib/i18n"
 
 function splitIntoTwoColumns(items: readonly string[]) {
   const sorted = [...items].sort((a, b) => a.localeCompare(b, "fr"));
@@ -16,6 +18,7 @@ function splitIntoTwoColumns(items: readonly string[]) {
 }
 
 export default function ComitesPage() {
+  const { c } = useI18n()
   const scientifiqueColumns = splitIntoTwoColumns(c.comite_scientifique.membres);
   const organisColumns = splitIntoTwoColumns(c.comite_organisation.membres);
 

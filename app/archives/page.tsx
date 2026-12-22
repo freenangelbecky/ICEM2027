@@ -13,6 +13,7 @@ import { HomeHeader } from "@/components/header";
 import { HomeFooter } from "@/components/footer";
 import { HeroSection } from "@/components/hero-section";
 import { HomeNavbar } from "@/components/home-navbar";
+import { useI18n } from "@/lib/i18n"
 
 type CollapsibleProps = {
   title: string;
@@ -52,6 +53,7 @@ const editions: Edition[] = [
 ];
 
 export default function ArchivesPage() {
+  const { t } = useI18n()
   return (
     <div className="min-h-screen bg-mist">
       {/* Header */}
@@ -70,7 +72,8 @@ export default function ArchivesPage() {
             <CardHeader>
               <CardTitle id="title" className="flex items-center gap-2">
                 <FileText className="h-6 w-6" />
-                Toutes les Éditions
+                
+                {t("Toutes les Éditions")}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -88,7 +91,7 @@ export default function ArchivesPage() {
                         </span>
                       </div>
                       <CardTitle className="text-sm font-bold text-gray-900 leading-tight line-clamp-2">
-                        {edition.title}
+                        {t(edition.title)}
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="pt-0 pb-3 space-y-2">
@@ -101,14 +104,14 @@ export default function ArchivesPage() {
                           <div className="flex items-start gap-3">
                             <Calendar aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
                             <div>
-                              <p className="text-sm font-semibold text-brand-900">Dates</p>
-                              <p className="text-sm text-gray-700">{edition.date}</p>
+                              <p className="text-sm font-semibold text-brand-900">{t("Dates")}</p>
+                              <p className="text-sm text-gray-700">{edition.date ? t(edition.date) : null}</p>
                             </div>
                           </div>
                           <div className="flex items-start gap-3">
                             <MapPin aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
                             <div>
-                              <p className="text-sm font-semibold text-brand-900">Lieu</p>
+                              <p className="text-sm font-semibold text-brand-900">{t("Lieu")}</p>
                               <p className="text-sm text-gray-700">{edition.location}</p>
                             </div>
                           </div>

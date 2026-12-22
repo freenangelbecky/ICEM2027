@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Search, Flag } from "lucide-react";
+import { useI18n } from "@/lib/i18n"
 
 const countryCodes = [
   { name: "Afghanistan", code: "AF", dial: "+93" },
@@ -218,6 +219,12 @@ export function PhoneInput({
   required = false,
   defaultCountryCode = "+216",
 }: PhoneInputProps) {
+  const { t, lang } = useI18n()
+  const regionNames = new Intl.DisplayNames([lang], { type: "region" })
+  const nameOf = (country: { name: string; code: string }) => {
+    if (lang === "fr") return country.name
+    try { return regionNames.of(country.code) || country.name } catch { return country.name }
+  }
   const [countryCode, setCountryCode] = useState(defaultCountryCode);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [search, setSearch] = useState(""); // ✅ Recherche
@@ -234,7 +241,8 @@ export function PhoneInput({
   }, [value]);
 
   const filteredCountries = countryCodes.filter((country) =>
-    country.name.toLowerCase().includes(search.toLowerCase()) ||
+    (country.name.toLowerCase().includes(search.toLowerCase()) ||
+      nameOf(country).toLowerCase().includes(search.toLowerCase())) ||
     country.dial.includes(search) ||
     country.code.toLowerCase().includes(search.toLowerCase())
   );
@@ -255,7 +263,7 @@ export function PhoneInput({
     <div className="flex gap-2">
       <Select value={countryCode} onValueChange={handleCountryChange}>
         <SelectTrigger className="w-[180px] bg-white">
-          <SelectValue placeholder="Sélectionner..." />
+          <SelectValue placeholder={t("Sélectionner...")} />
         </SelectTrigger>
 
         {/* ✅ RECHERCHE + LISTE FILTREE */}
@@ -267,7 +275,7 @@ export function PhoneInput({
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Rechercher (Tunisie, FR...)"
+                placeholder={t("Rechercher (Tunisie, FR...)")}
                 className="pl-10 pr-4 py-2 text-xs h-9 w-full bg-gray-50 border-gray-200 focus:border-brand-500"
               />
             </div>
@@ -277,7 +285,8 @@ export function PhoneInput({
           <div className="max-h-60 overflow-y-auto">
             {filteredCountries.length === 0 ? (
               <div className="px-4 py-6 text-center text-sm text-gray-500">
-                Aucun pays trouvé
+                
+                {t("Aucun pays trouvé")}
               </div>
             ) : (
               filteredCountries.map((country) => (
@@ -285,7 +294,7 @@ export function PhoneInput({
                   <div className="flex items-center gap-2 p-1.5">
                     <img
                       src={`https://flagcdn.com/w20/${country.code.toLowerCase()}.png`}
-                      alt={country.name}
+                      alt={nameOf(country)}
                       className="w-5 h-4 object-cover rounded"
                     />
                     <div className="flex-1 min-w-0">
@@ -295,7 +304,7 @@ export function PhoneInput({
                       </span>
                     </div>
                     <span className="text-xs text-gray-500 truncate ml-1">
-                      {country.name}
+                      {nameOf(country)}
                     </span>
                   </div>
                 </SelectItem>
@@ -309,7 +318,7 @@ export function PhoneInput({
         type="tel"
         value={phoneNumber}
         onChange={handlePhoneChange}
-        placeholder="XX XXX XXX"
+        placeholder={t("XX XXX XXX")}
         required={required}
         className="flex-1"
       />

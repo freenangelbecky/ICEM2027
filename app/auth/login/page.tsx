@@ -10,8 +10,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { CheckCircle, AlertCircle, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
+import { useI18n } from "@/lib/i18n"
 
 export default function LoginPage() {
+  const { t } = useI18n()
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -28,11 +30,11 @@ export default function LoginPage() {
     const errorMsg = searchParams.get("error")
     
     if (successMsg) {
-      setMessage(decodeURIComponent(successMsg))
+      setMessage(t(decodeURIComponent(successMsg)))
       setTimeout(() => setMessage(""), 8000)
     }
     if (errorMsg) {
-      setError(decodeURIComponent(errorMsg))
+      setError(t(decodeURIComponent(errorMsg)))
       setTimeout(() => setError(""), 8000)
     }
   }, [searchParams])
@@ -71,13 +73,13 @@ export default function LoginPage() {
       } else {
         // Gère les erreurs spécifiques (email non vérifié, etc.)
         if (data.needsEmailVerification) {
-          setError("Veuillez confirmer votre email avant de vous connecter.")
+          setError(t("Veuillez confirmer votre email avant de vous connecter."))
         } else {
-          setError(data.message || "Email ou mot de passe incorrect")
+          setError(t(data.message || "Email ou mot de passe incorrect"))
         }
       }
     } catch (err) {
-      setError("Erreur de connexion au serveur")
+      setError(t("Erreur de connexion au serveur"))
     } finally {
       setLoading(false)
     }
@@ -87,8 +89,8 @@ export default function LoginPage() {
     <AuthShell width="max-w-md">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Connexion</CardTitle>
-          <CardDescription>Accédez à votre espace colloque</CardDescription>
+          <CardTitle className="text-2xl">{t("Connexion")}</CardTitle>
+          <CardDescription>{t("Accédez à votre espace colloque")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* ✅ MESSAGE SUCCÈS depuis register/confirm */}
@@ -113,11 +115,11 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("Email")}</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="votre@email.com"
+                placeholder={t("votre@email.com")}
                 value={formData.email}
                 onChange={(e) => handleChange("email", e.target.value)}
                 required
@@ -125,7 +127,7 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Mot de passe</Label>
+              <Label htmlFor="password">{t("Mot de passe")}</Label>
               <Input
                 id="password"
                 type="password"
@@ -140,10 +142,11 @@ export default function LoginPage() {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Connexion...
+                  
+                  {t("Connexion...")}
                 </>
               ) : (
-                "Se connecter"
+                t("Se connecter")
               )}
             </Button>
           </form>
@@ -153,7 +156,8 @@ export default function LoginPage() {
               href="/auth/register"
               className="text-sm text-brand-600 hover:underline"
             >
-              Pas de compte ? S'inscrire
+              
+              {t("Pas de compte ? S'inscrire")}
             </Link>
           </div>
         </CardContent>

@@ -30,8 +30,10 @@ import { Navbar } from "@/components/navbar";
 import AuthGuard from "@/components/authguard";
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { toast } from "sonner";
+import { useI18n } from "@/lib/i18n"
 
 export default function ParticipantDashboard() {
+  const { t, locale } = useI18n()
   const [user, setUser] = useState<any>(null);
   const [resumes, setResumes] = useState([]);
   const [fullPapers, setFullPapers] = useState([]);
@@ -144,7 +146,7 @@ const refetchAbstracts = async () => {
     }
   };
 const deleteAbstract = async (abstractId: string) => {
-  if (!confirm("Supprimer cet abstract ? Cette action est irréversible.")) return
+  if (!confirm(t("Supprimer cet abstract ? Cette action est irréversible."))) return
 
   setLoadingDelete(abstractId)
   try {
@@ -160,13 +162,13 @@ console.log("📡 Status:", response.status)
   console.log("📡 Headers:", Object.fromEntries(response.headers.entries()))
     if (response.ok) {
       await refetchAbstracts()  // Refresh liste
-      toast.success("Abstract supprimé !")
+      toast.success(t("Abstract supprimé !"))
     } else {
       const { message } = await response.json()
-      toast.error(message || "Erreur suppression")
+      toast.error(t(message || "Erreur suppression"))
     }
   } catch (error) {
-    toast.error("Erreur réseau")
+    toast.error(t("Erreur réseau"))
   } finally {
     setLoadingDelete(null)
   }
@@ -214,7 +216,7 @@ console.log("📡 Status:", response.status)
     } catch (error: any) {
       console.error("Erreur complète:", error);
       alert(
-        `Impossible de télécharger la lettre d'acceptation: ${error.message}`
+        t("Impossible de télécharger la lettre d'acceptation : {message}", { message: error.message })
       );
     } finally {
       setDownloadingInvitation(null);
@@ -262,7 +264,7 @@ console.log("📡 Status:", response.status)
     } catch (error: any) {
       console.error("Erreur complète:", error);
       alert(
-        `Impossible de télécharger la lettre d'acceptation: ${error.message}`
+        t("Impossible de télécharger la lettre d'acceptation : {message}", { message: error.message })
       );
     } finally {
       setDownloadingInvitationEn(null);
@@ -310,7 +312,7 @@ console.log("📡 Status:", response.status)
     } catch (error: any) {
       console.error("Erreur complète:", error);
       alert(
-        `Impossible de télécharger la lettre d'acceptation: ${error.message}`
+        t("Impossible de télécharger la lettre d'acceptation : {message}", { message: error.message })
       );
     } finally {
       setDownloadingInvitationResume(null);
@@ -359,7 +361,7 @@ console.log("📡 Status:", response.status)
     } catch (error: any) {
       console.error("Erreur complète:", error);
       alert(
-        `Impossible de télécharger la lettre d'acceptation: ${error.message}`
+        t("Impossible de télécharger la lettre d'acceptation : {message}", { message: error.message })
       );
     } finally {
       setDownloadingInvitationResumeEn(null);
@@ -367,17 +369,17 @@ console.log("📡 Status:", response.status)
   };
 
   const getPaymentMethodLabel = () => {
-    if (!payment) return "Non soumis";
+    if (!payment) return t("Non soumis");
 
     switch (payment.type_preuve) {
       case "sans_fichier":
-        return "Paiement en espèces";
+        return t("Paiement en espèces");
       case "bon_commande":
-        return "Bon de commande";
+        return t("Bon de commande");
       case "recu_virement":
-        return "Virement bancaire";
+        return t("Virement bancaire");
       default:
-        return "Non soumis";
+        return t("Non soumis");
     }
   };
 
@@ -399,13 +401,13 @@ console.log("📡 Status:", response.status)
   const getStatusLabel = (status: string) => {
     switch (status) {
       case "payment_pending":
-        return "En attente de paiement";
+        return t("En attente de paiement");
       case "payment_submitted":
-        return "Paiement en attente de validation";
+        return t("Paiement en attente de validation");
       case "validated":
-        return "Inscription validée";
+        return t("Inscription validée");
       case "rejected":
-        return "Inscription rejetée";
+        return t("Inscription rejetée");
       default:
         return status;
     }
@@ -427,7 +429,7 @@ console.log("📡 Status:", response.status)
       window.open(paper.fichier_url, "_blank");
     } catch (err) {
       console.error(err);
-      alert("Impossible de bloquer la soumission");
+      alert(t("Impossible de bloquer la soumission"));
     }
   };
 
@@ -445,7 +447,8 @@ console.log("📡 Status:", response.status)
             <div className="flex justify-between items-center">
               <div>
                 <h1 className="text-2xl font-bold text-brand-900">
-                  Bienvenue, {user?.prenom} {user?.nom}
+                  
+                  {t("Bienvenue,")}{" "}{user?.prenom} {user?.nom}
                 </h1>
                 <p className="text-gray-600">{user?.institution}</p>
               </div>
@@ -459,7 +462,8 @@ console.log("📡 Status:", response.status)
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">
-                  Mes résumés
+                  
+                  {t("Mes résumés")}
                 </CardTitle>
                 <FileText className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
@@ -468,7 +472,8 @@ console.log("📡 Status:", response.status)
                 {resumes.length > 0 && (
                   <Badge className="mt-2">
                     {resumes.filter((r: any) => r.status === "accepte").length}{" "}
-                    accepté(s)
+                    
+                    {t("accepté(s)")}
                   </Badge>
                 )}
               </CardContent>
@@ -477,14 +482,16 @@ console.log("📡 Status:", response.status)
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">
-                  Articles soumis
+                  
+                  {t("Articles soumis")}
                 </CardTitle>
                 <Upload className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">{fullPapers.length}</div>
                 <p className="text-xs text-muted-foreground mt-2">
-                  Articles complets
+                  
+                  {t("Articles complets")}
                 </p>
               </CardContent>
             </Card>
@@ -492,7 +499,8 @@ console.log("📡 Status:", response.status)
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">
-                  Statut d'inscription
+                  
+                  {t("Statut d'inscription")}
                 </CardTitle>
                 <CreditCard className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
@@ -500,7 +508,7 @@ console.log("📡 Status:", response.status)
                 <Badge
                   variant={getStatusBadgeVariant(inscription?.statut || "")}
                 >
-                  {getStatusLabel(inscription?.statut) || "Non inscrit"}
+                  {getStatusLabel(inscription?.statut) || t("Non inscrit")}
                 </Badge>
               </CardContent>
             </Card>
@@ -508,25 +516,27 @@ console.log("📡 Status:", response.status)
 
           <Tabs defaultValue="resumes" className="space-y-4">
             <TabsList className="space-x-1 bg-transparent border-b border-gray-200">
-              <TabsTrigger value="resumes">Mes résumés</TabsTrigger>
-              <TabsTrigger value="articles">Mes communications</TabsTrigger>
-              <TabsTrigger value="inscription">Inscription</TabsTrigger>
+              <TabsTrigger value="resumes">{t("Mes résumés")}</TabsTrigger>
+              <TabsTrigger value="articles">{t("Mes communications")}</TabsTrigger>
+              <TabsTrigger value="inscription">{t("Inscription")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="resumes" className="space-y-4">
               <Card>
                 <CardHeader className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 p-6">
                   <div className="space-y-1">
-                  <CardTitle>Mes résumés soumis</CardTitle>
+                  <CardTitle>{t("Mes résumés soumis")}</CardTitle>
                   <CardDescription>
-                    Gérez vos soumissions pour le colloque
+                    
+                    {t("Gérez vos soumissions pour le colloque")}
                   </CardDescription>
                   </div>
                   <div className="self-end">
                   <Link href="/submit-abstract">
                 <Button>
                   <Plus className="h-4 w-4 mr-2" />
-                  Nouveau résumé
+                  
+                  {t("Nouveau résumé")}
                 </Button>
               </Link></div>
                 </CardHeader>
@@ -534,9 +544,9 @@ console.log("📡 Status:", response.status)
                   {resumes.length === 0 ? (
                     <div className="text-center py-8">
                       <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                      <p className="text-gray-500 mb-4">Aucun résumé soumis</p>
+                      <p className="text-gray-500 mb-4">{t("Aucun résumé soumis")}</p>
                       <Link href="/submit-abstract">
-                        <Button>Soumettre un résumé</Button>
+                        <Button>{t("Soumettre un résumé")}</Button>
                       </Link>
                     </div>
                   ) : (
@@ -551,7 +561,8 @@ console.log("📡 Status:", response.status)
                                 </h4>
                                 {!resume.isMainAuthor && (
                                   <Badge variant="outline" className="text-xs">
-                                    Co-auteur
+                                    
+                                    {t("Co-auteur")}
                                   </Badge>
                                 )}
                               </div>
@@ -561,17 +572,19 @@ console.log("📡 Status:", response.status)
                               {resume.coauthors &&
                                 resume.coauthors.length > 0 && (
                                   <p className="text-sm text-gray-500 mt-1">
-                                    Co-auteurs:{" "}
+                                    
+                                    {t("Co-auteurs:")}{" "}
                                     {resume.coauthors
                                       .map((ca: any) => ca.name)
                                       .join(", ")}
                                   </p>
                                 )}
                               <p className="text-sm text-gray-500">
-                                Soumis le{" "}
+                                
+                                {t("Soumis le")}{" "}
                                 {new Date(
                                   resume.created_at
-                                ).toLocaleDateString()}
+                                ).toLocaleDateString(locale)}
                               </p>
                             </div>
                             <Badge
@@ -584,14 +597,15 @@ console.log("📡 Status:", response.status)
                               }
                             >
                               {resume.status === "accepte"
-                                ? "✓ Accepté"
+                                ? t("✓ Accepté")
                                 : resume.status === "refuse"
-                                ? "X Refusé"
-                                : "⏳ En attente"}
+                                ? t("X Refusé")
+                                : t("⏳ En attente")}
                             </Badge>
                           </div>
                           <p className="text-sm font-bold text-gray-500 mt-1">
-                            Résumé :
+                            
+                            {t("Résumé :")}
                           </p>
                           <p className="text-sm text-gray-700 mb-3">
                             {resume.resume.substring(0, 150)}...
@@ -619,7 +633,8 @@ console.log("📡 Status:", response.status)
                                     className="bg-brand-600 hover:bg-brand-700"
                                   >
                                     <Upload className="h-4 w-4 mr-1" />
-                                    Soumettre l'article
+                                    
+                                    {t("Soumettre l'article")}
                                   </Button>
                                 </Link>
                               )}
@@ -638,12 +653,14 @@ console.log("📡 Status:", response.status)
                                 {downloadingInvitationResume === resume.id ? (
                                   <>
                                     <Download className="h-4 w-4 mr-1 animate-pulse" />
-                                    Téléchargement...
+                                    
+                                    {t("Téléchargement...")}
                                   </>
                                 ) : (
                                   <>
                                     <Download className="h-4 w-4 mr-1" />
-                                    Lettre d'acceptation
+                                    
+                                    {t("Lettre d'acceptation")}
                                   </>
                                 )}
                               </Button>
@@ -663,12 +680,14 @@ console.log("📡 Status:", response.status)
                                 {downloadingInvitationResumeEn === resume.id ? (
                                   <>
                                     <Download className="h-4 w-4 mr-1 animate-pulse" />
-                                    Downloading...
+                                    
+                                    {t("Downloading...")}
                                   </>
                                 ) : (
                                   <>
                                     <Download className="h-4 w-4 mr-1" />
-                                    Acceptance Letter
+                                    
+                                    {t("Acceptance Letter")}
                                   </>
                                 )}
                               </Button>
@@ -685,7 +704,8 @@ console.log("📡 Status:", response.status)
         {loadingDelete === resume.id ? (
           <>
             <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-            Suppression...
+            
+            {t("Suppression...")}
           </>
         ) : (
           <>
@@ -703,13 +723,13 @@ console.log("📡 Status:", response.status)
               size="sm" 
               disabled 
               className="ml-2 opacity-50 cursor-not-allowed"
-              title="Suppression impossible : abstract accepté"
+              title={t("Suppression impossible : abstract accepté")}
             >
               <Trash2 className="w-4 h-4 text-gray-400" />
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            <p>Impossible de supprimer un abstract accepté</p>
+            <p>{t("Impossible de supprimer un abstract accepté")}</p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
@@ -728,9 +748,10 @@ console.log("📡 Status:", response.status)
                 <CardHeader>
                   <div className="flex justify-between items-center">
                     <div>
-                      <CardTitle>Mes articles complets</CardTitle>
+                      <CardTitle>{t("Mes articles complets")}</CardTitle>
                       <CardDescription>
-                        Consultez vos articles soumis
+                        
+                        {t("Consultez vos articles soumis")}
                       </CardDescription>
                     </div>
                   </div>
@@ -739,12 +760,13 @@ console.log("📡 Status:", response.status)
                   {fullPapers.length === 0 ? (
                     <div className="text-center py-8">
                       <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                      <p className="text-gray-500 mb-4">Aucun article soumis</p>
+                      <p className="text-gray-500 mb-4">{t("Aucun article soumis")}</p>
                       <p className="text-sm text-gray-600 mb-4">
-                        Soumettez votre article complet pour un résumé accepté
+                        
+                        {t("Soumettez votre article complet pour un résumé accepté")}
                       </p>
                       <Link href="/participant/submit-paper">
-                        <Button>Soumettre un article</Button>
+                        <Button>{t("Soumettre un article")}</Button>
                       </Link>
                     </div>
                   ) : (
@@ -754,23 +776,26 @@ console.log("📡 Status:", response.status)
                           <div className="flex justify-between items-start mb-2">
                             <div className="flex-1">
                               <p className="text-sm text-gray-600">
-                                Basé sur le résumé:{" "}
-                                {paper.titre || "Résumé associé"}
+                                
+                                {t("Basé sur le résumé:")}{" "}
+                                {paper.titre || t("Résumé associé")}
                               </p>
                               {paper.coauthors &&
                                 paper.coauthors.length > 0 && (
                                   <p className="text-sm text-gray-500 mt-1">
-                                    Co-auteurs:{" "}
+                                    
+                                    {t("Co-auteurs:")}{" "}
                                     {paper.coauthors
                                       .map((ca: any) => ca.name)
                                       .join(", ")}
                                   </p>
                                 )}
                               <p className="text-sm text-gray-500">
-                                Soumis le{" "}
+                                
+                                {t("Soumis le")}{" "}
                                 {new Date(
                                   paper.created_at || paper.date_soumission
-                                ).toLocaleDateString()}
+                                ).toLocaleDateString(locale)}
                               </p>
                             </div>
                             <Badge
@@ -783,10 +808,10 @@ console.log("📡 Status:", response.status)
                               }
                             >
                               {paper.status === "accepte"
-                                ? "✓ Accepté"
+                                ? t("✓ Accepté")
                                 : paper.status === "refuse"
-                                ? "✗ Refusé"
-                                : "⏳ En attente"}
+                                ? t("✗ Refusé")
+                                : t("⏳ En attente")}
                             </Badge>
                           </div>
                           <div className="flex gap-2 mt-3">
@@ -797,7 +822,8 @@ console.log("📡 Status:", response.status)
                                 onClick={() => handleViewFile(paper)}
                               >
                                 <ExternalLink className="h-4 w-4 mr-1" />
-                                Voir le fichier
+                                
+                                {t("Voir le fichier")}
                               </Button>
                             )}
                             {paper.status === "accepte" && (
@@ -813,12 +839,14 @@ console.log("📡 Status:", response.status)
                                 {downloadingInvitation === paper.id ? (
                                   <>
                                     <Download className="h-4 w-4 mr-1 animate-pulse" />
-                                    Téléchargement...
+                                    
+                                    {t("Téléchargement...")}
                                   </>
                                 ) : (
                                   <>
                                     <Download className="h-4 w-4 mr-1" />
-                                    Lettre d'acceptation
+                                    
+                                    {t("Lettre d'acceptation")}
                                   </>
                                 )}
                               </Button>
@@ -836,12 +864,14 @@ console.log("📡 Status:", response.status)
                                 {downloadingInvitationEn === paper.id ? (
                                   <>
                                     <Download className="h-4 w-4 mr-1 animate-pulse" />
-                                    Downloading...
+                                    
+                                    {t("Downloading...")}
                                   </>
                                 ) : (
                                   <>
                                     <Download className="h-4 w-4 mr-1" />
-                                    Acceptance Letter
+                                    
+                                    {t("Acceptance Letter")}
                                   </>
                                 )}
                               </Button>
@@ -858,9 +888,10 @@ console.log("📡 Status:", response.status)
             <TabsContent value="inscription" className="space-y-4">
               <Card>
                 <CardHeader>
-                  <CardTitle>Inscription au colloque</CardTitle>
+                  <CardTitle>{t("Inscription au colloque")}</CardTitle>
                   <CardDescription>
-                    Complétez votre inscription et paiement
+                    
+                    {t("Complétez votre inscription et paiement")}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -868,7 +899,8 @@ console.log("📡 Status:", response.status)
                     <div className="text-center py-8">
                       <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                       <p className="text-gray-500 mb-4">
-                        Vous n'êtes pas encore inscrit
+                        
+                        {t("Vous n'êtes pas encore inscrit")}
                       </p>
                      {/*  <Link href="/register-event">
                         <Button disabled>Commencer l'inscription</Button>
@@ -897,13 +929,15 @@ console.log("📡 Status:", response.status)
                           </div>
                           <div className="pt-1">
                             <h4 className="font-semibold">
-                              Type de participation
+                              
+                              {t("Type de participation")}
                             </h4>
                             <p className="text-sm text-gray-600">
                               {inscription.type_participation}
                             </p>
                             <p className="text-sm text-gray-600">
-                              Montant: {inscription.montant}{" "}
+                              
+                              {t("Montant:")}{" "}{inscription.montant}{" "}
                             </p>
                           </div>
                         </div>
@@ -926,7 +960,7 @@ console.log("📡 Status:", response.status)
                             <div className="w-1 h-8 bg-gray-200"></div>
                           </div>
                           <div className="pt-1">
-                            <h4 className="font-semibold">Mode de paiement</h4>
+                            <h4 className="font-semibold">{t("Mode de paiement")}</h4>
                             <p className="text-sm text-gray-600">
                               {getPaymentMethodLabel()}
                             </p>
@@ -937,7 +971,8 @@ console.log("📡 Status:", response.status)
                                   href={`/register-event/payment/?registration_id=${inscription.id}`}
                                 >
                                   <Button size="sm" className="mt-2">
-                                    Soumettre le paiement
+                                    
+                                    {t("Soumettre le paiement")}
                                   </Button>
                                 </Link>
                               )}
@@ -966,14 +1001,16 @@ console.log("📡 Status:", response.status)
                           </div>
                           <div className="pt-1">
                             <h4 className="font-semibold">
-                              Validation par l'administrateur
+                              
+                              {t("Validation par l'administrateur")}
                             </h4>
 
                             <br />
                             {inscription.statut === "rejected" && (
                               <Link href="/register-event">
                                 <Button size="sm" className="mt-2">
-                                  Refaire l'inscription
+                                  
+                                  {t("Refaire l'inscription")}
                                 </Button>
                               </Link>
                             )}

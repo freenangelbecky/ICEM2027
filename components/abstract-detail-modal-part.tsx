@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { X } from "lucide-react"
+import { useI18n } from "@/lib/i18n"
 
 interface AbstractDetailModalProps {
   abstract: any
@@ -12,6 +13,7 @@ interface AbstractDetailModalProps {
 }
 
 export function AbstractDetailModal({ abstract, isOpen, onClose }: AbstractDetailModalProps) {
+  const { t, locale } = useI18n()
 
   const [user, setUser] = useState<any>(null)
 
@@ -33,17 +35,17 @@ export function AbstractDetailModal({ abstract, isOpen, onClose }: AbstractDetai
             <CardDescription className="mt-2">
               <div className="space-y-1">
                 <p>
-                  <strong>Auteur(s):</strong> {abstract.auteurs}
+                  <strong>{t("Auteur(s):")}</strong> {abstract.auteurs}
                 </p>
                 <p>
-                  <strong>Institution:</strong> {user.institution ?? "Non spécifiée"}
+                  <strong>{t("Institution:")}</strong> {user.institution ?? t("Non spécifiée")}
                 </p>
                 <p>
-                  <strong>Pays:</strong> {user.pays ?? "Non spécifié"}
+                  <strong>{t("Pays:")}</strong> {user.pays ?? t("Non spécifié")}
                 </p>
                 
                 <p>
-                  <strong>Co-auteurs:</strong> {" "}
+                  <strong>{t("Co-auteurs:")}</strong> {" "}
   {Array.isArray(abstract?.coauthors) && abstract.coauthors.length > 0
     ? abstract.coauthors.map((ca: any) => ca.name).join(", ")
     : "Aucun"}
@@ -60,26 +62,26 @@ export function AbstractDetailModal({ abstract, isOpen, onClose }: AbstractDetai
           <div>
             <div className="flex flex-wrap gap-2 mb-4">
               <p>
-                  <strong>Statut:</strong> 
+                  <strong>{t("Statut:")}</strong> 
                 
               <Badge
                 variant={
                   abstract.status === "accepte" ? "default" : abstract.status === "refuse" ? "destructive" : "secondary"
                 }
               >
-                {abstract.status === "accepte" ? "✓ Accepté" : abstract.status === "refuse" ? "Refusé" : "En attente"}
+                {abstract.status === "accepte" ? t("✓ Accepté") : abstract.status === "refuse" ? t("Refusé") : t("En attente")}
               </Badge>
               </p>
             </div>
           </div>
 
           <div>
-            <h3 className="font-semibold mb-2">Résumé</h3>
+            <h3 className="font-semibold mb-2">{t("Résumé")}</h3>
             <p className="text-gray-700 leading-relaxed whitespace-pre-wrap text-sm">{abstract.resume}</p>
           </div>
 
           <div>
-            <h3 className="font-semibold mb-2">Mots-clés</h3>
+            <h3 className="font-semibold mb-2">{t("Mots-clés")}</h3>
             <div className="flex flex-wrap gap-2">
               {abstract.mots_cles?.split(",").map((mot: string, idx: number) => (
                 <Badge key={idx} variant="outline">
@@ -91,13 +93,13 @@ export function AbstractDetailModal({ abstract, isOpen, onClose }: AbstractDetai
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-sm text-gray-600">Date de soumission</p>
-              <p className="font-medium">{new Date(abstract.created_at).toLocaleDateString()}</p>
+              <p className="text-sm text-gray-600">{t("Date de soumission")}</p>
+              <p className="font-medium">{new Date(abstract.created_at).toLocaleDateString(locale)}</p>
             </div>
             {abstract.date_modification && (
               <div>
-                <p className="text-sm text-gray-600">Dernière modification</p>
-                <p className="font-medium">{new Date(abstract.date_modification).toLocaleDateString()}</p>
+                <p className="text-sm text-gray-600">{t("Dernière modification")}</p>
+                <p className="font-medium">{new Date(abstract.date_modification).toLocaleDateString(locale)}</p>
               </div>
             )}
           </div>

@@ -10,8 +10,10 @@ import { Upload, FileCheck, AlertCircle, CheckCircle, Info } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Navbar } from "@/components/navbar"
 import AuthGuard from "@/components/authguard";
+import { useI18n } from "@/lib/i18n"
 
 export default function PaymentUploadPage() {
+  const { t } = useI18n()
   const [file, setFile] = useState<File | null>(null)
   const [typePreuve, setTypePreuve] = useState<"bon_commande" | "recu_virement" | "especes">("bon_commande")
   const [loading, setLoading] = useState(false)
@@ -24,7 +26,7 @@ export default function PaymentUploadPage() {
 
   useEffect(() => {
     if (!registrationId) {
-      setError("ID d'inscription manquant. Veuillez d'abord compléter votre inscription.")
+      setError(t("ID d'inscription manquant. Veuillez d'abord compléter votre inscription."))
       return
     }
     fetchRegistrationInfo()
@@ -52,7 +54,7 @@ export default function PaymentUploadPage() {
       const selectedFile = e.target.files[0]
       // Vérifier la taille (max 10MB)
       if (selectedFile.size > 10 * 1024 * 1024) {
-        setError("Le fichier ne doit pas dépasser 10 MB")
+        setError(t("Le fichier ne doit pas dépasser 10 MB"))
         return
       }
       setFile(selectedFile)
@@ -66,7 +68,7 @@ export default function PaymentUploadPage() {
       e.preventDefault()
       // Rediriger vers la page de paiement si l'utilisateur essaie de revenir
       window.history.pushState(null, "", window.location.href)
-      setError("Veuillez compléter le choix du mode de paiement avant de quitter")
+      setError(t("Veuillez compléter le choix du mode de paiement avant de quitter"))
     }
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -94,7 +96,7 @@ export default function PaymentUploadPage() {
     setError("")
 
     if (!registrationId) {
-      setError("ID d'inscription manquant")
+      setError(t("ID d'inscription manquant"))
       setLoading(false)
       return
     }
@@ -126,10 +128,10 @@ export default function PaymentUploadPage() {
           router.push("/participant/dashboard")
         }, 3000)
       } else {
-        setError(data.message || "Erreur lors de la confirmation")
+        setError(t(data.message || "Erreur lors de la confirmation"))
       }
     } catch (err) {
-      setError("Erreur de connexion au serveur")
+      setError(t("Erreur de connexion au serveur"))
     } finally {
       setLoading(false)
     }
@@ -145,12 +147,14 @@ export default function PaymentUploadPage() {
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
-              ID d'inscription manquant. Veuillez d'abord compléter votre inscription au colloque.
+              
+              {t("ID d'inscription manquant. Veuillez d'abord compléter votre inscription au colloque.")}
             </AlertDescription>
           </Alert>
           <div className="mt-4 text-center">
             <Button onClick={() => router.push("/register-event")}>
-              Aller à l'inscription
+              
+              {t("Aller à l'inscription")}
             </Button>
           </div>
         </div>
@@ -168,10 +172,12 @@ export default function PaymentUploadPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Upload className="h-6 w-6" />
-              Confirmer votre paiement
+              
+              {t("Confirmer votre paiement")}
             </CardTitle>
             <CardDescription>
-              Complétez votre inscription en confirmant votre paiement
+              
+              {t("Complétez votre inscription en confirmant votre paiement")}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -180,8 +186,8 @@ export default function PaymentUploadPage() {
               <Alert className="mb-6 border-brand-200 bg-brand-50">
                 <Info className="h-4 w-4 text-brand-600" />
                 <AlertDescription className="text-brand-800">
-                  <strong>Type de participation :</strong> {registrationInfo.type_participation}<br />
-                  <strong>Montant :</strong> {registrationInfo.montant} 
+                  <strong>{t("Type de participation :")}</strong> {registrationInfo.type_participation}<br />
+                  <strong>{t("Montant :")}</strong> {registrationInfo.montant} 
                 </AlertDescription>
               </Alert>
             )}
@@ -190,8 +196,8 @@ export default function PaymentUploadPage() {
               <Alert className="border-green-200 bg-green-50">
                 <CheckCircle className="h-4 w-4 text-brand-600" />
                 <AlertDescription className="text-green-800">
-                  ✅ Paiement confirmé avec succès ! Veuillez attendre la validation par l'administrateur.
-                  Redirection vers votre tableau de bord...
+                  
+                  {t("✅ Paiement confirmé avec succès ! Veuillez attendre la validation par l'administrateur. Redirection vers votre tableau de bord...")}
                 </AlertDescription>
               </Alert>
             ) : (
@@ -205,7 +211,7 @@ export default function PaymentUploadPage() {
 
                 {/* Type de preuve */}
                 <div className="space-y-3">
-                  <h3 className="font-semibold text-lg">Mode de paiement</h3>
+                  <h3 className="font-semibold text-lg">{t("Mode de paiement")}</h3>
                   
                   <label className="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
                     <input
@@ -216,7 +222,7 @@ export default function PaymentUploadPage() {
                       className="h-4 w-4 text-brand-600"
                     />
                     <div className="flex-1">
-                      <span className="font-medium">Bon de commande</span>
+                      <span className="font-medium">{t("Bon de commande")}</span>
 
                     </div>
                   </label>
@@ -230,7 +236,7 @@ export default function PaymentUploadPage() {
                       className="h-4 w-4 text-brand-600"
                     />
                     <div className="flex-1">
-                      <span className="font-medium">Virement bancaire</span>
+                      <span className="font-medium">{t("Virement bancaire")}</span>
                     </div>
                   </label>
                   
@@ -243,7 +249,7 @@ export default function PaymentUploadPage() {
                       className="h-4 w-4 text-brand-600"
                     />
                     <div className="flex-1">
-                      <span className="font-medium">Paiement en espèces</span>
+                      <span className="font-medium">{t("Paiement en espèces")}</span>
                       
                     </div>
                   </label>
@@ -253,13 +259,14 @@ export default function PaymentUploadPage() {
                 {(
                   <div className="space-y-4">
                     <h3 className="font-semibold text-lg">
-                      Preuve de paiement <span className="text-sm font-normal text-gray-500">(optionnel)</span>
+                      
+                      {t("Preuve de paiement")}{" "}<span className="text-sm font-normal text-gray-500">{t("(optionnel)")}</span>
                     </h3>
                     <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-brand-400 transition-colors">
                       <Upload className="h-12 w-12 text-gray-400 mx-auto mb-3" />
                       <label className="cursor-pointer block">
                         <span className="text-brand-600 hover:underline font-medium">
-                          {file ? "✓ Fichier sélectionné - Cliquer pour changer" : "Cliquez pour sélectionner un fichier (optionnel)"}
+                          {file ? t("✓ Fichier sélectionné - Cliquer pour changer") : t("Cliquez pour sélectionner un fichier (optionnel)")}
                         </span>
                         <input
                           type="file"
@@ -268,18 +275,19 @@ export default function PaymentUploadPage() {
                           accept=".pdf,.jpg,.jpeg,.png"
                         />
                       </label>
-                      <p className="text-sm text-gray-500 mt-2">PDF, JPG, PNG (Max 10 MB)</p>
+                      <p className="text-sm text-gray-500 mt-2">{t("PDF, JPG, PNG (Max 10 MB)")}</p>
                     </div>
 
                     {file && (
                       <div className="flex items-center justify-between p-4 bg-brand-50 rounded-lg border border-brand-200">
                         <div>
                           <p className="font-medium text-brand-900">{file.name}</p>
-                          <p className="text-sm text-brand-700">{(file.size / 1024).toFixed(1)} KB</p>
+                          <p className="text-sm text-brand-700">{(file.size / 1024).toFixed(1)} {" "}{t("KB")}</p>
                         </div>
                         <Badge className="bg-brand-600">
                           <FileCheck className="h-3 w-3 mr-1" />
-                          Prêt
+                          
+                          {t("Prêt")}
                         </Badge>
                       </div>
                     )}
@@ -288,7 +296,7 @@ export default function PaymentUploadPage() {
 
                 <div className="flex gap-4">
                   <Button type="submit" className="flex-1" disabled={loading || !typePreuve}>
-                    {loading ? "Confirmation..." : "Confirmer le paiement"}
+                    {loading ? "Confirmation..." : t("Confirmer le paiement")}
                   </Button>
                   {/* Bouton Annuler désactivé jusqu'à ce qu'un mode de paiement soit choisi */}
                 </div>
@@ -297,7 +305,8 @@ export default function PaymentUploadPage() {
                   <Alert className="mt-4 border-amber-200 bg-amber-50">
                     <AlertCircle className="h-4 w-4 text-amber-600" />
                     <AlertDescription className="text-amber-800">
-                      Vous devez choisir un mode de paiement pour continuer. Veuillez ne pas utiliser le bouton retour du navigateur.
+                      
+                      {t("Vous devez choisir un mode de paiement pour continuer. Veuillez ne pas utiliser le bouton retour du navigateur.")}
                     </AlertDescription>
                   </Alert>
                 )}

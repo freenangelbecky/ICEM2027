@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useI18n } from "@/lib/i18n"
 
 interface Photo {
   id: string;
@@ -20,6 +21,7 @@ function toHighResDriveThumbnail(thumbnailLink?: string, size = "s2048") {
 }
 
 export function CarouselGallery({ folderId }: { folderId: string }) {
+  const { t } = useI18n()
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -130,9 +132,11 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
       <div className="h-[500px] flex items-center justify-center p-4 bg-gray-50 rounded-md border-2 border-dashed border-gray-200">
         <div className="text-center text-sm text-gray-500">
           <ExternalLink className="w-5 h-5 mx-auto mb-2" />
-          Galerie disponible
+          
+          {t("Galerie disponible")}
           <br />
-          prochainement
+          
+          {t("prochainement")}
         </div>
       </div>
     );
@@ -175,7 +179,8 @@ export function CarouselGallery({ folderId }: { folderId: string }) {
             <div className="bg-black/80 text-white text-sm font-medium px-3 py-2 rounded-lg w-full truncate shadow-lg flex items-center gap-2">
               <span className="truncate">{currentPhoto.title}</span>
               <span className="ml-auto text-xs opacity-75">
-                Cliquez pour agrandir
+                
+                {t("Cliquez pour agrandir")}
               </span>
             </div>
           </div>

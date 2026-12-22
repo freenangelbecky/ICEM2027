@@ -4,13 +4,14 @@
 import { Button } from "@/components/ui/button"
 import { Calendar, MapPin } from "lucide-react"
 import Link from "next/link"
-import { conference as c } from "@/lib/conference-content"
+import { useI18n } from "@/lib/i18n"
 
 type HeroSectionProps = {
   compact?: boolean
 }
 
 export function HeroSection({ compact = false }: HeroSectionProps) {
+  const { t, c } = useI18n()
   return (
     <section aria-labelledby="hero-title" className="bg-white pb-8 sm:pb-12">
       <div
@@ -29,7 +30,7 @@ export function HeroSection({ compact = false }: HeroSectionProps) {
           <source srcSet="/banner-climat.webp" type="image/webp" />
           <img
             src="/banner-climat.jpg"
-            alt="Illustration : à gauche, une terre craquelée et une centrale qui fume ; à droite, une rivière, des éoliennes, des panneaux solaires, un train et une ville végétalisée."
+            alt={t("Illustration : à gauche, une terre craquelée et une centrale qui fume ; à droite, une rivière, des éoliennes, des panneaux solaires, un train et une ville végétalisée.")}
             width={1677}
             height={938}
             fetchPriority="high"
@@ -89,7 +90,7 @@ export function HeroSection({ compact = false }: HeroSectionProps) {
                   size="lg"
                   className="bg-sun px-8 text-base font-semibold text-brand-950 hover:bg-[#ffb83f]"
                 >
-                  <Link href="/auth/login">Soumettre un résumé</Link>
+                  <Link href="/auth/login">{t("Soumettre un résumé")}</Link>
                 </Button>
               </div>
             )}

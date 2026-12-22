@@ -13,6 +13,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useRouter } from "next/navigation"
 import { X, Plus } from "lucide-react"
 import { Navbar } from "@/components/navbar"
+import { useI18n } from "@/lib/i18n"
 
 interface CoAuthor {
   name: string
@@ -21,6 +22,7 @@ interface CoAuthor {
 }
 
 export default function SubmitAbstractPage() {
+  const { t, c } = useI18n()
   const [formData, setFormData] = useState({
     titre: "",
     resume: "",
@@ -76,15 +78,15 @@ export default function SubmitAbstractPage() {
       const data = await response.json()
 
       if (response.ok) {
-        setSuccess("Résumé soumis avec succès !")
+        setSuccess(t("Résumé soumis avec succès !"))
         setTimeout(() => {
           router.push("/participant/dashboard")
         }, 2000)
       } else {
-        setError(data.message || "Erreur lors de la soumission")
+        setError(t(data.message || "Erreur lors de la soumission"))
       }
     } catch (err) {
-      setError("Erreur de connexion au serveur")
+      setError(t("Erreur de connexion au serveur"))
     } finally {
       setLoading(false)
     }
@@ -96,8 +98,8 @@ export default function SubmitAbstractPage() {
       <div className="container mx-auto max-w-4xl">
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl">Soumission de Résumé</CardTitle>
-            <CardDescription>Soumettez votre contribution pour ICEM 2027 – 4ème EDITION – Colloque International en Économie et Gestion</CardDescription>
+            <CardTitle className="text-2xl">{t("Soumission de Résumé")}</CardTitle>
+            <CardDescription>{t("Soumettez votre contribution pour")} {c.shortName} – {c.edition} – {c.title}</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -114,21 +116,22 @@ export default function SubmitAbstractPage() {
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="titre">Titre de la communication *</Label>
+                <Label htmlFor="titre">{t("Titre de la communication *")}</Label>
                 <Input
                   id="titre"
                   value={formData.titre}
                   onChange={(e) => handleChange("titre", e.target.value)}
-                  placeholder="Titre de votre communication"
+                  placeholder={t("Titre de votre communication")}
                   required />
               </div>
 
 
 
               <div className="space-y-4">
-                <Label>Co-auteurs</Label>
+                <Label>{t("Co-auteurs")}</Label>
                 <p className="text-sm text-red-500">
-                  Veillez saisir des emails valides pour les co-auteurs. La création de comptes par ces derniers, leur permettra d'accéder à ce résumé.
+                  
+                  {t("Veillez saisir des emails valides pour les co-auteurs. La création de comptes par ces derniers, leur permettra d'accéder à ce résumé.")}
                 </p>
 
                 {coAuthors.length > 0 && (
@@ -153,20 +156,20 @@ export default function SubmitAbstractPage() {
                     <div className="grid md:grid-cols-2 gap-3">
                       <div>
                         <Input
-                          placeholder="Nom complet"
+                          placeholder={t("Nom complet")}
                           value={newCoAuthor.name}
                           onChange={(e) => setNewCoAuthor({ ...newCoAuthor, name: e.target.value })} />
                       </div>
                       <div>
                         <Input
                           type="email"
-                          placeholder="Email"
+                          placeholder={t("Email")}
                           value={newCoAuthor.email}
                           onChange={(e) => setNewCoAuthor({ ...newCoAuthor, email: e.target.value })} />
                       </div>
                     </div>
                     <Input
-                      placeholder="Institution (optionnel)"
+                      placeholder={t("Institution (optionnel)")}
                       value={newCoAuthor.affiliation}
                       onChange={(e) => setNewCoAuthor({ ...newCoAuthor, affiliation: e.target.value })} />
                     <Button
@@ -177,7 +180,8 @@ export default function SubmitAbstractPage() {
                       disabled={!newCoAuthor.name || !newCoAuthor.email}
                     >
                       <Plus className="h-4 w-4 mr-2" />
-                      Ajouter co-auteur
+                      
+                      {t("Ajouter co-auteur")}
                     </Button>
                   </CardContent>
                 </Card>
@@ -186,34 +190,35 @@ export default function SubmitAbstractPage() {
 
 
               <div className="space-y-2">
-                <Label htmlFor="resume">Résumé (250 mots maximum, Times New Roman 12, interligne simple — problématique, cadre théorique, méthodologie et principaux résultats attendus) *</Label>
+                <Label htmlFor="resume">{t("Résumé (250 mots maximum, Times New Roman 12, interligne simple — problématique, cadre théorique, méthodologie et principaux résultats attendus) *")}</Label>
                 <Textarea
                   id="resume"
                   value={formData.resume}
                   onChange={(e) => handleChange("resume", e.target.value)}
-                  placeholder="Résumé de votre communication..."
+                  placeholder={t("Résumé de votre communication...")}
                   className="min-h-[200px]"
                   maxLength={3000}
                   required />
-                <p className="text-sm text-gray-500">{formData.resume.length}/3000 caractères</p>
+                <p className="text-sm text-gray-500">{formData.resume.length}{t("/3000 caractères")}</p>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="motsCles">Mots-clés *</Label>
+                <Label htmlFor="motsCles">{t("Mots-clés *")}</Label>
                 <Input
                   id="motsCles"
                   value={formData.motsCles}
                   onChange={(e) => handleChange("motsCles", e.target.value)}
-                  placeholder="Mots-clés séparés par des virgules"
+                  placeholder={t("Mots-clés séparés par des virgules")}
                   required />
               </div>
 
               <div className="flex gap-4">
                 <Button type="submit" disabled={loading} className="flex-1">
-                  {loading ? "Soumission..." : "Soumettre le résumé"}
+                  {loading ? "Soumission..." : t("Soumettre le résumé")}
                 </Button>
                 <Button type="button" variant="outline" onClick={() => router.back()}>
-                  Annuler
+                  
+                  {t("Annuler")}
                 </Button>
               </div>
             </form>

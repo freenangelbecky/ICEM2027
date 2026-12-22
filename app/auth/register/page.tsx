@@ -25,8 +25,10 @@ import { CheckCircle, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CountrySelector } from "@/components/country-selector";
+import { useI18n } from "@/lib/i18n"
 
 export default function RegisterPage() {
+  const { t } = useI18n()
   const [formData, setFormData] = useState({
     nom: "",
     prenom: "",
@@ -50,11 +52,11 @@ export default function RegisterPage() {
     const errorMsg = searchParams.get("error");
 
     if (successMsg) {
-      setMessage(decodeURIComponent(successMsg));
+      setMessage(t(decodeURIComponent(successMsg)));
       setTimeout(() => setMessage(""), 6000);
     }
     if (errorMsg) {
-      setError(decodeURIComponent(errorMsg));
+      setError(t(decodeURIComponent(errorMsg)));
       setTimeout(() => setError(""), 6000);
     }
   }, [searchParams]);
@@ -72,13 +74,13 @@ export default function RegisterPage() {
 
     // Validation
     if (formData.password !== formData.confirmPassword) {
-      setError("Les mots de passe ne correspondent pas");
+      setError(t("Les mots de passe ne correspondent pas"));
       setLoading(false);
       return;
     }
 
     if (formData.password.length < 8) {
-      setError("Le mot de passe doit contenir au moins 8 caractères");
+      setError(t("Le mot de passe doit contenir au moins 8 caractères"));
       setLoading(false);
       return;
     }
@@ -94,17 +96,17 @@ export default function RegisterPage() {
 
       if (response.ok) {
         setMessage(
-          "✅ Inscription réussie ! Vérifiez votre boîte mail (aussi dossier spam/promotions)."
+          t("✅ Inscription réussie ! Vérifiez votre boîte mail (aussi dossier spam/promotions).")
         );
         // Auto-redirect après 5s
         setTimeout(() => {
           router.push("/auth/login");
         }, 5000);
       } else {
-        setError(data.message || "Erreur lors de l'inscription");
+        setError(t(data.message || "Erreur lors de l'inscription"));
       }
     } catch (err) {
-      setError("Erreur de connexion au serveur");
+      setError(t("Erreur de connexion au serveur"));
     } finally {
       setLoading(false);
     }
@@ -114,9 +116,10 @@ export default function RegisterPage() {
     <AuthShell width="max-w-2xl">
       <Card className="w-full max-w-2xl">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Inscription</CardTitle>
+          <CardTitle className="text-2xl">{t("Inscription")}</CardTitle>
           <CardDescription>
-            Créez votre compte pour participer au colloque
+            
+            {t("Créez votre compte pour participer au colloque")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -146,7 +149,7 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="nom">Nom *</Label>
+                <Label htmlFor="nom">{t("Nom *")}</Label>
                 <Input
                   id="nom"
                   value={formData.nom}
@@ -155,7 +158,7 @@ export default function RegisterPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="prenom">Prénom *</Label>
+                <Label htmlFor="prenom">{t("Prénom *")}</Label>
                 <Input
                   id="prenom"
                   value={formData.prenom}
@@ -166,7 +169,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email *</Label>
+              <Label htmlFor="email">{t("Email *")}</Label>
               <Input
                 id="email"
                 type="email"
@@ -178,7 +181,7 @@ export default function RegisterPage() {
 
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="password">Mot de passe *</Label>
+                <Label htmlFor="password">{t("Mot de passe *")}</Label>
                 <Input
                   id="password"
                   type="password"
@@ -189,7 +192,8 @@ export default function RegisterPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="confirmPassword">
-                  Confirmer le mot de passe *
+                  
+                  {t("Confirmer le mot de passe *")}
                 </Label>
                 <Input
                   id="confirmPassword"
@@ -204,7 +208,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="institution">Institution *</Label>
+              <Label htmlFor="institution">{t("Institution *")}</Label>
               <Input
                 id="institution"
                 value={formData.institution}
@@ -214,7 +218,7 @@ export default function RegisterPage() {
             </div>
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Pays *</Label>
+                <Label>{t("Pays *")}</Label>
                 <CountrySelector
                   value={formData.pays}
                   onValueChange={(value) => handleChange("pays", value)}
@@ -224,23 +228,24 @@ export default function RegisterPage() {
             </div>
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="titre">Titre/Fonction</Label>
+                <Label htmlFor="titre">{t("Titre/Fonction")}</Label>
                 <Select onValueChange={(value) => handleChange("titre", value)}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Sélectionnez votre titre" />
+                    <SelectValue placeholder={t("Sélectionnez votre titre")} />
                   </SelectTrigger>
                   <SelectContent className="bg-white">
                     <SelectItem value="Enseignant-Chercheur">
-                      Enseignant-Chercheur
+                      
+                      {t("Enseignant-Chercheur")}
                     </SelectItem>
-                    <SelectItem value="Doctorant">Doctorant</SelectItem>
-                    <SelectItem value="Étudiant">Étudiant</SelectItem>
-                    <SelectItem value="Professionnel">Professionnel</SelectItem>
+                    <SelectItem value="Doctorant">{t("Doctorant")}</SelectItem>
+                    <SelectItem value="Étudiant">{t("Étudiant")}</SelectItem>
+                    <SelectItem value="Professionnel">{t("Professionnel")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="telephone">Téléphone/WhatsApp * <span className="text-xs">(utilisez les flèches ↑↓)</span></Label>
+                <Label htmlFor="telephone">{t("Téléphone/WhatsApp *")}{" "}<span className="text-xs">{t("(utilisez les flèches ↑↓)")}</span></Label>
                 <PhoneInput
                   value={formData.telephone}
                   onChange={(value) => handleChange("telephone", value)}
@@ -251,18 +256,20 @@ export default function RegisterPage() {
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Inscription en cours..." : "S'inscrire"}
+              {loading ? t("Inscription en cours...") : t("S'inscrire")}
             </Button>
           </form>
 
           <div className="mt-4 text-center">
             <p className="text-sm text-gray-600">
-              Déjà un compte ?{" "}
+              
+              {t("Déjà un compte ?")}{" "}
               <Link
                 href="/auth/login"
                 className="text-brand-600 hover:underline"
               >
-                Se connecter
+                
+                {t("Se connecter")}
               </Link>
             </p>
           </div>

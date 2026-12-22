@@ -1,9 +1,10 @@
 // components/home-footer.tsx
 "use client"
 
-import { conference as c } from "@/lib/conference-content"
+import { useI18n } from "@/lib/i18n"
 
 export function HomeFooter() {
+  const { c } = useI18n()
   return (
     <footer className="bg-brand-950 text-white">
       <div aria-hidden className="h-1.5 bg-transition-strip" />
